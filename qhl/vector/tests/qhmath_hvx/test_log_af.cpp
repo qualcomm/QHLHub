@@ -58,7 +58,7 @@ protected:
     GenerateInputs();
     GenerateReference();
   }
-
+  
   void GenerateInputs() {
     std::uniform_int_distribution<std::size_t> pick(0, kRangeCount - 1);
     for (std::size_t i = 0; i < ARR_LEN; ++i) {
@@ -97,7 +97,7 @@ TEST_F(LogAfTest, InvalidInputs) {
       << " out=" << static_cast<const void*>(c.out) << " len=" << c.len;
   }
 }
-
+/* validate the accuracy test*/
 TEST_F(LogAfTest, AccuracyAcrossLengths) {
   for (uint32_t len = 1; len <= ARR_LEN; ++len) {
     std::fill(output.begin(), output.end(), 0.0f);
