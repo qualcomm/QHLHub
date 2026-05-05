@@ -23,6 +23,8 @@
 
 static const size_t ARR_LEN = 128;   // match the original test configuration
 
+/* Added for dummy PR */
+
 struct RangeF { float lo; float hi; };
 static const RangeF ranges0[] = {
     { -1.0f,   -0.001f },

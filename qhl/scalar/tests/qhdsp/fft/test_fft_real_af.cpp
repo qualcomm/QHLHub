@@ -26,6 +26,9 @@
 #include "qhdsp_common.h"
 #include "qhl_common.h"
 
+/* Added for dummy PR */
+
+
 // ---- Globals (types match original combined file) ----
 static float *Input;
 static float complex *Output;
