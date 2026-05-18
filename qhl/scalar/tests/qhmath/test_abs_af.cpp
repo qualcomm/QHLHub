@@ -13,6 +13,7 @@
  *   - TEST_GEN_REF_AF3(qhmath_abs_f) -> generate_ref_output() using scalar qhmath_abs_f
  *   - TEST_EXEC_PARAM_AF3 / TEST_EXEC_ACC_AF3 -> Explicit EXPECT_EQ and element‑wise EXPECT_NEAR checks
  */
+ 
 
 #include <gtest/gtest.h>
 #include <cstdlib>

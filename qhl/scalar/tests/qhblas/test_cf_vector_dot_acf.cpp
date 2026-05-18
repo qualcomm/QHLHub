@@ -14,6 +14,7 @@
  *   - generate_ref_output -> replaced by static GenerateReferenceDot()
  */
 
+ 
 #include <gtest/gtest.h>
 #include <cstdlib>
 #include <cstdint>
