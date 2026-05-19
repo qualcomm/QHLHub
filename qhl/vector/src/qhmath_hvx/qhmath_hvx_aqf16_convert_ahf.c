@@ -13,7 +13,7 @@ Copyright (c) 2020 Qualcomm Technologies Incorporated.
 All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
-#if __HVX_ARCH__ >= 68 && __HVX_ARCH__ < 79
+#if __HVX_ARCH__ >= 68
 
 #include "qhmath_hvx.h"
 #include "hvx_internal.h"
@@ -53,7 +53,7 @@ int32_t qhmath_hvx_aqf16_convert_ahf (__fp16 * x,
         x += 64;
         // Convert 16-bit float to qf16
         vout = qhmath_hvx_vqf16_convert_vhf(vxl);
-        Q6_V_vmem_R(qy) = vout;
+        Q6_V_vmem_R(qy) = Q6_Vhf_equals_Vqf16(vout);
         qy += 64;
      }
      if (left_over > 0) {
@@ -63,7 +63,7 @@ int32_t qhmath_hvx_aqf16_convert_ahf (__fp16 * x,
         // Convert 16-bit float to qf16
         vout = qhmath_hvx_vqf16_convert_vhf(vxl);
 
-        vstu_variable( (void *) qy, left_over * size_cnt, vout);
+        vstu_variable( (void *) qy, left_over * size_cnt, Q6_Vhf_equals_Vqf16(vout));
 
         qy += left_over;
      }
@@ -71,4 +71,4 @@ int32_t qhmath_hvx_aqf16_convert_ahf (__fp16 * x,
      return 0;
 }
 
-#endif //  __HVX_ARCH__ >= 68 && __HVX_ARCH__ < 79
+#endif //  __HVX_ARCH__ >= 68

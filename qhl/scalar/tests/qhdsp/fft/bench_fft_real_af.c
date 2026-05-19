@@ -18,9 +18,9 @@
 #endif
 #include "qhdsp.h"
 #include "qhdsp_fft_internal.h"
-#include "test_data/fft_real_test_data.h"   // real test vectors [1](https://qualcomm-my.sharepoint.com/personal/samridha_qti_qualcomm_com/Documents/Microsoft%20Copilot%20Chat%20Files/test_bench_fft_real.c)
-#include "qhdsp_fft_real.h"                 // r1dfft_f prototypes [1](https://qualcomm-my.sharepoint.com/personal/samridha_qti_qualcomm_com/Documents/Microsoft%20Copilot%20Chat%20Files/test_bench_fft_real.c)
-#include "qhdsp_ifft_real.h"                // r1difft_f prototypes [1](https://qualcomm-my.sharepoint.com/personal/samridha_qti_qualcomm_com/Documents/Microsoft%20Copilot%20Chat%20Files/test_bench_fft_real.c)
+#include "test_data/fft_real_test_data.h"
+#include "qhdsp_fft_real.h"
+#include "qhdsp_ifft_real.h"
 #include "qhdsp_common.h"
 #include "qhl_common.h"
 
@@ -120,7 +120,8 @@ int main(int argc, char const *argv[])
 #if __hexagon__
   performance_high();
 #endif
-  for (int i = 1, n = 2; i <= 12; ++i, n <<= 1) {
+  for (int i = 3, n = 8; i <= 12; ++i, n <<= 1) 
+  {
     run_benchmark_for_size(n, i);
     printf("\n");
   }

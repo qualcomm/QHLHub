@@ -90,7 +90,7 @@ int main(void)
     return 0;
 }
 
-#else /* __HEXAGON_ARCH__ >= 68  */
+#else /* __HEXAGON_ARCH__ >= 68 */
 #include <stdio.h>
 int main()
 {

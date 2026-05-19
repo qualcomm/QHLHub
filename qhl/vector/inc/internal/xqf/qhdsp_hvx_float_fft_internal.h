@@ -583,6 +583,69 @@ static inline void hf_V_CPLX_MULT_hf_hf(HVX_VectorPair in1, HVX_VectorPair in2, 
 
     // (a+bi)*(c+di) = (a*c-b*d) + (b*c+a*d)i
     // real part of result
+    V4 = Q6_Vhf_vmpy_VhfVhf(V0, V2);              // a*c
+    V5 = Q6_Vhf_vmpy_VhfVhf(V1, V3);              // b*d
+    V6 = Q6_Vhf_vsub_VhfVhf(V4, V5);                  // a*c-b*d
+
+    // imag part of result
+    V4 = Q6_Vhf_vmpy_VhfVhf(V1, V2);              // b*c
+    V5 = Q6_Vhf_vmpy_VhfVhf(V0, V3);              // a*d
+    V7 = Q6_Vhf_vadd_VhfVhf(V4, V5);                  // b*c+a*d
+
+    V1_0 = Q6_W_vshuff_VVR(V7, V6, -2);         // shuffle back real & imag parts together
+
+    //V0 = Q6_Vhf_equals_Vqf16(V0);
+    //V1 = Q6_Vhf_equals_Vqf16(V1);
+
+    *out = V1_0;
+}
+ 
+static inline void V_CPLX_MULT_hf_hf(HVX_Vector in1, HVX_Vector in2, HVX_Vector *out)
+{
+    HVX_VP V1__0, V3__2, V5__4, V7__6;
+
+    //V1_0 = in1;
+    //V3_2 = in2;
+	V4 = Q6_V_vzero();
+	 
+    V1_0 = Q6_W_vdeal_VVR(V4, in1, -2);          // V0 - real part, V1 - imag part (1st complex number array)
+    V3_2 = Q6_W_vdeal_VVR(V4, in2, -2);          // V2 - real part, V3 - imag part (2nd complex number array)
+
+    // (a+bi)*(c+di) = (a*c-b*d) + (b*c+a*d)i
+    // real part of result
+    V4 = Q6_Vhf_vmpy_VhfVhf(V0, V2);              // a*c
+    V5 = Q6_Vhf_vmpy_VhfVhf(V1, V3);              // b*d
+    V6 = Q6_Vhf_vsub_VhfVhf(V4, V5);                  // a*c-b*d
+
+    // imag part of result
+    V4 = Q6_Vhf_vmpy_VhfVhf(V1, V2);              // b*c
+    V5 = Q6_Vhf_vmpy_VhfVhf(V0, V3);              // a*d
+    V7 = Q6_Vhf_vadd_VhfVhf(V4, V5);                  // b*c+a*d
+
+    V1_0 = Q6_W_vshuff_VVR(V7, V6, -2);         // shuffle back real & imag parts together
+
+    //V0 = Q6_Vhf_equals_Vqf16(V0);
+    //V1 = Q6_Vhf_equals_Vqf16(V1);
+
+    *out = V0;
+}
+
+static inline void hf_V_CPLX_MULT_conj_hf_hf(HVX_VectorPair in1, HVX_VectorPair in2, HVX_VectorPair *out)
+{
+    HVX_VP V1__0, V3__2, V5__4, V7__6;
+
+    V1_0 = in1;
+    V3_2 = in2;
+
+	V6 = Q6_Vh_vsplat_R(0x8000);                // mask for negation - done with XOR operation
+	
+    V1_0 = Q6_W_vdeal_VVR(V1, V0, -2);          // V0 - real part, V1 - imag part (1st complex number array)
+    V3_2 = Q6_W_vdeal_VVR(V3, V2, -2);          // V2 - real part, V3 - imag part (2nd complex number array)
+
+	V3 = Q6_V_vxor_VV(V3, V6);
+	
+    // (a+bi)*(c+di) = (a*c-b*d) + (b*c+a*d)i
+    // real part of result
     V4 = Q6_Vqf16_vmpy_VhfVhf(V0, V2);              // a*c
     V5 = Q6_Vqf16_vmpy_VhfVhf(V1, V3);              // b*d
     V6 = Q6_Vqf16_vsub_Vqf16Vqf16(V4, V5);                  // a*c-b*d

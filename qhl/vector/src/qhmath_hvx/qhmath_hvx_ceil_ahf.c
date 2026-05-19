@@ -42,7 +42,7 @@ Copyright (c) 2020 Qualcomm Technologies Incorporated.
 All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
-#if __HVX_ARCH__ >= 68 && __HVX_ARCH__ < 79
+#if __HVX_ARCH__ >= 68
 
 #include <stddef.h>
 #include <stdio.h>
@@ -231,4 +231,4 @@ int32_t qhmath_hvx_ceil_ahf(__fp16 *restrict input,
     return 0;
 }
 
-#endif /* __HVX_ARCH__ >= 68 && __HVX_ARCH__ < 79 */
+#endif /* __HVX_ARCH__ >= 68 */

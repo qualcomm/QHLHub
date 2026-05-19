@@ -135,11 +135,11 @@ static void run_benchmark_for_size(int32_t nPoints, int32_t log2N)
 
 int main(int argc, char const *argv[])
 {
-    int iWindow = 2;
+    int iWindow = 4;
 #if __hexagon__
     performance_high();
 #endif
-    for(int i=1; i<=12; i++)
+    for(int i=2; i<=12; i++)
     {
         run_benchmark_for_size(iWindow, i);
         iWindow *= 2;       // (int)(pow(2,i))

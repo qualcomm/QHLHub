@@ -50,7 +50,7 @@ int main(int argc, char* argv[])
 #ifndef SIM_RUN
     if((fp = fopen("/vendor/qhl_hvx/qhdsp_hvx/image_processing/test_data/football1920x1080.bin", "rb")) < 0)
 #else
-	if((fp = fopen("qhdsp_hvx/image_processing/test_data/football1920x1080.bin", "rb")) < 0)	
+	if((fp = fopen("../vector/tests/qhdsp_hvx/image_processing/test_data/football1920x1080.bin", "rb")) < 0)	
 #endif	
     {
         printf("Error: Cannot open .bin file for input\n");

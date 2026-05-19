@@ -12,7 +12,7 @@
  *   - TEST_INVALID_INPUT_A1      -> Explicit EXPECT_EQ checks for each invalid case
  *   - TEST_INPUT_SCALAR_QFLOAT16 -> Call function, compare scalar output with reference
  */
-
+#if __HEXAGON_ARCH__ >= 68
 #include <gtest/gtest.h>
 #include <cstdlib>
 #include <cstdint>
@@ -131,3 +131,11 @@ int main(int argc, char **argv) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
 }
+#else /* __HEXAGON_ARCH__ >= 68 */
+#include <stdio.h>
+int main()
+{
+    printf("Not supported!\n");
+    return 0;
+}
+#endif /* __HEXAGON_ARCH__ >= 68 */

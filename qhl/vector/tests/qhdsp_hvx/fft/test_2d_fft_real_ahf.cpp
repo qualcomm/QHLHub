@@ -28,9 +28,9 @@ static float complex       ref_data[MAX_FFT_WINDOW_SIZE * MAX_FFT_WINDOW_SIZE];
 static qhl_cfloat16_t *twiddle1, *twiddle2;
 
 static const char *input_file_path =
-    "test_data/2D_FFT_inputs/fft2D_float_real_test_data_HVX_in256x256.dat";
+    "../vector/tests/qhdsp_hvx/fft/test_data/2D_FFT_inputs/fft2D_float_real_test_data_HVX_in256x256.dat";
 static const char *ref_file_path =
-    "test_data/2D_FFT_refs/fft2D_float_real_test_data_HVX_out256x256_REF.dat";
+    "../vector/tests/qhdsp_hvx/fft/test_data/2D_FFT_refs/fft2D_float_real_test_data_HVX_out256x256_REF.dat";
 
 static __fp16 scale_factors[] = {
     (__fp16)(32768.0 / (float)(1u << (2 * 7))),

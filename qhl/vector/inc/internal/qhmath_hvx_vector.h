@@ -58,7 +58,7 @@ All Rights Reserved. Qualcomm Proprietary and Confidential.
 #define COEFF_EXP_5      0x39506967   // 0.000198757 = 1/(7!)
 #define COEFF_EXP_4      0x3AB743CE   // 0.0013982   = 1/(6!)
 #define COEFF_EXP_3      0x3C088908   // 0.00833345  = 1/(5!)
-#define COEFF_EXP_2      0x3D2AA9C1   // 0.416658    = 1/(4!)
+#define COEFF_EXP_2      0x3D2AA9C1   // 0.0416658    = 1/(4!)
 #define COEFF_EXP_1      0x3E2AAAAA   // 0.16666667  = 1/(3!)
 #define COEFF_EXP_0      0x3F000000   // 0.5         = 1/(2!)
 #define LOGN2            0x3F317218   // ln(2)   = 0.6931471805
@@ -67,7 +67,7 @@ All Rights Reserved. Qualcomm Proprietary and Confidential.
 #define COEFF_EXP_5_HF   0x0A83       // 0.000198757 = 1/(7!)
 #define COEFF_EXP_4_HF   0x15BA       // 0.0013982   = 1/(6!)
 #define COEFF_EXP_3_HF   0x2044       // 0.00833345  = 1/(5!)
-#define COEFF_EXP_2_HF   0x36AB       // 0.416658    = 1/(4!)
+#define COEFF_EXP_2_HF   0x2955       // 0.0416564   = 1/(4!)
 #define COEFF_EXP_1_HF   0x3155       // 0.16666667  = 1/(3!)
 #define COEFF_EXP_0_HF   0x3800       // 0.5         = 1/(2!)
 #define LOGN2_HF         0x398C       // ln(2)   = 0.693147

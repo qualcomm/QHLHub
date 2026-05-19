@@ -75,7 +75,7 @@ static int run_dilate5x5_ab()
 #ifndef SIM_RUN
     if(!(fp = fopen("/vendor/qhl_hvx/qhdsp_hvx/image_processing/test_data/football1920x1080.bin", "rb")))
 #else
-    if(!(fp = fopen("qhdsp_hvx/image_processing/test_data/football1920x1080.bin", "rb")))
+    if(!(fp = fopen("../vector/tests/qhdsp_hvx/image_processing/test_data/football1920x1080.bin", "rb")))
 #endif
     {
         printf("Error: Cannot open .bin file for input\n");

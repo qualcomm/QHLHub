@@ -14,7 +14,7 @@ All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 
-#if __HVX_ARCH__ >= 68 && __HVX_ARCH__ < 79
+#if __HVX_ARCH__ >= 68
 
 #include "qhmath_hvx.h"
 #include "hvx_internal.h"

@@ -1,3 +1,4 @@
+#if __HEXAGON_ARCH__ >= 68
 /**
  * GoogleTest Migration Notes for test_vector_sub_ahf.c:
  * ----------------------------------------------------
@@ -164,3 +165,11 @@ int main(int argc, char **argv) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
 }
+#else /* __HEXAGON_ARCH__ >= 68 */
+#include <stdio.h>
+int main()
+{
+    printf("Not supported!\n");
+    return 0;
+}
+#endif /* __HEXAGON_ARCH__ >= 68 */

@@ -12,7 +12,7 @@
  *   - Uses range_float_t with {lo, hi} fields from project headers.
  *=============================================================================
  */
-#if __HEXAGON_ARCH__ >= 68 && __HEXAGON_ARCH__ < 79
+#if __HEXAGON_ARCH__ >= 68
 
 #include <gtest/gtest.h>
 #include <cstring>

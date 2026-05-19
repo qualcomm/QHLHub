@@ -102,9 +102,9 @@ def main():
                 sys.exit(1)
             try:
                 if options.run_hvx:
-                    test_name = kernel_info["vector"]["bench"] if options.run_benchmark else kernel_info["vector"]["accuracy"]
+                    test_name = kernel_info["vector"]["benchmark"] if options.run_benchmark else kernel_info["vector"]["accuracy"]
                 else:
-                    test_name = kernel_info["scalar"]["bench"] if options.run_benchmark else kernel_info["scalar"]["accuracy"]
+                    test_name = kernel_info["scalar"]["benchmark"] if options.run_benchmark else kernel_info["scalar"]["accuracy"]
             except KeyError as e:
                 print(f"Invalid test name or missing key: {e}")
                 sys.exit(1)

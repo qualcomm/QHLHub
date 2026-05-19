@@ -27,8 +27,7 @@
 #include "qhmath_hvx.h"
 #include "qhmath_hvx_cvt.h"
 
-#if __HEXAGON_ARCH__ >= 68 && __HEXAGON_ARCH__ < 79
-
+#if __HEXAGON_ARCH__ >= 68
 class Aqf16ConvertAuhTest : public ::testing::Test {
 protected:
     static constexpr int SIZE = 65536 + 100;   // same as legacy macro

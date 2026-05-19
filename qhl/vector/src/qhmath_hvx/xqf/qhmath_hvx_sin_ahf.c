@@ -1,0 +1,118 @@
+/**=============================================================================
+@file
+    qhmath_hvx_sin_ahf.c
+
+@brief
+    HVX function that computes the sin function of given angle.
+
+    Function prototype
+        int32_t qhmath_hvx_sin_ahf(__fp16 *input,
+                                  __fp16 *output, uint32_t size);
+
+Copyright (c) 2020 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
+
+#if __HVX_ARCH__ >= 79
+
+#include <stdio.h>
+#include "qhmath_hvx.h"
+#include "hvx_internal.h"
+#include <hexagon_types.h>
+#include <stddef.h>
+#include "qhmath_hvx_vector.h"
+
+#define BLOCK_SIZE       (8*1024/VLEN)  /* vector chunks */
+#define L2FETCH_AHEAD    (BLOCK_SIZE)
+
+
+
+/**
+ * @brief       Polynomial approximation of sin(x) function.
+ * @param[in]   input   Input array of elements in IEEE 16-bit floating-point format.
+ * @param[out]  output  Output array of elements in IEEE 16-bit floating-point format.
+ * @param[in]   size  Number of elements in input/output arrays.
+ * @return      Returns 0 on successful execution. Otherwise -1.
+ */
+int32_t qhmath_hvx_sin_ahf(__fp16 *restrict input, __fp16 *restrict output, uint32_t size)
+{
+    HVX_Vector *input_v_ptr = (HVX_Vector *) input;;
+    HVX_UVector *output_v_ptr = (HVX_UVector *) output;
+    HVX_Vector slinep, slinec, sline, sout;
+    int32_t block, l2fetch_block;
+    int32_t leftover = size & 63;
+    int32_t vectors_in_rounddown = size / 64;
+    int32_t leftover_size = leftover * sizeof(__fp16);
+
+    /* Check input arguments. Return error status if some argument has invalid value */
+    if ((input == 0) || (output == 0) || (size == 0))
+    {
+        return -1;
+    }
+
+    /*
+     * If input data is not aligned to HVX vector size, compose aligned vectors
+     * from data loaded in slinep and slinec
+     */
+    slinep = *input_v_ptr++;
+
+    /*
+     * Handle number of whole vectors in input data.
+     * Don't process last vector in order to avoid out-of-boundary load.
+     */
+    for (int32_t i = vectors_in_rounddown - 1; i > 0; i -= BLOCK_SIZE)
+    {
+        block = Q6_R_min_RR(i, BLOCK_SIZE);
+        l2fetch_block = Q6_R_min_RR(i - L2FETCH_AHEAD, BLOCK_SIZE);
+
+        if (l2fetch_block > 0)
+        {
+            l2fetch(input_v_ptr + L2FETCH_AHEAD, VLEN, VLEN, l2fetch_block, 0);
+        }
+
+        /* Process one vector at a time */
+        for (int32_t j = 0; j < block; ++j)
+        {
+            slinec = *input_v_ptr++;
+
+            /* Compose vector of input data from slinec and slinep */
+            sline = Q6_V_valign_VVR(slinec, slinep, (size_t)input);
+			
+            *output_v_ptr++ = qhmath_hvx_sin_vhf(sline);
+			
+            /* Prepare sline_prev for next iteration */
+            slinep = slinec;
+        }
+    }
+
+    /* Handle last whole vector from input data */
+    if (vectors_in_rounddown > 0)
+    {
+        slinec = is_aligned(input_v_ptr, VLEN) && leftover == 0 ? slinep : *input_v_ptr++;
+        sline = Q6_V_valign_VVR(slinec, slinep, (size_t)input);
+
+        *output_v_ptr++ = qhmath_hvx_sin_vhf(sline);
+
+        slinep = slinec;
+    }
+
+    /* Handle leftover elements */
+    if (leftover > 0)
+    {
+        slinec = (is_in_one_chunk(input_v_ptr, leftover_size, VLEN)
+                      ? slinep
+                      : *input_v_ptr++);
+
+        sline = Q6_V_valign_VVR(slinec, slinep, (size_t)input);
+
+        /* Store results to the output buffer and convert from qf16 to hf */
+        sout = qhmath_hvx_sin_vhf(sline);
+
+        /* Store output */
+        vstu_variable(output_v_ptr, leftover_size, sout);
+    }
+
+    return 0;
+}
+
+#endif /* __HVX_ARCH__ >= 79 */

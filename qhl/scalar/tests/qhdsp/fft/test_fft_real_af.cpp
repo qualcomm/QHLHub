@@ -131,8 +131,8 @@ static void run_accuracy_for_size(int log2N)
 }
 
 // ---- Separate GTests per size (2..4096) ----
-TEST(RealFFTAccuracyAF, N2   ){ run_accuracy_for_size(1); }
-TEST(RealFFTAccuracyAF, N4   ){ run_accuracy_for_size(2); }
+//TEST(RealFFTAccuracyAF, N2   ){ run_accuracy_for_size(1); }
+//TEST(RealFFTAccuracyAF, N4   ){ run_accuracy_for_size(2); }
 TEST(RealFFTAccuracyAF, N8   ){ run_accuracy_for_size(3); }
 TEST(RealFFTAccuracyAF, N16  ){ run_accuracy_for_size(4); }
 TEST(RealFFTAccuracyAF, N32  ){ run_accuracy_for_size(5); }

@@ -11,7 +11,7 @@
   - Zero-size treated as no-op (no writes)
 =============================================================================*/
 
-#if __HEXAGON_ARCH__ >= 68 && __HEXAGON_ARCH__ < 79
+#if __HEXAGON_ARCH__ >= 68
 
 #include <gtest/gtest.h>
 #include <cstdlib>

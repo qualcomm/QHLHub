@@ -216,7 +216,7 @@ int32_t qhdsp_hvx_acw_r2dfft_aub(const uint8_t *input, uint32_t N, const int32_t
     }
 
     int64_t *temp_buff_ptr = temp_buff;
-    uint32_t headroom_shift_value = 2*LOG2N;
+    uint32_t headroom_shift_value = 2*LOG2N - 1;
 
     //                                stride        width        height
     uint32_t L2FETCH_REGISTER_ROWS = (VLEN << 16) | (VLEN << 8) | (N * 1/VLEN);

@@ -13,7 +13,7 @@
 #include <math.h>
 #include <algorithm>  // for std::fill
 
-#if __HEXAGON_ARCH__ >= 68 && __HEXAGON_ARCH__ < 79
+#if __HEXAGON_ARCH__ >= 68
 #include "hexagon_protos.h"
 #include "hexagon_types.h"
 #include "qhmath_hvx.h"

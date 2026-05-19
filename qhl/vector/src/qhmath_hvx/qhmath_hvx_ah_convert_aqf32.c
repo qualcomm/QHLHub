@@ -13,7 +13,7 @@ Copyright (c) 2020 Qualcomm Technologies Incorporated.
 All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
-#if __HVX_ARCH__ >= 68 && __HVX_ARCH__ < 79
+#if __HVX_ARCH__ >= 68
 
 #include "qhmath_hvx.h"
 #include "hvx_internal.h"
@@ -92,4 +92,4 @@ int32_t qhmath_hvx_ah_convert_aqf32 (qf32_t * x,
     /* Return 0 on Success! */
     return 0;
 }
-#endif // __HVX_ARCH__ >= 68 && __HVX_ARCH__ < 79
+#endif // __HVX_ARCH__ >= 68

@@ -30,9 +30,9 @@ static void init(uint32_t N, uint32_t log2N)
     ASSERT_TRUE(fft_output_buff && input_data_aligned && ifft_output_buff && ref_data);
 
     const char *input_file_path =
-        "test_data/2D_FFT_inputs/fft2D_fxp_real_test_data_HVX_in256x256.dat";
+        "../vector/tests/qhdsp_hvx/fft/test_data/2D_FFT_inputs/fft2D_fxp_real_test_data_HVX_in256x256.dat";
     const char *ref_file_path =
-        "test_data/2D_FFT_refs/fft2D_fxp_real_test_data_HVX_out256x256_REF.dat";
+        "../vector/tests/qhdsp_hvx/fft/test_data/2D_FFT_refs/fft2D_fxp_real_test_data_HVX_out256x256_REF.dat";
 
     FILE *fp_in = fopen(input_file_path, "rb");
     ASSERT_TRUE(fp_in);

@@ -24,6 +24,25 @@ All Rights Reserved. Qualcomm Proprietary and Confidential.
 #define vmemu(A)    *((HVX_UVector *)(A))
 #define Q6_V_vmem_R(A) *((HVX_Vector*)(A))
 
+/* Range/angle constants (float bit patterns) */
+#define SF_PI           0x40490FDB  //  3.14159265 
+#define SF_PI_HALF      0x3FC90FDB  //  1.5707963  
+#define SF_NEG_PI       0xC0490FDB  // -3.14159265 
+#define SF_NEG_PI_HALF  0xBFC90FDB  // -1.5707963  
+
+/* Range reduction helpers */
+#define SF_HALF         0x3F000000  //  0.5        
+#define SF_NEG_HALF     0xBF000000  // -0.5        
+#define SF_INV_TWOPI    0x3E22F983  //  1/(2p) ˜ 0.15915494
+
+/*
+ * Cody–Waite split for 2p
+ * Hi = 6.28125 (exact as float, 201/32)
+ * Lo = 2p - Hi ˜ 0.001935307...
+ * Correct Lo bits: 0x3AFDAA22
+ */
+#define SF_TWOPI_HI     0x40C90000  //  6.28125    
+#define SF_TWOPI_LO     0x3AFDAA22  //  0.001935307..
 
 /* Constants */
 
@@ -55,7 +74,7 @@ All Rights Reserved. Qualcomm Proprietary and Confidential.
 #define COEFF_EXP_5      0x39506967   // 0.000198757 = 1/(7!)
 #define COEFF_EXP_4      0x3AB743CE   // 0.0013982   = 1/(6!)
 #define COEFF_EXP_3      0x3C088908   // 0.00833345  = 1/(5!)
-#define COEFF_EXP_2      0x3D2AA9C1   // 0.416658    = 1/(4!)
+#define COEFF_EXP_2      0x3D2AA9C1   // 0.0416658    = 1/(4!)
 #define COEFF_EXP_1      0x3E2AAAAA   // 0.16666667  = 1/(3!)
 #define COEFF_EXP_0      0x3F000000   // 0.5         = 1/(2!)
 #define LOGN2            0x3F317218   // ln(2)   = 0.6931471805
@@ -64,7 +83,7 @@ All Rights Reserved. Qualcomm Proprietary and Confidential.
 #define COEFF_EXP_5_HF   0x0A83       // 0.000198757 = 1/(7!)
 #define COEFF_EXP_4_HF   0x15BA       // 0.0013982   = 1/(6!)
 #define COEFF_EXP_3_HF   0x2044       // 0.00833345  = 1/(5!)
-#define COEFF_EXP_2_HF   0x36AB       // 0.416658    = 1/(4!)
+#define COEFF_EXP_2_HF   0x2955       // 0.0416564   = 1/(4!)
 #define COEFF_EXP_1_HF   0x3155       // 0.16666667  = 1/(3!)
 #define COEFF_EXP_0_HF   0x3800       // 0.5         = 1/(2!)
 #define LOGN2_HF         0x398C       // ln(2)   = 0.693147
@@ -1387,11 +1406,11 @@ static HVX_INLINE_ALWAYS HVX_Vector qhmath_hvx_poly_approx_order4_vhf(HVX_Vector
     c4_coeff_v = Q6_Vqf32_vadd_VsfVsf(c4_coeff_v, zero_v_hf);
 
     /* Split 32-bit coefficients to lower and upper part in order to obtain them later with VLUT16. */
-    c0_coeff_dv.VV = Q6_Wuw_vzxt_Vuh(c0_coeff_v);
-    c1_coeff_dv.VV = Q6_Wuw_vzxt_Vuh(c1_coeff_v);
-    c2_coeff_dv.VV = Q6_Wuw_vzxt_Vuh(c2_coeff_v);
-    c3_coeff_dv.VV = Q6_Wuw_vzxt_Vuh(c3_coeff_v);
-    c4_coeff_dv.VV = Q6_Wuw_vzxt_Vuh(c4_coeff_v);
+    c0_coeff_dv.VV = Q6_Wuw_vzxt_Vuh(Q6_Vsf_equals_Vqf32(c0_coeff_v));
+    c1_coeff_dv.VV = Q6_Wuw_vzxt_Vuh(Q6_Vsf_equals_Vqf32(c1_coeff_v));
+    c2_coeff_dv.VV = Q6_Wuw_vzxt_Vuh(Q6_Vsf_equals_Vqf32(c2_coeff_v));
+    c3_coeff_dv.VV = Q6_Wuw_vzxt_Vuh(Q6_Vsf_equals_Vqf32(c3_coeff_v));
+    c4_coeff_dv.VV = Q6_Wuw_vzxt_Vuh(Q6_Vsf_equals_Vqf32(c4_coeff_v));
 
     tmp_v = Q6_Vh_vdeal_Vh(sline);
 
@@ -1443,23 +1462,24 @@ static HVX_INLINE_ALWAYS HVX_Vector qhmath_hvx_poly_approx_order4_vhf(HVX_Vector
     input_vp_qf32 = Q6_Wqf32_vmpy_VhfVhf(sline, one_v_hf);
 
     /* Perform evaluation of polynomial using Horner's method */
-    output_dv.V.lo = Q6_Vqf32_vmpy_Vqf32Vqf32(Q6_V_lo_W(c4_coeff_vp), Q6_V_lo_W(input_vp_qf32));
-    output_dv.V.lo = Q6_Vqf32_vadd_Vqf32Vqf32(output_dv.V.lo, Q6_V_lo_W(c3_coeff_vp));
+    output_dv.V.lo = Q6_Vqf32_vmpy_VsfVsf(Q6_V_lo_W(c4_coeff_vp), Q6_Vsf_equals_Vqf32((Q6_V_lo_W(input_vp_qf32))));
+    output_dv.V.lo = Q6_Vqf32_vadd_Vqf32Vsf(output_dv.V.lo, Q6_V_lo_W(c3_coeff_vp));
     output_dv.V.lo = Q6_Vqf32_vmpy_Vqf32Vqf32(output_dv.V.lo, Q6_V_lo_W(input_vp_qf32));
-    output_dv.V.lo = Q6_Vqf32_vadd_Vqf32Vqf32(output_dv.V.lo, Q6_V_lo_W(c2_coeff_vp));
+    output_dv.V.lo = Q6_Vqf32_vadd_Vqf32Vsf(output_dv.V.lo, Q6_V_lo_W(c2_coeff_vp));
     output_dv.V.lo = Q6_Vqf32_vmpy_Vqf32Vqf32(output_dv.V.lo, Q6_V_lo_W(input_vp_qf32));
-    output_dv.V.lo = Q6_Vqf32_vadd_Vqf32Vqf32(output_dv.V.lo, Q6_V_lo_W(c1_coeff_vp));
+    output_dv.V.lo = Q6_Vqf32_vadd_Vqf32Vsf(output_dv.V.lo, Q6_V_lo_W(c1_coeff_vp));
     output_dv.V.lo = Q6_Vqf32_vmpy_Vqf32Vqf32(output_dv.V.lo, Q6_V_lo_W(input_vp_qf32));
-    output_dv.V.lo = Q6_Vqf32_vadd_Vqf32Vqf32(output_dv.V.lo, Q6_V_lo_W(c0_coeff_vp));
-
-    output_dv.V.hi = Q6_Vqf32_vmpy_Vqf32Vqf32(Q6_V_hi_W(c4_coeff_vp), Q6_V_hi_W(input_vp_qf32));
-    output_dv.V.hi = Q6_Vqf32_vadd_Vqf32Vqf32(output_dv.V.hi, Q6_V_hi_W(c3_coeff_vp));
+    output_dv.V.lo = Q6_Vqf32_vadd_Vqf32Vsf(output_dv.V.lo, Q6_V_lo_W(c0_coeff_vp));
+    
+    output_dv.V.hi = Q6_Vqf32_vmpy_VsfVsf(Q6_V_hi_W(c4_coeff_vp), Q6_Vsf_equals_Vqf32(Q6_V_hi_W(input_vp_qf32)));
+    output_dv.V.hi = Q6_Vqf32_vadd_Vqf32Vsf(output_dv.V.hi, Q6_V_hi_W(c3_coeff_vp));
     output_dv.V.hi = Q6_Vqf32_vmpy_Vqf32Vqf32(output_dv.V.hi, Q6_V_hi_W(input_vp_qf32));
-    output_dv.V.hi = Q6_Vqf32_vadd_Vqf32Vqf32(output_dv.V.hi, Q6_V_hi_W(c2_coeff_vp));
+    output_dv.V.hi = Q6_Vqf32_vadd_Vqf32Vsf(output_dv.V.hi, Q6_V_hi_W(c2_coeff_vp));
     output_dv.V.hi = Q6_Vqf32_vmpy_Vqf32Vqf32(output_dv.V.hi, Q6_V_hi_W(input_vp_qf32));
-    output_dv.V.hi = Q6_Vqf32_vadd_Vqf32Vqf32(output_dv.V.hi, Q6_V_hi_W(c1_coeff_vp));
+    output_dv.V.hi = Q6_Vqf32_vadd_Vqf32Vsf(output_dv.V.hi, Q6_V_hi_W(c1_coeff_vp));
     output_dv.V.hi = Q6_Vqf32_vmpy_Vqf32Vqf32(output_dv.V.hi, Q6_V_hi_W(input_vp_qf32));
-    output_dv.V.hi = Q6_Vqf32_vadd_Vqf32Vqf32(output_dv.V.hi, Q6_V_hi_W(c0_coeff_vp));
+    output_dv.V.hi = Q6_Vqf32_vadd_Vqf32Vsf(output_dv.V.hi, Q6_V_hi_W(c0_coeff_vp));
+	
     return Q6_Vhf_equals_Wqf32(output_dv.VV);
 }
 
@@ -1948,6 +1968,126 @@ static HVX_INLINE_ALWAYS HVX_Vector qhmath_hvx_cos_fast_vf(HVX_Vector sline) {
 }
 
 /**
+ * @brief       Reduces the 32-bit float to [-pi, pi]
+ *              Identical to the logic in the float implementation
+ */
+static HVX_INLINE_ALWAYS HVX_Vector qhmath_hvx_range_reduce_to_pi_sf(HVX_Vector x_sf) 
+{
+    HVX_Vector zero = Q6_V_vzero();
+    
+    HVX_Vector inv_twopi = Q6_Vsf_vadd_VsfVsf(Q6_V_vsplat_R(SF_INV_TWOPI), zero);
+    HVX_Vector twopi_hi  = Q6_Vsf_vadd_VsfVsf(Q6_V_vsplat_R(SF_TWOPI_HI), zero);
+    HVX_Vector twopi_lo  = Q6_Vsf_vadd_VsfVsf(Q6_V_vsplat_R(SF_TWOPI_LO), zero);
+    HVX_Vector half      = Q6_V_vsplat_R(SF_HALF);
+    HVX_Vector neg_half  = Q6_V_vsplat_R(SF_NEG_HALF);
+    
+    /* Compute nearest integer k = round(x / 2pi) */
+    HVX_Vector k_approx = Q6_Vsf_vmpy_VsfVsf(x_sf, inv_twopi);
+    HVX_VectorPred sign_mask = Q6_Q_vcmp_gt_VsfVsf(k_approx, zero);
+    HVX_Vector magic = Q6_V_vmux_QVV(sign_mask, half, neg_half);
+    HVX_Vector k_rounded = Q6_Vsf_vadd_VsfVsf(k_approx, magic);
+    HVX_Vector k_int = Q6_Vw_equals_Vsf(k_rounded);
+    HVX_Vector k_float = Q6_Vsf_equals_Vw(k_int);
+
+    /* Payne-Hanek Reduction */
+	/* Split 2*pi into Hi/Lo for higher precision */
+	/* r = x - k*Hi - k*Lo */
+    HVX_Vector t1 = Q6_Vsf_vmpy_VsfVsf(k_float, twopi_hi);
+    HVX_Vector r = Q6_Vsf_vsub_VsfVsf(x_sf, t1);
+    HVX_Vector t2 = Q6_Vsf_vmpy_VsfVsf(k_float, twopi_lo);
+    r = Q6_Vsf_vsub_VsfVsf(r, t2);
+
+    return r;
+}
+
+/**
+ * @brief       Fold range [-pi, pi] to [-pi/2, pi/2]
+ *              Exploits symmetry, sin(pi - x) = sin(x)
+ *				Reduces polynomial degree needed for accuracy (precise results for fast implementation)
+ */
+static HVX_INLINE_ALWAYS HVX_Vector qhmath_hvx_fold_to_half_pi_sf(HVX_Vector r) {
+    HVX_Vector pi = Q6_V_vsplat_R(SF_PI);
+    HVX_Vector neg_pi = Q6_V_vsplat_R(SF_NEG_PI);
+    HVX_Vector pi_half = Q6_V_vsplat_R(SF_PI_HALF);
+    HVX_Vector neg_pi_half = Q6_V_vsplat_R(SF_NEG_PI_HALF);
+
+    /* if (r > pi/2), r = pi - r */
+    HVX_VectorPred m_gt = Q6_Q_vcmp_gt_VsfVsf(r, pi_half);
+    HVX_Vector t_upper = Q6_Vsf_vsub_VsfVsf(pi, r);
+    r = Q6_V_vmux_QVV(m_gt, t_upper, r);
+
+    /* if (-pi/2 > r), r = -pi - r */
+    HVX_VectorPred m_lt = Q6_Q_vcmp_gt_VsfVsf(neg_pi_half, r);
+    HVX_Vector t_lower = Q6_Vsf_vsub_VsfVsf(neg_pi, r);
+    r = Q6_V_vmux_QVV(m_lt, t_lower, r);
+
+    return r;
+}
+
+/**
+ * @brief       Computes the sine on all IEEE 16-bit float elements of an HVX
+ *              vector.
+ * @param[in]   sline           Input vector of 16-bit float values.
+ * @return      Output vector of 16-bit float values.
+ * @note        Promote to 32-bit -> Range Reduction -> Quadrant Folding -> Demote to 16-bit -> Invoke qhmath_hvx_sin_fast_vhf()
+ */
+static HVX_INLINE_ALWAYS HVX_Vector qhmath_hvx_sin_vhf(HVX_Vector sline) {
+    
+    /* Promote 16-bit floats (Vhf) to vector pair of 32-bit floats */
+    HVX_VectorPair input_pair = Q6_Wsf_vcvt_Vhf(sline);
+    HVX_Vector x_lo = Q6_V_lo_W(input_pair);
+    HVX_Vector x_hi = Q6_V_hi_W(input_pair);
+
+    /* Process both parts in 32-bit float - range reduction + quadrant folding */
+    HVX_Vector r_lo = qhmath_hvx_range_reduce_to_pi_sf(x_lo);
+    r_lo = qhmath_hvx_fold_to_half_pi_sf(r_lo);
+
+    HVX_Vector r_hi = qhmath_hvx_range_reduce_to_pi_sf(x_hi);
+    r_hi = qhmath_hvx_fold_to_half_pi_sf(r_hi);
+
+    /* Demote back to Half-Float (Vhf) */
+    HVX_Vector r_vhf = Q6_Vhf_vcvt_VsfVsf(r_lo, r_hi); 
+
+    /* Invoke qhmath_hvx_sin_fast_vhf() with input in range [-pi/2, pi/2] */
+    return qhmath_hvx_sin_fast_vhf(r_vhf);
+}
+
+/**
+ * @brief       Computes the cosine on all IEEE 16-bit float elements of an HVX
+ *              vector.
+ * @param[in]   sline           Input vector of 16-bit float values.
+ * @return      Output vector of 16-bit float values.
+ * @note        cos(x) = sin(pi/2 + x)
+ */
+static HVX_INLINE_ALWAYS HVX_Vector qhmath_hvx_cos_vhf(HVX_Vector sline) 
+{
+	
+	HVX_Vector vsf_pi_by_two = Q6_V_vsplat_R(SF_PI_HALF);
+	
+    /* Promote 16-bit floats (Vhf) to vector pair of 32-bit floats */
+    HVX_VectorPair input_pair = Q6_Wsf_vcvt_Vhf(sline);
+    HVX_Vector v_lo = Q6_V_lo_W(input_pair);
+    HVX_Vector v_hi = Q6_V_hi_W(input_pair);
+
+    /* Compute x+pi/2 since cos(x) = sin(x+pi/2) */
+	HVX_Vector x_lo = Q6_Vsf_vadd_VsfVsf(v_lo, vsf_pi_by_two);
+	HVX_Vector x_hi = Q6_Vsf_vadd_VsfVsf(v_hi, vsf_pi_by_two);
+	
+    /* Process both parts in 32-bit float - range reduction + quadrant folding */
+    HVX_Vector r_lo = qhmath_hvx_range_reduce_to_pi_sf(x_lo);
+    r_lo = qhmath_hvx_fold_to_half_pi_sf(r_lo);
+
+    HVX_Vector r_hi = qhmath_hvx_range_reduce_to_pi_sf(x_hi);
+    r_hi = qhmath_hvx_fold_to_half_pi_sf(r_hi);
+
+    /* Demote back to Half-Float (Vhf) */
+    HVX_Vector r_vhf = Q6_Vhf_vcvt_VsfVsf(r_lo, r_hi); 
+
+    /* Invoke qhmath_hvx_sin_fast_vhf() with input in range [-pi/2, pi/2] */
+    return qhmath_hvx_sin_fast_vhf(r_vhf);
+}
+
+/**
  * @brief       Computes the cosine on all IEEE 16-bit float elements of an HVX
  *              vector.
  * @param[in]   sline           Input vector of 16-bit float values.
@@ -2356,11 +2496,11 @@ static HVX_INLINE_ALWAYS HVX_Vector qhmath_hvx_acos_vhf(HVX_Vector sline) {
     c4_coeff_v = Q6_Vqf32_vadd_VsfVsf(c4_coeff_v, zero_v_hf);
 
     /* Split 32-bit coefficients to lower and upper part in order to obtain them later with VLUT16. */
-    c0_coeff_dv.VV = Q6_Wuw_vzxt_Vuh(c0_coeff_v);
-    c1_coeff_dv.VV = Q6_Wuw_vzxt_Vuh(c1_coeff_v);
-    c2_coeff_dv.VV = Q6_Wuw_vzxt_Vuh(c2_coeff_v);
-    c3_coeff_dv.VV = Q6_Wuw_vzxt_Vuh(c3_coeff_v);
-    c4_coeff_dv.VV = Q6_Wuw_vzxt_Vuh(c4_coeff_v);
+    c0_coeff_dv.VV = Q6_Wuw_vzxt_Vuh(Q6_Vsf_equals_Vqf32(c0_coeff_v));
+    c1_coeff_dv.VV = Q6_Wuw_vzxt_Vuh(Q6_Vsf_equals_Vqf32(c1_coeff_v));
+    c2_coeff_dv.VV = Q6_Wuw_vzxt_Vuh(Q6_Vsf_equals_Vqf32(c2_coeff_v));
+    c3_coeff_dv.VV = Q6_Wuw_vzxt_Vuh(Q6_Vsf_equals_Vqf32(c3_coeff_v));
+    c4_coeff_dv.VV = Q6_Wuw_vzxt_Vuh(Q6_Vsf_equals_Vqf32(c4_coeff_v));
 
     tmp_v = Q6_Vh_vdeal_Vh(sline);
 
@@ -2408,36 +2548,36 @@ static HVX_INLINE_ALWAYS HVX_Vector qhmath_hvx_acos_vhf(HVX_Vector sline) {
     range_c3_coeff_vp_qf32 = Q6_Wqf32_vmpy_VhfVhf(Q6_Vh_vsplat_R(range_c3_coeff_positive.bits), one_v_hf);
     range_c4_coeff_vp_qf32 = Q6_Wqf32_vmpy_VhfVhf(Q6_Vh_vsplat_R(range_c4_coeff_positive.bits), one_v_hf);
 
-    modified_c0_coeff_lo_v = Q6_V_vmux_QVV(pred_interp_positive, Q6_V_lo_W(range_c0_coeff_vp_qf32), Q6_V_lo_W(c0_coeff_vp));
-    modified_c1_coeff_lo_v = Q6_V_vmux_QVV(pred_interp_positive, Q6_V_lo_W(range_c1_coeff_vp_qf32), Q6_V_lo_W(c1_coeff_vp));
-    modified_c2_coeff_lo_v = Q6_V_vmux_QVV(pred_interp_positive, Q6_V_lo_W(range_c2_coeff_vp_qf32), Q6_V_lo_W(c2_coeff_vp));
-    modified_c3_coeff_lo_v = Q6_V_vmux_QVV(pred_interp_positive, Q6_V_lo_W(range_c3_coeff_vp_qf32), Q6_V_lo_W(c3_coeff_vp));
-    modified_c4_coeff_lo_v = Q6_V_vmux_QVV(pred_interp_positive, Q6_V_lo_W(range_c4_coeff_vp_qf32), Q6_V_lo_W(c4_coeff_vp));
-
-    modified_c0_coeff_hi_v = Q6_V_vmux_QVV(pred_interp_positive, Q6_V_hi_W(range_c0_coeff_vp_qf32), Q6_V_hi_W(c0_coeff_vp));
-    modified_c1_coeff_hi_v = Q6_V_vmux_QVV(pred_interp_positive, Q6_V_hi_W(range_c1_coeff_vp_qf32), Q6_V_hi_W(c1_coeff_vp));
-    modified_c2_coeff_hi_v = Q6_V_vmux_QVV(pred_interp_positive, Q6_V_hi_W(range_c2_coeff_vp_qf32), Q6_V_hi_W(c2_coeff_vp));
-    modified_c3_coeff_hi_v = Q6_V_vmux_QVV(pred_interp_positive, Q6_V_hi_W(range_c3_coeff_vp_qf32), Q6_V_hi_W(c3_coeff_vp));
-    modified_c4_coeff_hi_v = Q6_V_vmux_QVV(pred_interp_positive, Q6_V_hi_W(range_c4_coeff_vp_qf32), Q6_V_hi_W(c4_coeff_vp));
+    modified_c0_coeff_lo_v = Q6_V_vmux_QVV(pred_interp_positive, Q6_Vsf_equals_Vqf32(Q6_V_lo_W(range_c0_coeff_vp_qf32)), Q6_V_lo_W(c0_coeff_vp));
+    modified_c1_coeff_lo_v = Q6_V_vmux_QVV(pred_interp_positive, Q6_Vsf_equals_Vqf32(Q6_V_lo_W(range_c1_coeff_vp_qf32)), Q6_V_lo_W(c1_coeff_vp));
+    modified_c2_coeff_lo_v = Q6_V_vmux_QVV(pred_interp_positive, Q6_Vsf_equals_Vqf32(Q6_V_lo_W(range_c2_coeff_vp_qf32)), Q6_V_lo_W(c2_coeff_vp));
+    modified_c3_coeff_lo_v = Q6_V_vmux_QVV(pred_interp_positive, Q6_Vsf_equals_Vqf32(Q6_V_lo_W(range_c3_coeff_vp_qf32)), Q6_V_lo_W(c3_coeff_vp));
+    modified_c4_coeff_lo_v = Q6_V_vmux_QVV(pred_interp_positive, Q6_Vsf_equals_Vqf32(Q6_V_lo_W(range_c4_coeff_vp_qf32)), Q6_V_lo_W(c4_coeff_vp));
+																				  
+    modified_c0_coeff_hi_v = Q6_V_vmux_QVV(pred_interp_positive, Q6_Vsf_equals_Vqf32(Q6_V_hi_W(range_c0_coeff_vp_qf32)), Q6_V_hi_W(c0_coeff_vp));
+    modified_c1_coeff_hi_v = Q6_V_vmux_QVV(pred_interp_positive, Q6_Vsf_equals_Vqf32(Q6_V_hi_W(range_c1_coeff_vp_qf32)), Q6_V_hi_W(c1_coeff_vp));
+    modified_c2_coeff_hi_v = Q6_V_vmux_QVV(pred_interp_positive, Q6_Vsf_equals_Vqf32(Q6_V_hi_W(range_c2_coeff_vp_qf32)), Q6_V_hi_W(c2_coeff_vp));
+    modified_c3_coeff_hi_v = Q6_V_vmux_QVV(pred_interp_positive, Q6_Vsf_equals_Vqf32(Q6_V_hi_W(range_c3_coeff_vp_qf32)), Q6_V_hi_W(c3_coeff_vp));
+    modified_c4_coeff_hi_v = Q6_V_vmux_QVV(pred_interp_positive, Q6_Vsf_equals_Vqf32(Q6_V_hi_W(range_c4_coeff_vp_qf32)), Q6_V_hi_W(c4_coeff_vp));
 
     /* Perform evaluation of polynomial using Horner's method */
-    output_dv.V.lo = Q6_Vqf32_vmpy_Vqf32Vqf32(modified_c4_coeff_lo_v, Q6_V_lo_W(input_vp_qf32));
-    output_dv.V.lo = Q6_Vqf32_vadd_Vqf32Vqf32(output_dv.V.lo, modified_c3_coeff_lo_v);
+    output_dv.V.lo = Q6_Vqf32_vmpy_VsfVsf(modified_c4_coeff_lo_v, Q6_Vsf_equals_Vqf32(Q6_V_lo_W(input_vp_qf32)));
+    output_dv.V.lo = Q6_Vqf32_vadd_VsfVsf(Q6_Vsf_equals_Vqf32(output_dv.V.lo), modified_c3_coeff_lo_v);
     output_dv.V.lo = Q6_Vqf32_vmpy_Vqf32Vqf32(output_dv.V.lo, Q6_V_lo_W(input_vp_qf32));
-    output_dv.V.lo = Q6_Vqf32_vadd_Vqf32Vqf32(output_dv.V.lo, modified_c2_coeff_lo_v);
+    output_dv.V.lo = Q6_Vqf32_vadd_VsfVsf(Q6_Vsf_equals_Vqf32(output_dv.V.lo), modified_c2_coeff_lo_v);
     output_dv.V.lo = Q6_Vqf32_vmpy_Vqf32Vqf32(output_dv.V.lo, Q6_V_lo_W(input_vp_qf32));
-    output_dv.V.lo = Q6_Vqf32_vadd_Vqf32Vqf32(output_dv.V.lo, modified_c1_coeff_lo_v);
+    output_dv.V.lo = Q6_Vqf32_vadd_VsfVsf(Q6_Vsf_equals_Vqf32(output_dv.V.lo), modified_c1_coeff_lo_v);
     output_dv.V.lo = Q6_Vqf32_vmpy_Vqf32Vqf32(output_dv.V.lo, Q6_V_lo_W(input_vp_qf32));
-    output_dv.V.lo = Q6_Vqf32_vadd_Vqf32Vqf32(output_dv.V.lo, modified_c0_coeff_lo_v);
+    output_dv.V.lo = Q6_Vqf32_vadd_VsfVsf(Q6_Vsf_equals_Vqf32(output_dv.V.lo), modified_c0_coeff_lo_v);
 
-    output_dv.V.hi = Q6_Vqf32_vmpy_Vqf32Vqf32(modified_c4_coeff_hi_v, Q6_V_hi_W(input_vp_qf32));
-    output_dv.V.hi = Q6_Vqf32_vadd_Vqf32Vqf32(output_dv.V.hi, modified_c3_coeff_hi_v);
+    output_dv.V.hi = Q6_Vqf32_vmpy_VsfVsf(modified_c4_coeff_hi_v, Q6_Vsf_equals_Vqf32(Q6_V_hi_W(input_vp_qf32)));
+    output_dv.V.hi = Q6_Vqf32_vadd_VsfVsf(Q6_Vsf_equals_Vqf32(output_dv.V.hi), modified_c3_coeff_hi_v);
     output_dv.V.hi = Q6_Vqf32_vmpy_Vqf32Vqf32(output_dv.V.hi, Q6_V_hi_W(input_vp_qf32));
-    output_dv.V.hi = Q6_Vqf32_vadd_Vqf32Vqf32(output_dv.V.hi, modified_c2_coeff_hi_v);
+    output_dv.V.hi = Q6_Vqf32_vadd_VsfVsf(Q6_Vsf_equals_Vqf32(output_dv.V.hi), modified_c2_coeff_hi_v);
     output_dv.V.hi = Q6_Vqf32_vmpy_Vqf32Vqf32(output_dv.V.hi, Q6_V_hi_W(input_vp_qf32));
-    output_dv.V.hi = Q6_Vqf32_vadd_Vqf32Vqf32(output_dv.V.hi, modified_c1_coeff_hi_v);
+    output_dv.V.hi = Q6_Vqf32_vadd_VsfVsf(Q6_Vsf_equals_Vqf32(output_dv.V.hi), modified_c1_coeff_hi_v);
     output_dv.V.hi = Q6_Vqf32_vmpy_Vqf32Vqf32(output_dv.V.hi, Q6_V_hi_W(input_vp_qf32));
-    output_dv.V.hi = Q6_Vqf32_vadd_Vqf32Vqf32(output_dv.V.hi, modified_c0_coeff_hi_v);
+    output_dv.V.hi = Q6_Vqf32_vadd_VsfVsf(Q6_Vsf_equals_Vqf32(output_dv.V.hi), modified_c0_coeff_hi_v);
 
     return Q6_Vhf_equals_Wqf32(output_dv.VV);
 
@@ -3324,60 +3464,6 @@ static HVX_INLINE_ALWAYS HVX_Vector qhmath_hvx_rsqrt_vf(HVX_Vector sline) {
 }
 
 /**
- * @brief       Computes the inverse square root of all IEEE 16-bit float
- *               elements of an HVX vector.
- * @param[in]   sline           Input vector of 16-bit float values.
- * @return      Output vector of 16-bit float values.
- */
-static HVX_INLINE_ALWAYS HVX_Vector qhmath_hvx_rsqrt_vhf(HVX_Vector sline) {
-
-    //Algorithm :
-    //
-    //  x2 = input*0.5
-    //  y  = * (long *) &input
-    //  y  = 0x59bb - (y>>2)
-    //  y  = y*(threehalfs - x2*y*y)
-
-    HVX_Vector rsqrtconst = Q6_Vh_vsplat_R(RSQRT_CONST_HF);
-    HVX_Vector onehalf = Q6_Vh_vsplat_R(ONE_HALF_HF);
-    HVX_Vector threehalfs = Q6_Vh_vsplat_R(THREE_HALVES_QF16);
-
-    HVX_Vector x2, y, ypower2, temp;
-
-
-    x2 = Q6_Vqf16_vmpy_VhfVhf(sline, onehalf);
-    x2 = Q6_Vqf16_vadd_Vqf16Vhf(x2, Q6_V_vzero());
-
-    y = Q6_Vh_vasr_VhR(sline, 1);
-    y = Q6_Vh_vsub_VhVh(rsqrtconst, y);
-
-    // 1st iteration
-    ypower2 = Q6_Vqf16_vmpy_VhfVhf(y, y);
-    ypower2 = Q6_Vqf16_vadd_Vqf16Vhf(ypower2, Q6_V_vzero());
-    temp = Q6_Vqf16_vmpy_Vqf16Vqf16(x2, ypower2);
-    temp = Q6_Vqf16_vsub_Vqf16Vqf16(threehalfs, temp);
-    temp = Q6_Vqf16_vmpy_VhfVhf(y, Q6_Vhf_equals_Vqf16(temp));
-
-    // 2nd iteration
-    y = Q6_Vqf16_vadd_Vqf16Vhf(temp, Q6_V_vzero());
-    ypower2 = Q6_Vqf16_vmpy_Vqf16Vqf16(y, y);
-    ypower2 = Q6_Vqf16_vadd_Vqf16Vhf(ypower2, Q6_V_vzero());
-    temp = Q6_Vqf16_vmpy_Vqf16Vqf16(x2, ypower2);
-    temp = Q6_Vqf16_vsub_Vqf16Vqf16(threehalfs, temp);
-    temp = Q6_Vqf16_vmpy_Vqf16Vqf16(y, temp);
-
-    // 3rd iteration
-    y = Q6_Vqf16_vadd_Vqf16Vhf(temp, Q6_V_vzero());
-    ypower2 = Q6_Vqf16_vmpy_Vqf16Vqf16(y, y);
-    ypower2 = Q6_Vqf16_vadd_Vqf16Vhf(ypower2, Q6_V_vzero());
-    temp = Q6_Vqf16_vmpy_Vqf16Vqf16(x2, ypower2);
-    temp = Q6_Vqf16_vsub_Vqf16Vqf16(threehalfs, temp);
-    temp = Q6_Vqf16_vmpy_Vqf16Vqf16(y, temp);
-
-    return Q6_Vhf_equals_Vqf16(temp);
-}
-
-/**
  * @brief       Computes the log of all IEEE 32-bit float elements of an HVX vector.
  * @param[in]   sline           Input vector of 32-bit float values.
  * @return      Output vector of 32-bit float values.
@@ -3744,122 +3830,14 @@ static HVX_INLINE_ALWAYS HVX_Vector qhmath_hvx_log2_vhf(HVX_Vector sline)
  */
 static HVX_INLINE_ALWAYS HVX_Vector qhmath_hvx_log10_vhf(HVX_Vector sline)
 {
-	HVX_Vector qf16e_v;
-    HVX_Vector e_v;
-    HVX_Vector z_qf16_v;
-    HVX_Vector x_v;
-    HVX_Vector x_qf16_v, x_hf_v;
-    HVX_Vector y_v;
     HVX_Vector tmp_v = Q6_Vh_vsplat_R(LOG10E0);
-    HVX_Vector tmp_e_v = Q6_Vh_vsplat_R(LOG102);
-    HVX_Vector zero_v = Q6_V_vzero();
-    HVX_Vector sqrth = Q6_Vh_vsplat_R(SQRT_HALF_HF);
-    HVX_Vector log10e0 = Q6_Vqf16_vadd_VhfVhf(tmp_v, zero_v);
-    HVX_Vector log1020 = Q6_Vqf16_vadd_VhfVhf(tmp_e_v, zero_v);	
-    HVX_Vector one_hf = Q6_Vh_vsplat_R(ONE_HF);
-    HVX_Vector two = Q6_Vh_vsplat_R(TWO_HF);
-    HVX_Vector mask_exp = Q6_Vh_vsplat_R(MASK_SIGN_EXP_QF16);
-    HVX_Vector mask_mant = Q6_Vh_vsplat_R(MASK_MANT_QF16);
-    HVX_Vector E_const;
-    HVX_VectorPred q;
-
-	// frexp(x)
-	// x >> 10
-	e_v =  Q6_Vuh_vlsr_VuhR(sline, 10);
-	// e_v && 0x1F
-	tmp_v = Q6_Vh_vsplat_R(0x001F);
-	e_v =  Q6_V_vand_VV(e_v, tmp_v);
-	// minus offset -14
-	tmp_v = Q6_Vh_vsplat_R(0x000E);
-	e_v = Q6_Vh_vsub_VhVh(e_v, tmp_v);
-	// int e
-
-	// calculating f part
-	x_v = Q6_V_vand_VV(sline, mask_exp);
-	x_v = Q6_V_vor_VV(x_v, mask_mant);
-
-	// if (sqrth > x)
-	// {
-	//    e = e - 1
-	//    x = 2.0 * x
-	// }
-	q = Q6_Q_vcmp_gt_VhfVhf(sqrth, x_v);
-	//    e = e-1
-	tmp_v = Q6_Vh_vsplat_R(0x0001);
-	tmp_e_v = Q6_Vh_vsub_VhVh(e_v, tmp_v);
-	e_v = Q6_V_vmux_QVV(q, tmp_e_v, e_v);
-	tmp_v = Q6_Vqf16_vmpy_VhfVhf(x_v, two);
-	x_qf16_v = Q6_Vqf16_vadd_VhfVhf(x_v, zero_v);
-    x_hf_v = Q6_V_vmux_QVV(q, Q6_Vhf_equals_Vqf16(tmp_v), Q6_Vhf_equals_Vqf16(x_qf16_v));
+	HVX_Vector log_e_x = qhmath_hvx_log_vhf(sline);
+	HVX_Vector log_10_x = Q6_Vhf_vmpy_VhfVhf(tmp_v, log_e_x);
 	
-	// x = x - 1.0;
-	x_qf16_v = Q6_Vqf16_vsub_VhfVhf(x_hf_v, one_hf);
+	return log_10_x;
 	
-	//    z = x * x;
-	z_qf16_v = Q6_Vqf16_vmpy_Vqf16Vqf16(x_qf16_v, x_qf16_v);
-	x_v = Q6_Vhf_equals_Vqf16(x_qf16_v);
-	
-	// log(x+1) approximation
-	//    y = E8 + E9 * x;
-	E_const = Q6_Vh_vsplat_R(COEFF_LOG_9_HF);
-	y_v = Q6_Vqf16_vmpy_VhfVhf(E_const, x_v);
-	E_const = Q6_Vh_vsplat_R(COEFF_LOG_8_HF);
-	y_v = Q6_Vqf16_vadd_Vqf16Vhf(y_v, E_const);
-	//    y = E7 + y * x;
-	E_const = Q6_Vh_vsplat_R(COEFF_LOG_7_HF);
-	y_v = Q6_Vqf16_vmpy_Vqf16Vqf16(y_v, x_qf16_v);
-	y_v = Q6_Vqf16_vadd_Vqf16Vhf(y_v, E_const);
-	//    y = E6 + y * x;
-	E_const = Q6_Vh_vsplat_R(COEFF_LOG_6_HF);
-	y_v = Q6_Vqf16_vmpy_Vqf16Vqf16(y_v, x_qf16_v);
-	y_v = Q6_Vqf16_vadd_Vqf16Vhf(y_v, E_const);
-	//    y = E5 + y * x;
-	E_const = Q6_Vh_vsplat_R(COEFF_LOG_5_HF);
-	y_v = Q6_Vqf16_vmpy_Vqf16Vqf16(y_v, x_qf16_v);
-	y_v = Q6_Vqf16_vadd_Vqf16Vhf(y_v, E_const);
-	//    y = E4 + y * x;
-	E_const = Q6_Vh_vsplat_R(COEFF_LOG_4_HF);
-	y_v = Q6_Vqf16_vmpy_Vqf16Vqf16(y_v, x_qf16_v);
-	y_v = Q6_Vqf16_vadd_Vqf16Vhf(y_v, E_const);
-	//    y = E3 + y * x;
-	E_const = Q6_Vh_vsplat_R(COEFF_LOG_3_HF);
-	y_v = Q6_Vqf16_vmpy_Vqf16Vqf16(y_v, x_qf16_v);
-	y_v = Q6_Vqf16_vadd_Vqf16Vhf(y_v, E_const);
-	//    y = E2 + y * x;
-	E_const = Q6_Vh_vsplat_R(COEFF_LOG_2_HF);
-	y_v = Q6_Vqf16_vmpy_Vqf16Vqf16(y_v, x_qf16_v);
-	y_v = Q6_Vqf16_vadd_Vqf16Vhf(y_v, E_const);
-	//    y = E1 + y * x;
-	E_const = Q6_Vh_vsplat_R(COEFF_LOG_1_HF);
-	y_v = Q6_Vqf16_vmpy_Vqf16Vqf16(y_v, x_qf16_v);
-	y_v = Q6_Vqf16_vadd_Vqf16Vhf(y_v, E_const);
-	//    y = y * x * z;
-	y_v = Q6_Vqf16_vmpy_Vqf16Vqf16(y_v, x_qf16_v);
-	y_v = Q6_Vqf16_vmpy_Vqf16Vqf16(y_v, z_qf16_v);
-	//    y += E0 * z;
-	E_const = Q6_Vh_vsplat_R(COEFF_LOG_0_HF);
-	E_const = Q6_Vqf16_vadd_VhfVhf(E_const, zero_v);
-	tmp_v = Q6_Vqf16_vmpy_Vqf16Vqf16(E_const, z_qf16_v);
-	y_v = Q6_Vqf16_vadd_Vqf16Vqf16(y_v, tmp_v);
-
-
-	// z = log10e0 * y  ;
-	// z += log10e0 * x  ;
-	// fe = (float) e;
-	// z += LOG1021 * fe; //+log10(2) * e
-	// z += log1020 * fe; //+log10(2) * e
-
-	z_qf16_v = Q6_Vqf16_vmpy_Vqf16Vqf16(y_v, log10e0);
-	tmp_v = Q6_Vqf16_vmpy_Vqf16Vqf16(x_qf16_v, log10e0);
-	z_qf16_v = Q6_Vqf16_vadd_Vqf16Vqf16(z_qf16_v, tmp_v);
-
-	qf16e_v = Q6_Vhf_equals_Vh(e_v);
-	tmp_v = Q6_Vqf16_vmpy_Vqf16Vqf16(Q6_Vqf16_vadd_VhfVhf(qf16e_v, zero_v), log1020);
-	z_qf16_v = Q6_Vqf16_vadd_Vqf16Vqf16(z_qf16_v, tmp_v);
-	
-	return Q6_Vhf_equals_Vqf16(z_qf16_v);
-
 }
+
 
 /**
  * @brief       Computes 1/x of all IEEE 16-bit float
@@ -4167,6 +4145,21 @@ static HVX_INLINE_ALWAYS HVX_Vector qhmath_hvx_pow_vhf(HVX_Vector sline1, HVX_Ve
     return result;
 }	
 
+
+/**
+ * @brief       Computes the inverse square root of all IEEE 16-bit float
+ *               elements of an HVX vector.
+ * @param[in]   sline           Input vector of 16-bit float values.
+ * @return      Output vector of 16-bit float values.
+ */
+static HVX_INLINE_ALWAYS HVX_Vector qhmath_hvx_rsqrt_vhf(HVX_Vector sline) 
+{
+    HVX_Vector minus_half = Q6_Vh_vsplat_R(COEFF_LOG_0_HF);
+	HVX_Vector result = qhmath_hvx_pow_vhf(sline, minus_half);
+	
+	return result;	
+}
+
 /**
  * @brief       Computes the hypotenuse of a right-angled triangle with the sides
  *              provided in the elements of the input vectors
@@ -4233,10 +4226,11 @@ static HVX_INLINE_ALWAYS HVX_Vector qhmath_hvx_hypot_vf(HVX_Vector sline1, HVX_V
  */
 static HVX_INLINE_ALWAYS HVX_Vector qhmath_hvx_hypot_vhf(HVX_Vector sline1, HVX_Vector sline2) {
 
-    HVX_Vector threehalfs, onehalf, rsqrtconst, x2, y, ypower2, temp, zero;
+    HVX_Vector threehalfs_hf, threehalfs, onehalf, rsqrtconst, x2, y, ypower2, temp, zero;
     HVX_Vector square_a, square_b, square_sum;
 
-    threehalfs = Q6_Vh_vsplat_R(THREE_HALVES_QF16);
+    threehalfs_hf = Q6_Vh_vsplat_R(THREE_HALVES_HF);
+	threehalfs = Q6_Vqf16_vadd_VhfVhf(threehalfs_hf, Q6_V_vzero());
     onehalf = Q6_Vh_vsplat_R(ONE_HALF_HF);
     rsqrtconst = Q6_Vh_vsplat_R(RSQRT_CONST_HF);
     zero = Q6_V_vzero();

@@ -14,7 +14,7 @@
 #include "qhmath_hvx.h"
 #include "qhmath_hvx_cvt.h"
 
-#if __HEXAGON_ARCH__ >= 68 && __HEXAGON_ARCH__ < 79
+#if __HEXAGON_ARCH__ >= 68
 
 class AuHConvertAqf32Test : public ::testing::Test {
 protected:

@@ -14,7 +14,7 @@
  * - size loop -> full-size check
  * - Error percentage -> EXPECT_LE with tolerance
  */
-#if __HEXAGON_ARCH__ >= 68 && __HEXAGON_ARCH__ < 79
+#if __HEXAGON_ARCH__ >= 68
 #include <gtest/gtest.h>
 #include <cmath>
 #include <cstdint>

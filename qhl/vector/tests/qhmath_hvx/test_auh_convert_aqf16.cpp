@@ -2,7 +2,7 @@
 /**
  * GoogleTest Migration Notes for test_auh_convert_aqf16.c
  */
-#if __HEXAGON_ARCH__ >= 68 && __HEXAGON_ARCH__ < 79
+#if __HEXAGON_ARCH__ >= 68
 
 #include <gtest/gtest.h>
 #include <cstdlib>

@@ -572,22 +572,23 @@ int32_t qhdsp_hvx_r1dfft_ahf(const __fp16* input, uint32_t N, const qhl_cfloat16
 
         V0 = Q6_V_valign_VVR(V1, V0, 4);            // output[i]; i:  1-32
 
-        V6 = Q6_Vqf16_vadd_VhfVhf(V0, V2);              // X = Z[i] + conj_f(Z[N / 2 - i]);
-        V8 = Q6_Vqf16_vsub_VhfVhf(V0, V2);              // Y = Z[i] - conj_f(Z[N / 2 - i]);
+        V6 = Q6_Vhf_vadd_VhfVhf(V0, V2);              // X = Z[i] + conj_f(Z[N / 2 - i]);
+        V8 = Q6_Vhf_vsub_VhfVhf(V0, V2);              // Y = Z[i] - conj_f(Z[N / 2 - i]);
 
-        qf16_V_CPLX_MULT_qf16_hf_vect(V6, V14, &V6); // X = 0.5 * X;
-
+        
+		V_CPLX_MULT_hf_hf(V6, V14, &V6);
+		
         V10 = *twiddles++;
 
-        qf16_V_CPLX_MULT_qf16_hf_vect(V8, V10, &V8); // Y = Wt2[i - 1] * Y;
-
-        V0 = Q6_Vqf16_vadd_Vqf16Vqf16(V6, V8);                  // X + Y;
+        
+		V_CPLX_MULT_hf_hf(V8, V10, &V8);
+		
+        V0 = Q6_Vhf_vadd_VhfVhf(V6, V8);                  // X + Y;
         V2 = Q6_V_valign_VVR(V0, previous_output_0, 124);
         previous_output_0 = V0;
-        *out_out_0++ = Q6_Vhf_equals_Vqf16(V2);         // convert to IEEE float; output[i] = X + Y;
+        *out_out_0++ = V2;         // convert to IEEE float; output[i] = X + Y;
 
-        V10 = Q6_Vqf16_vsub_Vqf16Vqf16(V6, V8);                 // X - Y;
-        V10 = Q6_Vhf_equals_Vqf16(V10);                 // convert to IEEE float; X - Y;
+        V10 = Q6_Vhf_vsub_VhfVhf(V6, V8);                 // X - Y;
 
         V11_10 = Q6_W_vdeal_VVR(V11, V10, -2);      // split to real & imag parts
         V11 = Q6_V_vxor_VV(V11, V12);               // negate imag part - conjugate: conj_f(X - Y);
@@ -766,13 +767,13 @@ int32_t qhdsp_hvx_r1difft_ahf(const qhl_cfloat16_t *input, uint32_t N, const qhl
         V3_2 = Q6_W_vshuff_VVR(V3, V2, -2);         // shuffle back real & imag parts together
                                                     // V3_2 = conjugate(input[N/2-i]); i:  0-31
 
-        V4 = Q6_Vqf16_vadd_VhfVhf(V0, V2);              // X = input[i] + conj_f(input[N/2-i]); - 1st 32 output values
-        V5 = Q6_Vqf16_vadd_VhfVhf(V1, V3);              // X = input[i] + conj_f(input[N/2-i]); - 2nd 32 output values
+        V4 = Q6_Vhf_vadd_VhfVhf(V0, V2);              // X = input[i] + conj_f(input[N/2-i]); - 1st 32 output values
+        V5 = Q6_Vhf_vadd_VhfVhf(V1, V3);              // X = input[i] + conj_f(input[N/2-i]); - 2nd 32 output values
 
-        V6 = Q6_Vqf16_vsub_VhfVhf(V0, V2);              // Y = input[i] - conj_f(input[N/2-i]); - 1st 32 output values
-        V7 = Q6_Vqf16_vsub_VhfVhf(V1, V3);              // Y = input[i] - conj_f(input[N/2-i]); - 2nd 32 output values
+        V6 = Q6_Vhf_vsub_VhfVhf(V0, V2);              // Y = input[i] - conj_f(input[N/2-i]); - 1st 32 output values
+        V7 = Q6_Vhf_vsub_VhfVhf(V1, V3);              // Y = input[i] - conj_f(input[N/2-i]); - 2nd 32 output values
 
-        qf16_V_CPLX_MULT_qf16_hf(V5_4, V15_14, &V5_4);// X = 0.5 * X;
+        hf_V_CPLX_MULT_hf_hf(V5_4, V15_14, &V5_4);// X = 0.5 * X;
 
         V0 = *twiddles++;                           // w2[i];   i:  0-31
         V1 = *twiddles++;                           // w2[i];   i:  32-63
@@ -782,12 +783,10 @@ int32_t qhdsp_hvx_r1difft_ahf(const qhl_cfloat16_t *input, uint32_t N, const qhl
 
         previous_twiddles = V1;
 
-        qf16_V_CPLX_MULT_conj_qf16_hf(V7_6, V9_8, &V7_6);  // Y = Y * conj_f(Wt2[i-1]);
+        hf_V_CPLX_MULT_conj_hf_hf(V7_6, V9_8, &V7_6);  // Y = Y * conj_f(Wt2[i-1]);
 
-        V0 = Q6_Vqf16_vadd_Vqf16Vqf16(V4, V6);                  // X + Y;
-        V1 = Q6_Vqf16_vadd_Vqf16Vqf16(V5, V7);                  // X + Y;
-        V0 = Q6_Vhf_equals_Vqf16(V0);
-        V1 = Q6_Vhf_equals_Vqf16(V1);
+        V0 = Q6_Vhf_vadd_VhfVhf(V4, V6);                  // X + Y;
+        V1 = Q6_Vhf_vadd_VhfVhf(V5, V7);                  // X + Y;
 
         *temp_buff_ptr++ = V1_0;
     }

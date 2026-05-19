@@ -14,7 +14,7 @@
  * - memset(output,0,…)      -> std::fill
  * - Loops over sizes/y      -> nested loops in TEST
  */
-#if __HEXAGON_ARCH__ >= 68 && __HEXAGON_ARCH__ < 79
+#if __HEXAGON_ARCH__ >= 68
 #include <gtest/gtest.h>
 #include <cstdint>
 #include <cstring>
