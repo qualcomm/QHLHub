@@ -32,12 +32,6 @@ jobs:
           rm -rf $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/qhl
           cd $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/
           ls -l
-
-      - name: Checkout base branch 
-        uses: actions/checkout@v4 
-        with: 
-          path: Hexagon_SDK/6.5.0.0/libs/QHLHub 
-          fetch-depth: 0
       
       - name: Install libcurses
         run: |
@@ -48,7 +42,7 @@ jobs:
         run: |
           cd $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0
           source setup_sdk_env.source
-          cp -r $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/QHLHub/qhl $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/
+          cp -r $GITHUB_WORKSPACE/qhl $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/
           git diff --name-only ${{ github.event.pull_request.base.sha }} ${{ github.sha }} > $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/qhl/scripts/modified_files.txt
           echo "Modified files stored in qhl/scripts/modified_files.txt"
           cat   $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/qhl/scripts/modified_files.txt
@@ -66,10 +60,11 @@ jobs:
       - name: Run scalar tests
         if: steps.plan.outputs.scalar_libs != '[]'
         run: |
+          set -eo pipefail
           source $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/setup_sdk_env.source
+          cd $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/qhl/scripts
           for lib in $(echo '${{ steps.plan.outputs.scalar_libs }}' | jq -r '.[]'); do
             echo "Running scalar test: $lib"
-            cd $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/qhl/scripts
             python run_tests.py --arch v81 --sim --test "$lib"
           done
 
@@ -77,10 +72,11 @@ jobs:
       - name: Run hvx tests
         if: steps.plan.outputs.hvx_libs != '[]'
         run: |
+          set -eo pipefail
           source $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/setup_sdk_env.source
+          cd $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/qhl/scripts
           for lib in $(echo '${{ steps.plan.outputs.hvx_libs }}' | jq -r '.[]'); do
             echo "Running hvx test: $lib"
-            cd $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/qhl/scripts
             python run_tests.py --arch v81 --sim --hvx --test "$lib"
           done
 
@@ -92,5 +88,4 @@ jobs:
           path: |
             Hexagon_SDK/6.5.0.0/libs/qhl/scripts/test_results/report-tests-simulator.txt
             Hexagon_SDK/6.5.0.0/libs/qhl/scripts/test_results/*.txt
-
 
