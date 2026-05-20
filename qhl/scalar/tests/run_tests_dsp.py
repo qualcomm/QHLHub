@@ -206,6 +206,7 @@ def run_sub_lib(sub_lib, is_benchmark=None, sim_test=None):
                     if test_name:
                         print(test_name)
             print("-" * 50)
+        return 1
     else:
         print(f"\nAll tests passed successfully!")
     return 0
