@@ -292,8 +292,8 @@ def run_single_test(test_name, test_type, is_benchmark):
 
 def run_accuracy_tests_on_simulator():
     LIBS = ['qhmath_hvx', 'qhblas_hvx', 'qhdsp_hvx/filters', 'qhdsp_hvx/image_processing'] #qhdsp_hvx/lms kernels are excluded as they take too much time on simulator. Suggested to run those individually.
-    run_sub_lib(LIBS, sim_test=True)
-    return 0
+    return run_sub_lib(LIBS, sim_test=True)
+
     
 
 

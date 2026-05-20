@@ -293,8 +293,7 @@ def run_single_test(test_name, test_type, is_benchmark=None):
 
 def run_accuracy_tests_on_simulator():
     LIBS = ['qhmath', 'qhblas', 'qhcomplex', 'qhdsp/filters', 'qhdsp/fft', 'qhdsp/decimation', 'qhdsp/interpolation']
-    run_sub_lib(LIBS, sim_test=True)
-    return 0
+    return run_sub_lib(LIBS, sim_test=True)
 
 
 def run_benchmark_tests_on_simulator():
