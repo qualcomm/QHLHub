@@ -187,7 +187,8 @@ def run_sub_lib(sub_lib, is_benchmark=None, sim_test=None):
                 if target_type == 'dsp':
                     run_single_test(filename, lib, is_benchmark)
                 else:
-                    if filename not in NOT_TO_RUN_ON_SIMULATOR:
+                    filename_to_search = filename.replace('.so','')
+                    if filename_to_search not in NOT_TO_RUN_ON_SIMULATOR:
                         if os.name == 'nt':
                             lib = lib.replace("/","\\")
                         run_single_test_on_simulator(filename, lib, is_benchmark)
