@@ -1,24 +1,21 @@
 # QHL Examples
 
 This directory contains fully annotated reference templates for implementing new QHL kernels. These examples demonstrate best practices for scalar C, Hexagon assembly, HVX vectorized implementations,
-and their corresponding accuracy and benchmark tests.
+and their corresponding accuracy tests.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| [`kernel_source.c`](kernel_source.c) | Annotated scalar C implementation template of a new `qhmath` function |
-| [`kernel_asm.S`](kernel_asm.S) | Annotated Hexagon assembly implementation template of the same function |
-| [`kernel_hvx.c`](kernel_hvx.c) | Annotated HVX (vector) implementation template for Hexagon v68+ |
-| [`kernel_test.cpp`](kernel_test.cpp) | Annotated Google Test accuracy test template|
-| [`kernel_bench.c`](kernel_bench.c) | Annotated benchmark test tempalte using QHL benchmark macros |
+| [`qhmath_example_af.S`](qhmath_example_af.S) | Annotated Hexagon assembly implementation template of the same function |
+| [`qhmath_hvx_example_af.c`](qhmath_hvx_example_af.c) | Annotated HVX (vector) implementation template for Hexagon v68+ |
+| [`test_example_af.cpp`](test_example_af.cpp) | Annotated Google Test accuracy test template|
 
 ## How to use these templates
 
 1. Pick the template(s) that match what you want to implement:
-   - Pure C scalar function → `kernel_source.c`
-   - Hexagon assembly → `kernel_asm.S`
-   - HVX vectorized function → `kernel_hvx.c`
+   - Hexagon assembly → `qhmath_example_af.S`
+   - HVX vectorized function → `qhmath_hvx_example_af.c`
 2. Copy the template to the correct source directory:
    ```
    scalar/src/<library>/<your_function_name>.c
@@ -28,7 +25,6 @@ and their corresponding accuracy and benchmark tests.
 3. Copy the test templates to the correct test directory:
    ```
    scalar/tests/<library>/test_<name>_<type>.cpp
-   scalar/tests/<library>/bench_<name>_<type>.c
    ```
 4. Replace all occurrences of the example function name (e.g., `qhmath_example_f`) with your actual function name
 5. Replace the example implementation with your own logic
