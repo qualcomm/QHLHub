@@ -60,10 +60,11 @@ jobs:
       - name: Run scalar tests
         if: steps.plan.outputs.scalar_libs != '[]'
         run: |
+          set -eo pipefail
           source $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/setup_sdk_env.source
+          cd $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/qhl/scripts
           for lib in $(echo '${{ steps.plan.outputs.scalar_libs }}' | jq -r '.[]'); do
             echo "Running scalar test: $lib"
-            cd $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/qhl/scripts
             python run_tests.py --arch v81 --sim --test "$lib"
           done
 
@@ -71,10 +72,11 @@ jobs:
       - name: Run hvx tests
         if: steps.plan.outputs.hvx_libs != '[]'
         run: |
+          set -eo pipefail
           source $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/setup_sdk_env.source
+          cd $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/qhl/scripts
           for lib in $(echo '${{ steps.plan.outputs.hvx_libs }}' | jq -r '.[]'); do
             echo "Running hvx test: $lib"
-            cd $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/qhl/scripts
             python run_tests.py --arch v81 --sim --hvx --test "$lib"
           done
 
@@ -86,5 +88,4 @@ jobs:
           path: |
             Hexagon_SDK/6.5.0.0/libs/qhl/scripts/test_results/report-tests-simulator.txt
             Hexagon_SDK/6.5.0.0/libs/qhl/scripts/test_results/*.txt
-
 
