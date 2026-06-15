@@ -1,0 +1,241 @@
+#ifdef RUN_ON_HVX
+#if defined(__HEXAGON_ARCH__) && (__HEXAGON_ARCH__ >= 68)
+#include <gtest/gtest.h>
+#include <cmath>
+#include <cstdint>
+#include <random>
+
+#include "qhmath_hvx.h"
+
+#ifndef ARR_LEN
+#define ARR_LEN 1024
+#endif
+
+static const struct { float lo; float hi; } ranges_hvx[] = {
+  { -4194304.0f, -1024.0f },
+  { -1024.0f,    -1.0f    },
+  { -1.0f,       -0.25f   },
+  {  0.25f,       1.0f    },
+  {  1.0f,        1024.0f },
+  {  1024.0f,     4194304.0f }
+};
+static constexpr size_t RANGE_CNT_HVX = sizeof(ranges_hvx) / sizeof(*ranges_hvx);
+
+class CeilAFHvxTest : public ::testing::Test {
+protected:
+  float input_arr[ARR_LEN];
+  float output[ARR_LEN];
+  float ref_output[ARR_LEN];
+
+  std::mt19937 rng{42};
+
+  void generateInput() {
+    std::uniform_int_distribution<size_t> range_dist(0, RANGE_CNT_HVX - 1);
+    for (size_t i = 0; i < ARR_LEN; ++i) {
+      const auto &r = ranges_hvx[range_dist(rng)];
+      std::uniform_real_distribution<float> dist(r.lo, r.hi);
+      input_arr[i] = dist(rng);
+    }
+  }
+
+  void generateReference() {
+    for (size_t i = 0; i < ARR_LEN; ++i)
+      ref_output[i] = ceilf(input_arr[i]);
+  }
+};
+
+TEST_F(CeilAFHvxTest, InvalidInputs) {
+  EXPECT_EQ(qhmath_hvx_ceil_af(nullptr, output,     ARR_LEN), -1);
+  EXPECT_EQ(qhmath_hvx_ceil_af(input_arr, nullptr,  ARR_LEN), -1);
+  EXPECT_EQ(qhmath_hvx_ceil_af(input_arr, output,   0),       -1);
+  EXPECT_EQ(qhmath_hvx_ceil_af(nullptr,   nullptr,  ARR_LEN), -1);
+  EXPECT_EQ(qhmath_hvx_ceil_af(nullptr,   nullptr,  0),       -1);
+}
+
+TEST_F(CeilAFHvxTest, ValidInputAccuracy) {
+  generateInput();
+  generateReference();
+
+  EXPECT_EQ(qhmath_hvx_ceil_af(input_arr, output, ARR_LEN), 0);
+
+  for (size_t i = 0; i < ARR_LEN; ++i) {
+    if (std::isnan(ref_output[i]))
+      EXPECT_TRUE(std::isnan(output[i])) << "Mismatch at index " << i;
+    else
+      EXPECT_FLOAT_EQ(output[i], ref_output[i]) << "Mismatch at index " << i;
+  }
+}
+
+int main(int argc, char** argv) {
+  ::testing::InitGoogleTest(&argc, argv);
+  return RUN_ALL_TESTS();
+}
+#else
+// Non-HVX builds/hosts: compile a trivial main that skips tests.
+int main() { 
+  return 0; }
+#endif
+#else
+
+/**
+ * GoogleTest Migration Notes for test_ceil_af.c:
+ * ------------------------------------------------
+ * Original logic tested qhmath_ceil_af with:
+ *   - Invalid inputs (NULL pointers, zero size)
+ *   - Positive cases (valid arrays)
+ *   - Typical flow (random ranges/equivalence)
+ *   - Boundary checks (special values: 0, -0, +/-INF, NaN)
+ *
+ * Original macros/logic and replacements:
+ *   - TEST_AF3_INIT_SPEC_VAL   -> initSpecValues()
+ *   - TEST_AF3_INIT_INPUT      -> fillRandomRanges()
+ *   - TEST_GEN_REF_AF3(qhmath_ceil_f) -> generateReference()
+ *   - TEST_EXEC_PARAM_AF3      -> direct call to qhmath_ceil_af with EXPECT_EQ
+ *   - TEST_EXEC_ACC_AF3        -> element‑wise EXPECT_FLOAT_EQ comparison
+ *
+ * The test data array is iterated explicitly instead of using the macro.
+ */
+
+#include "qhmath.h"          // provides qhmath_ceil_af, qhmath_ceil_f, float_a8_t
+#include "gtest/gtest.h"
+#include <cstdlib>
+#include <cstdint>
+#include <cmath>
+
+#ifndef ARR_LEN
+#define ARR_LEN 1024
+#endif
+
+/* -------------------------------------------------------------------------- */
+/* Helper structures and data                                                 */
+/* -------------------------------------------------------------------------- */
+
+struct range0_t {
+    float lo;
+    float hi;
+};
+
+static const range0_t ranges0[] = {
+    { -std::numeric_limits<float>::max(), -4194304.0f },
+    { -4194304.0f, -1024.0f },
+    { -1024.0f, -1.0f },
+    { -1.0f, -0.25f },
+    { 0.25f, 1.0f },
+    { 1.0f, 1024.0f },
+    { 1024.0f, 4194304.0f },
+    { 4194304.0f, std::numeric_limits<float>::max() }
+};
+
+static const size_t RANGE_CNT0 = sizeof(ranges0) / sizeof(ranges0[0]);
+
+static const float spec_value[] = { 0.0f, -0.0f, -INFINITY, INFINITY, NAN, -NAN };
+static const size_t NUM_SPEC_VALUE = sizeof(spec_value) / sizeof(spec_value[0]);
+
+/* -------------------------------------------------------------------------- */
+/* Helper functions                                                            */
+/* -------------------------------------------------------------------------- */
+
+// Fill the first `cnt` elements of `arr` with the special values defined above.
+// Each `float_a8_t` holds 8 floats; we broadcast the same special value to all lanes.
+static void initSpecValues(float_a8_t *arr, size_t cnt) {
+    for (size_t i = 0; i < cnt; ++i) {
+        float val = spec_value[i % NUM_SPEC_VALUE];
+		arr[i] = val;
+    }
+}
+
+// Fill `arr` (starting at index `start`) with random values drawn from the
+// ranges defined in `ranges0`. The selection cycles through the range list.
+static void fillRandomRanges(float_a8_t *arr, size_t start, size_t cnt) {
+
+   for (size_t i = 0; i < cnt; ++i) {
+     const range0_t &r = ranges0[(start + i) % RANGE_CNT0];
+     float rnd = static_cast<float>(rand()) / static_cast<float>(RAND_MAX);
+     arr[start + i] = r.lo + rnd * (r.hi - r.lo);
+   }
+}
+
+// Generate reference output by applying the scalar ceil function to each lane.
+static void generateReference(const float_a8_t *in, float_a8_t *ref, size_t len) {
+    for (size_t i = 0; i < len; ++i) {
+		ref[i] = qhmath_ceil_f(in[i]);
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Test fixtures                                                               */
+/* -------------------------------------------------------------------------- */
+
+class CeilAFTest : public ::testing::Test {
+protected:
+    float_a8_t input_data[ARR_LEN];
+    float_a8_t output_data[ARR_LEN];
+    float_a8_t ref_data[ARR_LEN];
+
+    void SetUp() override {
+        // Ensure deterministic randomness for reproducibility
+        srand(0);
+    }
+};
+
+/* -------------------------------------------------------------------------- */
+/* Invalid‑input tests                                                         */
+/* -------------------------------------------------------------------------- */
+
+TEST_F(CeilAFTest, InvalidInputs) {
+    // Prepare a valid buffer for the cases that need it
+    fillRandomRanges(input_data, 0, ARR_LEN);
+    fillRandomRanges(output_data, 0, ARR_LEN);
+
+    // Each entry mirrors the original `test_data` array that expects -1.
+    EXPECT_EQ(qhmath_ceil_af(nullptr, output_data, ARR_LEN), -1);
+    EXPECT_EQ(qhmath_ceil_af(input_data, nullptr, ARR_LEN), -1);
+    EXPECT_EQ(qhmath_ceil_af(input_data, output_data, 0), -1);
+    EXPECT_EQ(qhmath_ceil_af(nullptr, nullptr, ARR_LEN), -1);
+    EXPECT_EQ(qhmath_ceil_af(nullptr, nullptr, 0), -1);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Valid‑input (accuracy) test                                                 */
+/* -------------------------------------------------------------------------- */
+
+TEST_F(CeilAFTest, ValidInputAccuracy) {
+    // 1) Initialise first NUM_SPEC_VALUE elements with special values
+    initSpecValues(input_data, NUM_SPEC_VALUE);
+
+    // 2) Fill the remainder with random values from the defined ranges
+    if (ARR_LEN > NUM_SPEC_VALUE) {
+        fillRandomRanges(input_data, NUM_SPEC_VALUE,
+                         ARR_LEN - NUM_SPEC_VALUE);
+    }
+
+    // 3) Generate reference results using the scalar version
+    generateReference(input_data, ref_data, ARR_LEN);
+
+    // 4) Execute the vectorised function
+    EXPECT_EQ(qhmath_ceil_af(input_data, output_data, ARR_LEN), 0);
+
+    // 5) Verify each lane against the reference with exact float equality
+    for (size_t i = 0; i < ARR_LEN; ++i) {
+		// NaN comparisons: EXPECT_TRUE(isnan(...)) because NaN != NaN
+		float out = output_data[i];
+		float ref = ref_data[i];
+		if (std::isnan(ref)) {
+		  EXPECT_TRUE(std::isnan(out))
+			<< "Mismatch at element " << i << ": expected NaN, got " << out;
+		} else {
+		  EXPECT_FLOAT_EQ(out, ref)
+			<< "Mismatch at element " << i;
+		}
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Main entry point                                                            */
+/* -------------------------------------------------------------------------- */
+
+int main(int argc, char **argv) {
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
+}
+#endif

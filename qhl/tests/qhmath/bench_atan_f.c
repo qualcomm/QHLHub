@@ -1,0 +1,88 @@
+#if RUN_ON_HVX == 1
+int main() { return 0; }
+#else
+/**=============================================================================
+@file
+    bench_atan_f.c
+
+@brief
+    Benchmark for measuring performance of qhmath_atan_f function.
+
+    Benchmark measures number of cycles needed for executing qhmath_atan_f function
+    certain number of times on randomly generated values.
+    Performance is shown in cycles per call (CPC) and it is calculated as
+
+    CPC = elapsed_nr_of_cycles / nr_of_calls
+
+Copyright (c) 2019 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+
+#include "qhmath.h"
+#include "qhl_common.h"
+
+#define ARR_LEN       1024
+#define NR_ITERATIONS 10000
+
+#define M_PI 3.14159265358979323846
+
+/*typedef struct
+{
+    float lo;
+    float hi;
+} range_float_t;*/
+
+range_float_t ranges[] = {
+  {-9.0f,-3.0*M_PI/8.0},
+  {-M_PI/8.0, M_PI/8.0},
+  {-3.0*M_PI/8.0, -M_PI/8.0},
+  {M_PI/8.0, 3.0*M_PI/8.0},
+  {3.0*M_PI/8.0,9.0f},
+};
+
+#define RANGE_CNT (sizeof(ranges) / sizeof(*ranges))
+
+static float a[ARR_LEN];
+static float r[ARR_LEN];
+
+int main(void)
+{
+    for (int i = 0; i < ARR_LEN; ++i)
+    {
+        uint32_t range_index = i % RANGE_CNT;
+        float lo = ranges[range_index].lo;
+        float hi = ranges[range_index].hi;
+        a[i] = lo + (hi - lo) * ((float)rand() / (float)RAND_MAX);
+    }
+
+    r[0] = qhmath_atan_f(a[0]);
+
+    measurement_start();
+    for (int i = 0; i < NR_ITERATIONS; ++i)
+    {
+        for (int j = 0; j < ARR_LEN; ++j)
+        {
+            r[j] = qhmath_atan_f(a[j]);
+        }
+    }
+    measurement_finish();
+
+    uint64_t total_cycles = measurement_get_cycles();
+    double   total_us     = measurement_get_us();
+    double cpc  = (double)total_cycles / (double)NR_ITERATIONS;
+    double cpm  = cpc  / (double)ARR_LEN;
+    double uspc = total_us             / (double)NR_ITERATIONS;
+    double uspm = uspc / (double)ARR_LEN;
+    printf("Benchmark: qhmath_atan_f  (arr_len=%d, iterations=%d)\n", ARR_LEN, NR_ITERATIONS);
+    printf("  CPC  (cycles/call)    : %10.4f\n", cpc);
+    printf("  CPM  (cycles/element) : %10.4f\n", cpm);
+    printf("  USPC (us/call)        : %10.6f\n", uspc);
+    printf("  USPM (us/element)     : %10.6f\n", uspm);
+
+    return 0;
+}
+#endif // RUN_ON_HVX == 1

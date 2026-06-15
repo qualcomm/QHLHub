@@ -5,8 +5,10 @@ import importlib.util
 from dictionary_kernels import dict_kernels
 
 HEXAGON_SDK_ROOT = os.environ.get('HEXAGON_SDK_ROOT')
-SCALAR_TESTS_LOCATION = os.path.join(HEXAGON_SDK_ROOT, 'libs', 'qhl', 'scalar', 'tests')
-VECTOR_TESTS_LOCATION = os.path.join(HEXAGON_SDK_ROOT, 'libs', 'qhl', 'vector', 'tests')
+
+SCALAR_TESTS_LOCATION = os.path.join(HEXAGON_SDK_ROOT, 'libs', 'qhl', 'tests')
+
+VECTOR_TESTS_LOCATION = os.path.join(HEXAGON_SDK_ROOT, 'libs', 'qhl','tests')
 
 SCALAR_TEST_SCRIPT = os.path.join(SCALAR_TESTS_LOCATION, 'run_tests_dsp.py')
 VECTOR_TEST_SCRIPT = os.path.join(VECTOR_TESTS_LOCATION, 'run_tests_dsp_hvx.py')
@@ -32,7 +34,7 @@ def common_args(parser):
     parser.add_argument("--test", type=str, dest= "test", help="Run either a library or a single test")
     parser.add_argument("--domain", type=int, default=3, dest = "domain", help="Specify the domain on which test needs to be run")
     parser.add_argument("--unsigned-pd", type=int, choices=[0,1], dest = "unsigned_pd", help = "specify to run test on unsigned PD")
-    parser.add_argument("--hvx", dest='run_hvx', action='store_true', help="Build and run only the HVX testcases")
+    parser.add_argument("--hvx", dest='run_on_hvx', action='store_true', help="Build and run only the HVX testcases")
     
 
 def run_lib_tests(module, lib, benchmark=False, sim=False):
@@ -57,8 +59,8 @@ def main():
     
     # Load correct module
     module = load_module(
-        "vector_test_module" if options.run_hvx else "scalar_test_module",
-        VECTOR_TEST_SCRIPT if options.run_hvx else SCALAR_TEST_SCRIPT
+        "vector_test_module" if options.run_on_hvx else "scalar_test_module",
+        VECTOR_TEST_SCRIPT if options.run_on_hvx else SCALAR_TEST_SCRIPT
     )
     
     # set the module according to the user args passed
@@ -101,7 +103,7 @@ def main():
                 print("Test name not found or Invalid")
                 sys.exit(1)
             try:
-                if options.run_hvx:
+                if options.run_on_hvx:
                     test_name = kernel_info["vector"]["benchmark"] if options.run_benchmark else kernel_info["vector"]["accuracy"]
                 else:
                     test_name = kernel_info["scalar"]["benchmark"] if options.run_benchmark else kernel_info["scalar"]["accuracy"]
@@ -115,7 +117,7 @@ def main():
             if test_name is None or test_name.strip() == "":
                 print("Testcase is not found")
                 sys.exit(1)
-            if options.run_hvx:
+            if options.run_on_hvx:
                 parts = dict_kernels[options.test]['lib'].split('/',1)
                 if not parts[0].endswith("_hvx"):
                     parts[0] = f"{parts[0]}_hvx"

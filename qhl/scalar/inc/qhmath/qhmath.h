@@ -50,16 +50,24 @@ static __inline uint32_t __FLOAT_BITS(float __f)
 #ifndef __cplusplus
   /* C-only macro wrappers — avoid in C++ */
 //! @cond Doxygen_Suppress
+#ifndef signbit
 	#define signbit(x) ( \
 		 (int)(__FLOAT_BITS(x)>>31) )
+#endif
 
+#ifndef isinf
 	#define isinf(x) ( \
 		(__FLOAT_BITS(x) & 0x7fffffff) == 0x7f800000 )
+#endif
 
+#ifndef isnan
 	#define isnan(x) ( \
 		(__FLOAT_BITS(x) & 0x7fffffff) > 0x7f800000 )
+#endif
 
+#ifndef isunordered
 	#define isunordered(x,y) (isnan((x)) ? ((void)(y),1) : isnan((y)))
+#endif
 
 	#define isequal(x,y) ((isnan((x)) && isnan((y)) ) || ( ((x)==(y)) ) || (qhmath_abs_f(((x)-(y))) < 0.00001 ) || ( (signbit((x)) == signbit((y)) ) && ((x)== 0.0f) && ((y)== 0.0f)) )
 	//! @endcond
