@@ -12,7 +12,6 @@ if 'HEXAGON_SDK_ROOT' not in os.environ:
 HEXAGON_SDK_ROOT = os.environ.get('HEXAGON_SDK_ROOT')
 
 QHL_ROOT_LOCATION = os.path.join(HEXAGON_SDK_ROOT, 'libs', 'qhl')
-#SCALAR_TESTS_LOCATION = os.path.join(QHL_ROOT_LOCATION, 'scalar', 'tests')
 SCALAR_TESTS_LOCATION = os.path.join(QHL_ROOT_LOCATION,'tests')
 TOOLS_VERSION = os.environ.get('DEFAULT_TOOLS_VARIANT')
 # Q6VERSION = 'v68' # default value
