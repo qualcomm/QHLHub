@@ -14,7 +14,6 @@ All Rights Reserved. Qualcomm Proprietary and Confidential.
 
 #include "qhl_common.h"
 
-
 #ifdef BENCH_QHL
     #include "qhcomplex.h"
 #elif BENCH_OPENLIBM || BENCH_MUSL

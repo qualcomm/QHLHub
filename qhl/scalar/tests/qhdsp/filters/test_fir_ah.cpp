@@ -12,7 +12,6 @@
 #include "qhdsp_fir.h"
 #include "qhdsp.h"
 
-
 // Suppress C++ narrowing warnings from fixed-point coeff headers
 #if defined(__clang__)
   #pragma clang diagnostic push
