@@ -43,7 +43,7 @@ jobs:
           cd $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0
           source setup_sdk_env.source
           cp -r $GITHUB_WORKSPACE/qhl $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/
-          git diff --name-only ${{ github.event.pull_request.base.sha }} ${{ github.sha }} > $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/qhl/scripts/modified_files.txt
+          git diff --name-only --diff-filter=AMR ${{ github.event.pull_request.base.sha }} ${{ github.sha }} > $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/qhl/scripts/modified_files.txt
           echo "Modified files stored in qhl/scripts/modified_files.txt"
           cat   $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/qhl/scripts/modified_files.txt
           cd $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/qhl/scripts
@@ -53,29 +53,29 @@ jobs:
         id: plan
         run: |
           cd $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/qhl/scripts
-          echo "scalar_libs=$(jq -c '.scalar.libs' test_config.json)" >> $GITHUB_OUTPUT
-          echo "hvx_libs=$(jq -c '.hvx.libs' test_config.json)" >> $GITHUB_OUTPUT
+          echo "enabled=$(jq -r '.enabled' test_config.json)" >> $GITHUB_OUTPUT
+          echo "libs=$(jq -c '.libs' test_config.json)" >> $GITHUB_OUTPUT
 
       # --- Run Scalar Tests ---
       - name: Run scalar tests
-        if: steps.plan.outputs.scalar_libs != '[]'
+        if: steps.plan.outputs.enabled == 'true' && steps.plan.outputs.libs != '[]'
         run: |
           set -eo pipefail
           source $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/setup_sdk_env.source
           cd $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/qhl/scripts
-          for lib in $(echo '${{ steps.plan.outputs.scalar_libs }}' | jq -r '.[]'); do
+          for lib in $(echo '${{ steps.plan.outputs.libs }}' | jq -r '.[]'); do
             echo "Running scalar test: $lib"
             python run_tests.py --arch v81 --sim --test "$lib"
           done
 
       # --- Run HVX Tests ---
       - name: Run hvx tests
-        if: steps.plan.outputs.hvx_libs != '[]'
+        if: steps.plan.outputs.enabled == 'true' && steps.plan.outputs.libs != '[]'
         run: |
           set -eo pipefail
           source $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/setup_sdk_env.source
           cd $GITHUB_WORKSPACE/Hexagon_SDK/6.5.0.0/libs/qhl/scripts
-          for lib in $(echo '${{ steps.plan.outputs.hvx_libs }}' | jq -r '.[]'); do
+          for lib in $(echo '${{ steps.plan.outputs.libs }}' | jq -r '.[]'); do
             echo "Running hvx test: $lib"
             python run_tests.py --arch v81 --sim --hvx --test "$lib"
           done
