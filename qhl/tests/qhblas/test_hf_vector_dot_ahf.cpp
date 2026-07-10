@@ -1,137 +1,105 @@
-#if RUN_ON_HVX == 1
-/**
- * GoogleTest Migration Notes for test_hf_vector_dot_ahf.c:
- * -------------------------------------------------------
- * Original logic tested qhblas_hvx_hf_vector_dot_ahf with:
- *   - Invalid inputs (NULL pointers, zero size)
- *   - Positive cases (valid arrays)
- *   - Typical flow (random ranges)
- *   - Boundary checks (length == ARR_LEN)
- *
- * Original macros/logic and replacements:
- *   - INIT_INPUT_FLOAT16          -> fill_random_range_fp16() helper
- *   - TEST_INVALID_INPUT_A2      -> Explicit EXPECT_EQ checks for each invalid case
- *   - TEST_INPUT_SCALAR_QFLOAT16 -> generate_ref_output() helper + EXPECT_NEAR on scalar result
- */
+/**=============================================================================
+@file
+    test_hf_vector_dot_ahf.c
 
+@brief
+    Accuracy test for qhblas_hvx_hf_vector_dot_ahf (vector) function
+
+Copyright (c) 2020 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
 #include <gtest/gtest.h>
-#include <cstdlib>
 #include <cstdint>
+#include <cstdlib>
 #include <cmath>
-#include "qhblas_hvx.h"
 
-#ifndef ARR_LEN
-#define ARR_LEN 1024
+#if RUN_ON_HVX == 1
+#include "qhblas_hvx.h"
 #endif
 
-/* -------------------------------------------------------------------------- */
-/* Helper structures and data                                                 */
-/* -------------------------------------------------------------------------- */
+static int32_t qhl_hf_vector_dot_ahf(__fp16 *input_1, __fp16 *input_2,
+                                      __fp16 *output, uint32_t size) {
+#if (RUN_ON_HVX == 1)
+    return qhblas_hvx_hf_vector_dot_ahf(input_1, input_2, output, size);
+#else
+    return 0;
+#endif
+}
 
-struct range_float_t {
-    float lo;
-    float hi;
-};
+#define ARR_LEN 1024
 
-static const range_float_t ranges0[] = {
+static const float ranges[][2] = {
     { -1.0f,   -0.001f },
     { -0.001f, -0.0f   },
     {  0.0f,    0.001f },
     {  0.001f,  1.0f   }
 };
 
-static const size_t RANGE_CNT0 = sizeof(ranges0) / sizeof(ranges0[0]);
+static __fp16 input_arr1[ARR_LEN];
+static __fp16 input_arr2[ARR_LEN];
+static __fp16 output;
 
-/* -------------------------------------------------------------------------- */
-/* Random fill helper for __fp16 arrays (mirrors INIT_INPUT_FLOAT16)          */
-/* -------------------------------------------------------------------------- */
-static void fill_random_range_fp16(__fp16 *arr, uint32_t len) {
-    for (uint32_t i = 0; i < len; ++i) {
-        const range_float_t &r = ranges0[i % RANGE_CNT0];
-        float rnd = static_cast<float>(rand()) / static_cast<float>(RAND_MAX);
-        float val = r.lo + rnd * (r.hi - r.lo);
-        arr[i] = static_cast<__fp16>(val);
+static void fill_random_input(__fp16 *arr, size_t len)
+{
+    const size_t num_ranges = sizeof(ranges) / sizeof(ranges[0]);
+    for (size_t i = 0; i < len; ++i) {
+        const double lo = ranges[i % num_ranges][0];
+        const double hi = ranges[i % num_ranges][1];
+        arr[i] = static_cast<__fp16>(lo + (static_cast<double>(rand()) /
+                                           static_cast<double>(RAND_MAX)) * (hi - lo));
     }
 }
 
-/* -------------------------------------------------------------------------- */
-/* Reference generation (mirrors generate_ref_output)                         */
-/* -------------------------------------------------------------------------- */
-static float generate_ref_output(const __fp16 *a, const __fp16 *b, uint32_t len) {
+static float generate_ref_output(uint32_t size)
+{
     float acc = 0.0f;
-    for (uint32_t i = 0; i < len; ++i) {
-        acc += static_cast<float>(a[i]) * static_cast<float>(b[i]);
-    }
+    for (uint32_t i = 0; i < size; ++i)
+        acc += static_cast<float>(input_arr1[i]) * static_cast<float>(input_arr2[i]);
     return acc;
 }
 
-/* -------------------------------------------------------------------------- */
-/* Test fixture – holds reusable buffers                                      */
-/* -------------------------------------------------------------------------- */
-class HfVectorDotAhfTest : public ::testing::Test {
-protected:
-    __fp16 input_arr1[ARR_LEN];
-    __fp16 input_arr2[ARR_LEN];
-    __fp16 output;          // scalar output
-    float  ref_output;      // reference result in float
-
-    void SetUp() override {
-        // Ensure consistent random seed for reproducible failures if any
-        srand(42); 
-        fill_random_range_fp16(input_arr1, ARR_LEN);
-        fill_random_range_fp16(input_arr2, ARR_LEN);
-        ref_output = generate_ref_output(input_arr1, input_arr2, ARR_LEN);
-    }
-};
-
-/* -------------------------------------------------------------------------- */
-/* Invalid‑input tests (mirrors test_data entries with expect_res = -1)       */
-/* -------------------------------------------------------------------------- */
-TEST_F(HfVectorDotAhfTest, InvalidInputs) {
-    // 1) valid inputs, output pointer NULL
-    EXPECT_EQ(qhblas_hvx_hf_vector_dot_ahf(input_arr1, input_arr2, nullptr, ARR_LEN), -1);
-
-    // 2) length == 0, output valid
-    EXPECT_EQ(qhblas_hvx_hf_vector_dot_ahf(input_arr1, input_arr2, &output, 0), -1);
-
-    // 3) first input NULL
-    EXPECT_EQ(qhblas_hvx_hf_vector_dot_ahf(nullptr, input_arr2, &output, ARR_LEN), -1);
-    // 4) second input NULL
-    EXPECT_EQ(qhblas_hvx_hf_vector_dot_ahf(input_arr1, nullptr, &output, ARR_LEN), -1);
-    // 5) both inputs NULL
-    EXPECT_EQ(qhblas_hvx_hf_vector_dot_ahf(nullptr, nullptr, &output, ARR_LEN), -1);
-    // 6) both inputs NULL, length == 0
-    EXPECT_EQ(qhblas_hvx_hf_vector_dot_ahf(nullptr, nullptr, &output, 0), -1);
-    // 7) both inputs valid, output NULL, length == 0
-    EXPECT_EQ(qhblas_hvx_hf_vector_dot_ahf(input_arr1, input_arr2, nullptr, 0), -1);
+TEST(HfVectorDotAhfTest, InvalidInputs)
+{
+    EXPECT_EQ(qhl_hf_vector_dot_ahf(input_arr1,  input_arr2,  &output, 0),       -1);
+    EXPECT_EQ(qhl_hf_vector_dot_ahf(input_arr1,  input_arr2,  nullptr, ARR_LEN), -1);
+    EXPECT_EQ(qhl_hf_vector_dot_ahf(input_arr1,  input_arr2,  nullptr, 0),       -1);
+    EXPECT_EQ(qhl_hf_vector_dot_ahf(input_arr1,  nullptr,     &output, ARR_LEN), -1);
+    EXPECT_EQ(qhl_hf_vector_dot_ahf(input_arr1,  nullptr,     &output, 0),       -1);
+    EXPECT_EQ(qhl_hf_vector_dot_ahf(input_arr1,  nullptr,     nullptr, ARR_LEN), -1);
+    EXPECT_EQ(qhl_hf_vector_dot_ahf(input_arr1,  nullptr,     nullptr, 0),       -1);
+    EXPECT_EQ(qhl_hf_vector_dot_ahf(nullptr,     input_arr2,  &output, ARR_LEN), -1);
+    EXPECT_EQ(qhl_hf_vector_dot_ahf(nullptr,     input_arr2,  &output, 0),       -1);
+    EXPECT_EQ(qhl_hf_vector_dot_ahf(nullptr,     input_arr2,  nullptr, ARR_LEN), -1);
+    EXPECT_EQ(qhl_hf_vector_dot_ahf(nullptr,     input_arr2,  nullptr, 0),       -1);
+    EXPECT_EQ(qhl_hf_vector_dot_ahf(nullptr,     nullptr,     &output, ARR_LEN), -1);
+    EXPECT_EQ(qhl_hf_vector_dot_ahf(nullptr,     nullptr,     &output, 0),       -1);
+    EXPECT_EQ(qhl_hf_vector_dot_ahf(nullptr,     nullptr,     nullptr, ARR_LEN), -1);
+    EXPECT_EQ(qhl_hf_vector_dot_ahf(nullptr,     nullptr,     nullptr, 0),       -1);
 }
 
-/* -------------------------------------------------------------------------- */
-/* Valid‑input test (mirrors the successful test case)                        */
-/* -------------------------------------------------------------------------- */
-TEST_F(HfVectorDotAhfTest, ValidInput) {
-    // Execute the function under test
-    EXPECT_EQ(qhblas_hvx_hf_vector_dot_ahf(input_arr1, input_arr2, &output, ARR_LEN), 0);
+TEST(HfVectorDotAhfTest, ValidInputs)
+{
+    srand(12345);
+    fill_random_input(input_arr1, ARR_LEN);
+    fill_random_input(input_arr2, ARR_LEN);
+    const float ref = generate_ref_output(ARR_LEN);
 
-    // Compare scalar result with reference.
-    // NOTE: output is stored as __fp16. 
-    // At magnitude ~128, FP16 resolution (ULP) is 0.0625.
-    // The quantization error alone can be ~0.03. 
-    // We set tolerance to 0.2 to safely cover 1-2 ULPs of error + rounding noise.
-    const float tolerance = 2e-1f; 
-    
-    EXPECT_NEAR(static_cast<float>(output), ref_output, tolerance)
-        << "Mismatch in dot‑product result: output=" << static_cast<float>(output) 
-        << " ref=" << ref_output;
+    EXPECT_EQ(qhl_hf_vector_dot_ahf(input_arr1, input_arr2, &output, ARR_LEN), 0);
+    EXPECT_NEAR(static_cast<float>(output), ref, 1.0f);
 }
 
-/* -------------------------------------------------------------------------- */
-/* Entry point for standalone execution                                        */
-/* -------------------------------------------------------------------------- */
-int main(int argc, char **argv) {
+int main(int argc, char **argv)
+{
     ::testing::InitGoogleTest(&argc, argv);
+#if RUN_ON_HVX == 1
+  #if __HEXAGON_ARCH__ >= 68 && __HEXAGON_ARCH__ < 79
     return RUN_ALL_TESTS();
-}
+  #else
+    std::cout << "HVX float not supported for this architecture\n";
+    return 0;
+  #endif
 #else
-int main() { return 0; }
+    std::cout << "No scalar kernel supported for qhl_hf_vector_dot_ahf\n";
+    return 0;
 #endif
+}

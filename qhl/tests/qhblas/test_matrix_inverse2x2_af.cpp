@@ -1,144 +1,116 @@
-#if RUN_ON_HVX == 1
-int main() { return 0; }
-#else
-/**
- * GoogleTest Migration Notes for test_matrix_inverse2x2_af.c:
- * ------------------------------------------------------------
- * Original logic tested __qhblas_matrix_inverse2x2_af with:
- *   - Invalid inputs (NULL pointers)
- *   - Positive cases (random 2x2  matrices)
- *   - Typical flow (random ranges across five intervals)
- *   - Boundary checks (singular matrix of all ones)
- *
- * Original macros/logic and replacements:
- *   - TEST_AF3_INIT_INPUT -> InitRandomMatrix() helper using ranges0
- *   - MATRIX_MULTIPLY      -> Multiply2x2() helper
- *   - VALIDATE_MATRIX_INVERSE_F -> ValidateIdentity() helper with EXPECT_NEAR
- *   - Loops over iterations -> explicit for‑loop inside a TEST_F case
- *   - Sentinel checks      -> explicit EXPECT_EQ on return codes
- */
+/**=============================================================================
+@file
+    test_matrix_inverse2x2_af.c
 
+@brief
+    Accuracy test for __qhblas_matrix_inverse2x2_af (scalar) function
+
+Copyright (c) 2019 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
 #include <gtest/gtest.h>
-#include <cstdlib>
 #include <cstdint>
-#include <cstring>
+#include <cstdlib>
+#include <cmath>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
+#if RUN_ON_HVX != 1
 #include "qhmath.h"
 #include "qhblas.h"
-#include "qhblas_test.h"
 #include "qhblas_internal.h"
-#ifdef __cplusplus
-}
+#else
+#define float_a8_t __attribute__ ((__aligned__(8))) float
 #endif
 
-#undef MATRIX_N
-#define MATRIX_N 2
+static int32_t qhl_matrix_inverse2x2_af(float_a8_t *input_matrix, float_a8_t *output_matrix) {
+#if (RUN_ON_HVX == 1)
+    return 0;
+#else
+    return __qhblas_matrix_inverse2x2_af(input_matrix,output_matrix);
+#endif
+}
+
+#define MATRIX_N  2
 static const size_t MATRIX_ELEMS = MATRIX_N * MATRIX_N;
-#ifndef NUMBER_OF_MATRIX_ITERATIONS
-#ifndef NUMBER_OF_MATRIX_ITERATIONS
-static const int NUMBER_OF_MATRIX_ITERATIONS = 1000;
-#endif
-#endif
-#ifndef TOL
-#ifndef TOL
-static const float TOL = 1e-5f;
-#endif
-#endif
+#define TOLERANCE 0.0001f
+#define ITERATIONS 1000
 
+static float mat[MATRIX_ELEMS];
+static float out[MATRIX_ELEMS];
+static float ref[MATRIX_ELEMS];
+static float singular[MATRIX_ELEMS];
 
-/* Range definitions used by the original test */
-struct RangeF { float lo; float hi; };
-static const RangeF ranges0[] = {
+static const float ranges[][2] = {
     { -1000.0f, -100.0f },
-    { -100.0f,  -1.0f },
-    { -1.0f,     1.0f },
-    {  1.0f,   100.0f },
-    { 100.0f, 1000.0f }
+    {  -100.0f,   -1.0f },
+    {    -1.0f,    1.0f },
+    {     1.0f,  100.0f },
+    {   100.0f, 1000.0f }
 };
 
-
-/* Fill a 2×2  matrix with random values drawn from the defined ranges */
-static void InitRandomMatrix(float  *mat) {
-    const size_t seg_cnt = sizeof(ranges0) / sizeof(ranges0[0]);
-    const size_t seg_len = (MATRIX_ELEMS / seg_cnt) ? (MATRIX_ELEMS / seg_cnt) : 1;
-    for (size_t i = 0; i < MATRIX_ELEMS; ++i) {
-        size_t seg = std::min(i / seg_len, seg_cnt - 1);
-        float lo = ranges0[seg].lo;
-        float hi = ranges0[seg].hi;
-        float r = lo + (hi - lo) * (static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX));
-        mat[i] = r;
+static void fill_random_input(float *mat, size_t len)
+{
+    const size_t num_ranges = sizeof(ranges) / sizeof(ranges[0]);
+    const size_t seg_len = (len / num_ranges) ? (len / num_ranges) : 1;
+    for (size_t i = 0; i < len; ++i) {
+        size_t seg = i / seg_len;
+        if (seg >= num_ranges) seg = num_ranges - 1;
+        float lo = ranges[seg][0];
+        float hi = ranges[seg][1];
+        mat[i] = lo + (hi - lo) * (static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX));
     }
 }
 
-/* Multiply two 2×2 matrices: C = A * B */
-static void Multiply2x2(const float  *A,
-                        const float  *B,
-                        float  *C) {
-    C[0] = A[0] * B[0] + A[1] * B[2];
-    C[1] = A[0] * B[1] + A[1] * B[3];
-    C[2] = A[2] * B[0] + A[3] * B[2];
-    C[3] = A[2] * B[1] + A[3] * B[3];
+static void generate_ref_output(const float *mat, float *ref)
+{
+    float det = mat[0] * mat[3] - mat[1] * mat[2];
+    float inv_det = 1.0f / det;
+    ref[0] =  mat[3] * inv_det;
+    ref[1] = -mat[1] * inv_det;
+    ref[2] = -mat[2] * inv_det;
+    ref[3] =  mat[0] * inv_det;
 }
 
-/* Validate that a matrix is (approximately) the identity matrix */
-static void ValidateIdentity(const float  *M, float tol) {
-    // Expected identity: [1 0; 0 1]
-    EXPECT_NEAR((M[0]), 1.0f, tol);
-    EXPECT_NEAR((M[1]), 0.0f, tol);
-    EXPECT_NEAR((M[2]), 0.0f, tol);
-    EXPECT_NEAR((M[3]), 1.0f, tol);
+TEST(MatrixInverse2x2AfTest, InvalidInputs)
+{
+    std::fill(singular, singular + MATRIX_ELEMS, 1.0f);
+    EXPECT_EQ(qhl_matrix_inverse2x2_af(singular, out), -1);
 }
 
-/* Test fixture */
-class MatrixInverse2x2AfTest : public ::testing::Test {
-protected:
-	float  input_data[MATRIX_ELEMS]; 
-	float  output_data[MATRIX_ELEMS]; 
-	float  product[MATRIX_ELEMS];
+TEST(MatrixInverse2x2AfTest, ValidInputs)
+{
+    const float tolerance = 1e-5f;
+    int valid_count = 0;
 
-    void SetUp() override {
-        std::srand(12345);  // deterministic seed for reproducibility
-    }
-};
+    std::srand(12345);
 
+    for (int i = 0; i < ITERATIONS; ++i) {
+        fill_random_input(mat, MATRIX_ELEMS);
 
-/* Randomized accuracy test */
-TEST_F(MatrixInverse2x2AfTest, RandomizedAccuracy) {
-    //int total_errors = 0;
-    int singular_count = 0;
-
-    for (int w = 0; w < NUMBER_OF_MATRIX_ITERATIONS; ++w) {
-        InitRandomMatrix(input_data);
-        int ret = __qhblas_matrix_inverse2x2_af(input_data, output_data);
-        if (ret == 0) {
-            Multiply2x2(input_data, output_data, product);
-            // Use GTest assertions directly; failures will be reported.
-            ValidateIdentity(product, TOL);
-        } else {
-            // Expected for singular matrices
-            ++singular_count;
+        if (qhl_matrix_inverse2x2_af(mat, out) == 0) {
+            generate_ref_output(mat, ref);
+            for (size_t j = 0; j < MATRIX_ELEMS; ++j) {
+                EXPECT_NEAR(out[j], ref[j], tolerance) << "Element " << j << " at iteration " << i;
+            }
+            ++valid_count;
         }
     }
 
-    // Ensure the test does not silently pass when all matrices are singular.
-    EXPECT_GT(NUMBER_OF_MATRIX_ITERATIONS, singular_count)
-        << "All generated matrices were singular; randomness may be insufficient.";
+    EXPECT_GT(valid_count, 0) << "No non-singular matrices generated.";
 }
 
-/* Boundary check: explicitly singular matrix (all ones) */
-TEST_F(MatrixInverse2x2AfTest, ExplicitSingularMatrix) {
-    // Fill matrix with 1+0i entries (determinant = 0)
-    for (size_t i = 0; i < MATRIX_ELEMS; ++i) {
-        input_data[i] = 1.0f;
-    }
-    EXPECT_EQ(__qhblas_matrix_inverse2x2_af(input_data, output_data), -1);
-}
-
-/* Note: If linking against gtest_main, omit the following main. */
-int main(int argc, char **argv) {
+int main(int argc, char **argv)
+{
     ::testing::InitGoogleTest(&argc, argv);
+#if RUN_ON_HVX == 1
+    std::cout << "No HVX kernel supported for qhl_matrix_inverse2x2_af\n";
+    return 0;
+#else
     return RUN_ALL_TESTS();
+#endif
 }
-#endif // RUN_ON_HVX == 1
+#ifdef __cplusplus
+}
+#endif

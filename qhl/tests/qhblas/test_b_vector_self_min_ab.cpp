@@ -1,138 +1,91 @@
-#if RUN_ON_HVX == 1
-/**
- * GoogleTest Migration Notes for test_b_vector_self_min_ab.c:
- * ---------------------------------------------------------
- * Original logic tested qhblas_hvx_b_vector_self_min_ab with:
- *   - Invalid inputs (NULL pointers, zero size)
- *   - Positive case (valid array, valid output scalar)
- *   - Typical flow (random int8 ranges)
- *   - Boundary checks (min/max int8 values)
- *
- * Original macros/logic and replacements:
- *   - INIT_INPUT_INT8          -> fill_random_int8() helper
- *   - TEST_INVALID_INPUT_A1   -> explicit EXPECT_EQ checks for each invalid combo
- *   - TEST_INPUT_SCALAR_INT16 -> explicit call, EXPECT_EQ on return, and value check
- *   - generate_ref_output      -> generate_ref_output() helper (scalar min)
- */
+/**=============================================================================
+@file
+    test_b_vector_self_min_ab.c
 
+@brief
+    Accuracy test for qhblas_hvx_b_vector_self_min_ab (vector) function
+
+Copyright (c) 2020 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
 #include <gtest/gtest.h>
 #include <cstdint>
 #include <cstdlib>
-#include <ctime>
-#include <limits>
-#include "qhmath.h"
-#include "qhblas_hvx.h"
 
-/* -------------------------------------------------------------------------- */
-/* Configuration (mirrors original test environment)                         */
-/* -------------------------------------------------------------------------- */
-#ifndef ARR_LEN
-#define ARR_LEN 1024
+#if RUN_ON_HVX == 1
+#include "qhblas_hvx.h"
 #endif
 
-/* -------------------------------------------------------------------------- */
-/* Helper range definition (matches range_int8_t from original headers)     */
-/* -------------------------------------------------------------------------- */
-struct range_int8_t {
-    int8_t lo;
-    int8_t hi;
+static int32_t qhl_b_vector_self_min_ab(int8_t *input, int8_t *minimum, uint32_t size) {
+#if (RUN_ON_HVX == 1)
+    return qhblas_hvx_b_vector_self_min_ab(input, minimum, size);
+#else
+    return 0;
+#endif
+}
+
+#define ARR_LEN 1024
+
+static const int8_t ranges[][2] = {
+    {  INT8_MIN, -50       },
+    { -50,        50       },
+    {  50,        INT8_MAX }
 };
 
-/* -------------------------------------------------------------------------- */
-/* Random ranges used for input generation                                   */
-/* -------------------------------------------------------------------------- */
-static const range_int8_t ranges0[] = {
-    { std::numeric_limits<int8_t>::min(), static_cast<int8_t>(-50) },
-    { static_cast<int8_t>(-50), static_cast<int8_t>(50) },
-    { static_cast<int8_t>(50), std::numeric_limits<int8_t>::max() }
-};
-
-static const size_t RANGE_CNT0 = sizeof(ranges0) / sizeof(ranges0[0]);
-
-/* -------------------------------------------------------------------------- */
-/* Helper: fill an int8 array with pseudo‑random values inside the ranges    */
-/* -------------------------------------------------------------------------- */
-static void fill_random_int8(int8_t *arr, uint32_t len) {
-    for (uint32_t i = 0; i < len; ++i) {
-        const range_int8_t &r = ranges0[i % RANGE_CNT0];
-        // rand() yields [0, RAND_MAX]; map to [lo, hi] inclusive
-        int32_t span = static_cast<int32_t>(r.hi) - static_cast<int32_t>(r.lo) + 1;
-        int32_t rnd = std::rand() % span;          // uniform within span
-        arr[i] = static_cast<int8_t>(r.lo + rnd);
+static void fill_random_input(int8_t *arr, size_t len)
+{
+    const size_t num_ranges = sizeof(ranges) / sizeof(ranges[0]);
+    for (size_t i = 0; i < len; ++i) {
+        const double lo = ranges[i % num_ranges][0];
+        const double hi = ranges[i % num_ranges][1];
+        arr[i] = static_cast<int8_t>(lo + (static_cast<double>(rand()) /
+                                           static_cast<double>(RAND_MAX)) * (hi - lo));
     }
 }
 
-/* -------------------------------------------------------------------------- */
-/* Reference implementation: scalar min of the vector                        */
-/* -------------------------------------------------------------------------- */
-static int8_t generate_ref_output(const int8_t *in, uint32_t size) {
+static int8_t generate_ref_output(const int8_t *in, size_t len)
+{
     int8_t min_val = in[0];
-    for (uint32_t i = 0; i < size; ++i) {
+    for (size_t i = 1; i < len; ++i)
         if (in[i] < min_val) min_val = in[i];
-    }
     return min_val;
 }
 
-/* -------------------------------------------------------------------------- */
-/* Test fixture – holds reusable buffers                                      */
-/* -------------------------------------------------------------------------- */
-class BVectorSelfMinABTest : public ::testing::Test {
-protected:
-    int8_t input_arr[ARR_LEN];
-    int8_t output;   // scalar output from the function under test
+static int8_t input_arr[ARR_LEN];
+static int8_t output;
 
-    void SetUp() override {
-        // Seed once per test run for reproducibility if desired
-        std::srand(static_cast<unsigned>(std::time(nullptr)));
-        fill_random_int8(input_arr, ARR_LEN);
-    }
-};
+TEST(BVectorSelfMinAbTest, InvalidInputs)
+{
+    srand(12345);
+    fill_random_input(input_arr, ARR_LEN);
 
-/* -------------------------------------------------------------------------- */
-/* Invalid‑input tests (mirrors entries where expect_res == -1)               */
-/* -------------------------------------------------------------------------- */
-TEST_F(BVectorSelfMinABTest, InvalidInputs) {
-    // 1) length == 0 (valid pointers)
-    EXPECT_EQ(qhblas_hvx_b_vector_self_min_ab(input_arr, &output, 0), -1);
-
-    // 2) output pointer NULL
-    EXPECT_EQ(qhblas_hvx_b_vector_self_min_ab(input_arr, nullptr, ARR_LEN), -1);
-
-    // 3) both output NULL and length == 0
-    EXPECT_EQ(qhblas_hvx_b_vector_self_min_ab(input_arr, nullptr, 0), -1);
-
-    // 4) input pointer NULL, valid output
-    EXPECT_EQ(qhblas_hvx_b_vector_self_min_ab(nullptr, &output, ARR_LEN), -1);
-
-    // 5) input NULL, length == 0
-    EXPECT_EQ(qhblas_hvx_b_vector_self_min_ab(nullptr, &output, 0), -1);
-
-    // 6) both pointers NULL, length > 0
-    EXPECT_EQ(qhblas_hvx_b_vector_self_min_ab(nullptr, nullptr, ARR_LEN), -1);
-
-    // 7) both pointers NULL, length == 0
-    EXPECT_EQ(qhblas_hvx_b_vector_self_min_ab(nullptr, nullptr, 0), -1);
+    EXPECT_EQ(qhl_b_vector_self_min_ab(input_arr, &output, 0),       -1);
+    EXPECT_EQ(qhl_b_vector_self_min_ab(input_arr, nullptr, ARR_LEN), -1);
+    EXPECT_EQ(qhl_b_vector_self_min_ab(input_arr, nullptr, 0),       -1);
+    EXPECT_EQ(qhl_b_vector_self_min_ab(nullptr,   &output, ARR_LEN), -1);
+    EXPECT_EQ(qhl_b_vector_self_min_ab(nullptr,   &output, 0),       -1);
+    EXPECT_EQ(qhl_b_vector_self_min_ab(nullptr,   nullptr, ARR_LEN), -1);
+    EXPECT_EQ(qhl_b_vector_self_min_ab(nullptr,   nullptr, 0),       -1);
 }
 
-/* -------------------------------------------------------------------------- */
-/* Valid‑input test (mirrors the successful test case)                        */
-/* -------------------------------------------------------------------------- */
-TEST_F(BVectorSelfMinABTest, ValidInput) {
-    // Execute the function under test
-    EXPECT_EQ(qhblas_hvx_b_vector_self_min_ab(input_arr, &output, ARR_LEN), 0);
+TEST(BVectorSelfMinAbTest, ValidInputs)
+{
+    srand(12345);
+    fill_random_input(input_arr, ARR_LEN);
+    const int8_t ref = generate_ref_output(input_arr, ARR_LEN);
 
-    // Compute reference result and compare
-    int8_t ref = generate_ref_output(input_arr, ARR_LEN);
-    EXPECT_EQ(output, ref) << "Scalar min mismatch";
+    EXPECT_EQ(qhl_b_vector_self_min_ab(input_arr, &output, ARR_LEN), 0);
+    EXPECT_EQ(output, ref);
 }
 
-/* -------------------------------------------------------------------------- */
-/* Stand‑alone test runner (optional – required if compiled directly)        */
-/* -------------------------------------------------------------------------- */
-int main(int argc, char **argv) {
+int main(int argc, char **argv)
+{
     ::testing::InitGoogleTest(&argc, argv);
+#if RUN_ON_HVX == 1
     return RUN_ALL_TESTS();
-}
 #else
-int main() { return 0; }
+    std::cout << "No scalar kernel supported for qhl_b_vector_self_min_ab\n";
+    return 0;
 #endif
+}
+

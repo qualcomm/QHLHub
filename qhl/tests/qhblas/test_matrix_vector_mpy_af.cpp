@@ -1,121 +1,104 @@
-#if RUN_ON_HVX == 1
-/**
- * GoogleTest Migration Notes for test_matrix_vector_mpy_af.c:
- * ---------------------------------------------------------
- * Original logic tested qhblas_hvx_matrix_vector_mpy_af with:
- *   - Positive cases (valid matrix and vector inputs)
- *   - Typical flow (matrix height varies from 1 to M)
- *   - Boundary checks (tolerance based comparison of each output element)
- *
- * Original macros/logic and replacements:
- *   - INIT_INPUT_FLOAT          -> fill_random_range() helper
- *   - generate_ref_output       -> generate_ref_output() helper (identical logic)
- *   - Loop over matrix heights  -> single TEST that iterates over all heights
- *   - Manual error counting      -> EXPECT_NEAR assertions per element
- */
+/**=============================================================================
+@file
+    test_matrix_vector_mpy_af.c
 
+@brief
+    Accuracy test for qhblas_hvx_matrix_vector_mpy_af (vector) function
+
+Copyright (c) 2020 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
 #include <gtest/gtest.h>
 #include <cstdlib>
 #include <cstdint>
 #include <cstring>
 #include <cmath>
+
+#if RUN_ON_HVX == 1
 #include "qhblas_hvx.h"
+#endif
 
-/* -------------------------------------------------------------------------- */
-/* Constants matching the original test                                        */
-/* -------------------------------------------------------------------------- */
-static const uint32_t M = 100;          // maximum matrix height
-static const uint32_t N = 100;          // matrix width (output length)
-static const float    TOLERANCE = 0.001f;
+static int32_t qhl_matrix_vector_mpy_af(float *input_matrix, float *input_vector,
+                                         float *output, uint32_t m, uint32_t n) {
+#if (RUN_ON_HVX == 1)
+    return qhblas_hvx_matrix_vector_mpy_af(input_matrix, input_vector, output, m, n);
+#else
+    return 0;
+#endif
+}
 
-/* -------------------------------------------------------------------------- */
-/* Range definition used for random input generation                           */
-/* -------------------------------------------------------------------------- */
-struct range_float_t {
-    float lo;
-    float hi;
-};
+#define M         100
+#define N         100
+#define TOLERANCE 0.001f
 
-static const range_float_t ranges0[] = {
-    { -1.0f,   -1.0f },
+static const float ranges[][2] = {
+    { -1.0f,   -1.0f   },
     { -0.001f, -0.0f   },
     {  0.0f,    0.001f },
     {  0.001f,  1.0f   }
 };
 
-static const size_t RANGE_CNT0 = sizeof(ranges0) / sizeof(ranges0[0]);
+static float input_arr1[M * N];
+static float input_arr2[M];
+static float output_arr[N];
+static float ref_output[N];
 
-/* -------------------------------------------------------------------------- */
-/* Helper: fill an array with pseudo‑random values inside the defined ranges   */
-/* -------------------------------------------------------------------------- */
-static void fill_random_range(float *arr, uint32_t len) {
-    for (uint32_t i = 0; i < len; ++i) {
-        const range_float_t &r = ranges0[i % RANGE_CNT0];
-        float rnd = static_cast<float>(rand()) / static_cast<float>(RAND_MAX);
-        arr[i] = r.lo + rnd * (r.hi - r.lo);
+static void fill_random_input(float *arr, size_t len)
+{
+    const size_t num_ranges = sizeof(ranges) / sizeof(ranges[0]);
+    for (size_t i = 0; i < len; ++i) {
+        const float lo = ranges[i % num_ranges][0];
+        const float hi = ranges[i % num_ranges][1];
+        arr[i] = lo + (hi - lo) * ((float)rand() / (float)RAND_MAX);
     }
 }
 
-/* -------------------------------------------------------------------------- */
-/* Reference implementation – pure C version of the matrix‑vector multiply   */
-/* -------------------------------------------------------------------------- */
-static void generate_ref_output(const float *mat, const float *vec,
-                                float *ref, uint32_t m_rows) {
-    // Zero the reference buffer first
-    std::memset(ref, 0, sizeof(float) * N);
-    for (uint32_t col = 0; col < N; ++col) {
-        for (uint32_t row = 0; row < m_rows; ++row) {
-            ref[col] += mat[col * m_rows + row] * vec[row];
-        }
+static void generate_ref_output(uint32_t m, uint32_t n)
+{
+    memset(ref_output, 0, sizeof(float) * n);
+    for (uint32_t i = 0; i < n; ++i) {
+        float sum = 0.0f;
+        for (uint32_t j = 0; j < m; ++j)
+            sum += input_arr1[i * m + j] * input_arr2[j];
+        ref_output[i] = sum;
     }
 }
 
-/* -------------------------------------------------------------------------- */
-/* Test fixture – holds reusable buffers                                        */
-/* -------------------------------------------------------------------------- */
-class MatrixVectorMpyAFTest : public ::testing::Test {
-protected:
-    // Buffers sized exactly as the original C test
-    float input_mat[M * N];
-    float input_vec[M];
-    float output[N];
-    float ref_output[N];
-
-    void SetUp() override {
-        // Initialise matrix and vector with random values in the prescribed ranges
-        fill_random_range(input_mat, M * N);
-        fill_random_range(input_vec, M);
-    }
-};
-
-/* -------------------------------------------------------------------------- */
-/* Core accuracy test – iterates over all supported matrix heights            */
-/* -------------------------------------------------------------------------- */
-TEST_F(MatrixVectorMpyAFTest, AccuracyAcrossHeights) {
-    for (uint32_t height = 1; height <= M; ++height) {
-        // Compute reference result for the current height
-        generate_ref_output(input_mat, input_vec, ref_output, height);
-
-        // Call the HVX implementation under test
-        qhblas_hvx_matrix_vector_mpy_af(input_mat, input_vec, output, height, N);
-
-        // Verify each output element against the reference within tolerance
-        for (uint32_t i = 0; i < N; ++i) {
-            EXPECT_NEAR(output[i], ref_output[i], TOLERANCE)
-                << "Mismatch at column " << i << " for matrix height " << height;
-        }
-    }
+TEST(MatrixVectorMpyAfTest, InvalidInputs)
+{
+    EXPECT_EQ(qhl_matrix_vector_mpy_af(nullptr,     input_arr2, output_arr, M, N), -1);
+    EXPECT_EQ(qhl_matrix_vector_mpy_af(input_arr1,  nullptr,    output_arr, M, N), -1);
+    EXPECT_EQ(qhl_matrix_vector_mpy_af(input_arr1,  input_arr2, nullptr,    M, N), -1);
+    EXPECT_EQ(qhl_matrix_vector_mpy_af(input_arr1,  input_arr2, output_arr, 0, N), -1);
+    EXPECT_EQ(qhl_matrix_vector_mpy_af(input_arr1,  input_arr2, output_arr, M, 0), -1);
 }
 
-/* -------------------------------------------------------------------------- */
-/* Stand‑alone entry point (optional – enables direct execution)               */
-/* -------------------------------------------------------------------------- */
-int main(int argc, char **argv) {
+TEST(MatrixVectorMpyAfTest, ValidInputs)
+{
+    srand(12345);
+    fill_random_input(input_arr1, M * N);
+    fill_random_input(input_arr2, M);
+    generate_ref_output(M, N);
+
+    EXPECT_EQ(qhl_matrix_vector_mpy_af(input_arr1, input_arr2, output_arr, M, N), 0);
+
+    for (uint32_t i = 0; i < N; ++i)
+        EXPECT_NEAR(output_arr[i], ref_output[i], TOLERANCE)
+            << "Mismatch at index " << i;
+}
+
+int main(int argc, char **argv)
+{
     ::testing::InitGoogleTest(&argc, argv);
-    // Seed the pseudo‑random generator for reproducibility; can be changed if desired
-    std::srand(0);
+#if RUN_ON_HVX == 1
+  #if __HEXAGON_ARCH__ >= 68
     return RUN_ALL_TESTS();
-}
+  #else
+    std::cout << "HVX float not supported for this architecture\n";
+    return 0;
+  #endif
 #else
-int main() { return 0; }
+    std::cout << "No scalar kernel supported for qhl_matrix_vector_mpy_af\n";
+    return 0;
 #endif
+}

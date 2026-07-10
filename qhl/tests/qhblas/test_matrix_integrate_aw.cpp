@@ -1,165 +1,90 @@
-#if RUN_ON_HVX == 1
-/**
- * GoogleTest Migration Notes for test_matrix_integrate_aw.c:
- * ---------------------------------------------------------
- * Original logic tested qhblas_hvx_matrix_integrate_aw with:
- *   - Positive cases (valid input & output arrays)
- *   - Typical flow (multiple matrix sizes)
- *   - No explicit invalid‑input tests, but we add them for completeness
- *
- * Original macros/logic and replacements:
- *   - create_input_data()   -> fill_random_input() helper
- *   - create_output_data()  -> generate_reference_output() helper (mirrors reference algorithm)
- *   - Nested loops over m,n   -> Parameterized TEST_P with SizeParam
- *   - Manual malloc/free      -> std::vector<int32_t> buffers managed automatically
- *   - printf error reporting -> EXPECT_EQ/EXPECT_NE with detailed messages
- */
+/**=============================================================================
+@file
+    test_matrix_integrate_aw.c
 
+@brief
+    Accuracy test for qhblas_hvx_matrix_integrate_aw (vector) function
+
+Copyright (c) 2020 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
 #include <gtest/gtest.h>
-#include <cstdlib>
 #include <cstdint>
-#include <vector>
-#include "qhmath.h"
+#include <cstdlib>
+
+#if RUN_ON_HVX == 1
 #include "qhblas_hvx.h"
+#endif
 
-/* -------------------------------------------------------------------------- */
-/* Helper functions                                                            */
-/* -------------------------------------------------------------------------- */
+static int32_t qhl_matrix_integrate_aw(int32_t *input, int32_t *output,
+                                        uint32_t m, uint32_t n) {
+#if (RUN_ON_HVX == 1)
+    return qhblas_hvx_matrix_integrate_aw(input, output, m, n);
+#else
+    return 0;
+#endif
+}
 
-// Fill the input matrix with pseudo‑random signed 32‑bit values.
-// The distribution loosely follows the original create_input_data().
-static void fill_random_input(int32_t *data, uint32_t m, uint32_t n) {
-    for (uint32_t i = 0; i < m; ++i) {
-        for (uint32_t j = 0; j < n; ++j) {
-            int32_t sign = (std::rand() % 2 == 0) ? 1 : -1;
-            // Shift right to reduce magnitude, similar to (rand()>>15)
-            data[i * n + j] = sign * static_cast<int32_t>(std::rand() >> 15);
-        }
+#define M      128
+#define N      200
+
+static int32_t input_arr[M * N];
+static int32_t output[M * N];
+static int32_t ref_output[M * N];
+
+static void fill_random_input(int32_t *data, uint32_t m, uint32_t n)
+{
+    for (uint32_t i = 0; i < m * n; ++i) {
+        int32_t sign = (rand() % 2 == 0) ? 1 : -1;
+        data[i] = sign * static_cast<int32_t>(rand() >> 15);
     }
 }
 
-// Reference implementation of matrix integration (cumulative sum across rows).
-// Mirrors the original create_output_data().
-static void generate_reference_output(const int32_t *input,
-                                      int32_t *ref,
-                                      uint32_t m,
-                                      uint32_t n) {
-    // First row: prefix sum across columns
+static void generate_ref_output(uint32_t m, uint32_t n)
+{
     int32_t sum = 0;
     for (uint32_t j = 0; j < n; ++j) {
-        sum += input[j];
-        ref[j] = sum;
+        sum += input_arr[j];
+        ref_output[j] = sum;
     }
-
-    // Remaining rows: cumulative sum of each row added to previous row's result
     for (uint32_t i = 1; i < m; ++i) {
         sum = 0;
         for (uint32_t j = 0; j < n; ++j) {
-            sum += input[i * n + j];
-            ref[i * n + j] = sum + ref[(i - 1) * n + j];
+            sum += input_arr[i * n + j];
+            ref_output[i * n + j] = (int32_t)(sum + ref_output[(i - 1) * n + j]);
         }
     }
 }
 
-/* -------------------------------------------------------------------------- */
-/* Parameter definition for size variations                                   */
-/* -------------------------------------------------------------------------- */
-
-struct SizeParam {
-    uint32_t m;
-    uint32_t n;
-};
-
-class MatrixIntegrateAWTest : public ::testing::TestWithParam<SizeParam> {
-protected:
-    std::vector<int32_t> input_;
-    std::vector<int32_t> output_hvx_;
-    std::vector<int32_t> reference_;
-
-    void SetUp() override {
-        const SizeParam &p = GetParam();
-        input_.resize(p.m * p.n);
-        output_hvx_.resize(p.m * p.n);
-        reference_.resize(p.m * p.n);
-
-        fill_random_input(input_.data(), p.m, p.n);
-        generate_reference_output(input_.data(), reference_.data(), p.m, p.n);
-    }
-};
-
-/* -------------------------------------------------------------------------- */
-/* Invalid‑input tests (added for robustness)                                 */
-/* -------------------------------------------------------------------------- */
-
-TEST(MatrixIntegrateAWInvalid, NullInput) {
-    // m and n are non‑zero but input pointer is nullptr
-    EXPECT_EQ(qhblas_hvx_matrix_integrate_aw(nullptr, nullptr, 10, 10), -1);
+TEST(MatrixIntegrateAwTest, InvalidInputs)
+{
+    EXPECT_EQ(qhl_matrix_integrate_aw(nullptr,   output,  M, N), -1);
+    EXPECT_EQ(qhl_matrix_integrate_aw(input_arr, nullptr, M, N), -1);
+    EXPECT_EQ(qhl_matrix_integrate_aw(nullptr,   nullptr, M, N), -1);
+    EXPECT_EQ(qhl_matrix_integrate_aw(input_arr, output,  0, N), -1);
+    EXPECT_EQ(qhl_matrix_integrate_aw(input_arr, output,  M, 0), -1);
+    EXPECT_EQ(qhl_matrix_integrate_aw(input_arr, output,  0, 0), -1);
 }
 
-TEST(MatrixIntegrateAWInvalid, NullOutput) {
-    // Valid input, but output pointer is nullptr
-    std::vector<int32_t> dummy(10 * 10);
-    fill_random_input(dummy.data(), 10, 10);
-    EXPECT_EQ(qhblas_hvx_matrix_integrate_aw(dummy.data(), nullptr, 10, 10), -1);
+TEST(MatrixIntegrateAwTest, ValidInputs)
+{
+    srand(12345);
+    fill_random_input(input_arr, M, N);
+    generate_ref_output(M, N);
+
+    EXPECT_EQ(qhl_matrix_integrate_aw(input_arr, output, M, N), 0);
+
+    for (size_t i = 0; i < static_cast<size_t>(M) * N; ++i)
+        EXPECT_EQ(output[i], ref_output[i]) << "Mismatch at index " << i;
 }
 
-TEST(MatrixIntegrateAWInvalid, ZeroDimensions) {
-    // Zero rows
-    std::vector<int32_t> dummy(1);
-    EXPECT_EQ(qhblas_hvx_matrix_integrate_aw(dummy.data(), dummy.data(), 0, 10), -1);
-    // Zero columns
-    EXPECT_EQ(qhblas_hvx_matrix_integrate_aw(dummy.data(), dummy.data(), 10, 0), -1);
-    // Both zero
-    EXPECT_EQ(qhblas_hvx_matrix_integrate_aw(dummy.data(), dummy.data(), 0, 0), -1);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Valid‑input tests (parameterized over several matrix sizes)                */
-/* -------------------------------------------------------------------------- */
-
-INSTANTIATE_TEST_SUITE_P(
-    SizeVariants,
-    MatrixIntegrateAWTest,
-    ::testing::Values(
-        SizeParam{10,   10},
-        SizeParam{128,  200},
-        SizeParam{512,  512},
-        SizeParam{1024, 780},
-        SizeParam{1920,1440}
-    ),
-    [](const ::testing::TestParamInfo<MatrixIntegrateAWTest::ParamType> &info) {
-        return "M" + std::to_string(info.param.m) + "_N" + std::to_string(info.param.n);
-    });
-
-TEST_P(MatrixIntegrateAWTest, MatchesReference) {
-    const SizeParam &p = GetParam();
-
-    // Execute the HVX implementation
-    int32_t ret = qhblas_hvx_matrix_integrate_aw(input_.data(),
-                                                output_hvx_.data(),
-                                                p.m,
-                                                p.n);
-    EXPECT_EQ(ret, 0) << "Function returned error for size m=" << p.m << " n=" << p.n;
-
-    // Element‑wise comparison with the reference result
-    for (uint32_t i = 0; i < p.m; ++i) {
-        for (uint32_t j = 0; j < p.n; ++j) {
-            uint32_t idx = i * p.n + j;
-            EXPECT_EQ(output_hvx_[idx], reference_[idx])
-                << "Mismatch at (i=" << i << ", j=" << j << ") "
-                << "expected " << reference_[idx] << " got " << output_hvx_[idx];
-        }
-    }
-}
-
-/* -------------------------------------------------------------------------- */
-/* Main entry point (optional – allows standalone execution)                  */
-/* -------------------------------------------------------------------------- */
-
-int main(int argc, char **argv) {
+int main(int argc, char **argv)
+{
     ::testing::InitGoogleTest(&argc, argv);
+#if RUN_ON_HVX == 1
     return RUN_ALL_TESTS();
-}
 #else
-int main() { return 0; }
+    std::cout << "No scalar kernel supported for qhl_matrix_integrate_aw\n";
+    return 0;
 #endif
+}

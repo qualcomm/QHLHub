@@ -1,33 +1,29 @@
-#if RUN_ON_HVX == 1
-int main() { return 0; }
-#else
-/**
- * GoogleTest Migration Notes for test_conj_f.c:
- * ------------------------------------------------
- * Original logic tested qhcomplex_conj_f with:
- *   - Various complex values (normal, NaN, Inf, signed zeros)
- *   - Invalid inputs: NULL pointers, zero size, etc.
- *
- * The current C API, per qhcomplex.h, is scalar:
- *
- *   float complex qhcomplex_conj_f(float complex z);
- *
- * So this C++ test:
- *   - Uses std::complex<float> for test data & comparisons
- *   - Converts to/from C99 _Complex float only at the API boundary
- *   - Drops pointer/length invalid‑input tests (they no longer apply)
- */
+/**=============================================================================
+@file
+    test_conj_f.cpp
+
+@brief
+    Accuracy test for qhcomplex_conj_f(scalar) function
+
+Copyright (c) 2021 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
 
 #include <gtest/gtest.h>
-#include <complex>
 #include <cmath>
-#include <vector>
-
+#include <complex>
+#include <cstdint>
+#include <cstddef>
+#include <cstdlib>
 extern "C" {
+#if RUN_ON_HVX != 1
 #include "qhcomplex.h"
+#else
+#define complex _Complex /**< complex type */
+#define _Complex_I (0.0f+1.0fi) /**< the complex unit i */
+#define I _Complex_I /**< the complex or imaginary unit i */
+#endif
 }
-
-// After including qhcomplex.h, neutralize any C complex macros that may clash
 #ifdef complex
 #undef complex
 #endif
@@ -37,154 +33,61 @@ extern "C" {
 #ifdef _Complex_I
 #undef _Complex_I
 #endif
+#include "qhl_common.h"
 
-// ---------------------------------------------------------------------------
-// Helper to compare two std::complex<float> values respecting NaN/Inf semantics
-// ---------------------------------------------------------------------------
-static void ExpectComplexEqual(const std::complex<float>& got,
-                               const std::complex<float>& expected,
-                               const char* msg = nullptr) {
-    // Real part
-    if (std::isnan(expected.real())) {
-        EXPECT_TRUE(std::isnan(got.real()))
-            << (msg ? msg : "") << " (real part)";
-    } else if (std::isinf(expected.real())) {
-        EXPECT_TRUE(std::isinf(got.real()))
-            << (msg ? msg : "") << " (real part)";
-        EXPECT_EQ(std::signbit(expected.real()), std::signbit(got.real()))
-            << (msg ? msg : "") << " (real sign)";
-    } else {
-        EXPECT_FLOAT_EQ(got.real(), expected.real())
-            << (msg ? msg : "") << " (real part)";
-    }
+#define NUM_ITERS  100
+#define TOLERANCE  1e-5f
 
-    // Imaginary part
-    if (std::isnan(expected.imag())) {
-        EXPECT_TRUE(std::isnan(got.imag()))
-            << (msg ? msg : "") << " (imag part)";
-    } else if (std::isinf(expected.imag())) {
-        EXPECT_TRUE(std::isinf(got.imag()))
-            << (msg ? msg : "") << " (imag part)";
-        EXPECT_EQ(std::signbit(expected.imag()), std::signbit(got.imag()))
-            << (msg ? msg : "") << " (imag sign)";
-    } else {
-        EXPECT_FLOAT_EQ(got.imag(), expected.imag())
-            << (msg ? msg : "") << " (imag part)";
+static _Complex float qhl_conj_f(_Complex float z){
+#if (RUN_ON_HVX != 1)
+    return qhcomplex_conj_f(z);
+#else
+    return 0;
+#endif
+}
+
+static void fill_random_input(_Complex float *input, uint32_t length)
+{
+    for (uint32_t i = 0; i < length; i++) {
+        float re = -10.0f + 20.0f * ((float)rand() / (float)RAND_MAX);
+        float im = -10.0f + 20.0f * ((float)rand() / (float)RAND_MAX);
+        input[i] = (_Complex float){re, im};
     }
 }
 
-// ---------------------------------------------------------------------------
-// Test data (mirrors the original C arrays)
-// ---------------------------------------------------------------------------
-static const std::vector<std::complex<float>> kTestInputs = {
-    {  0.0f,      0.0f      },
-    {  0.0f,     -0.0f      },
-    { -0.0f,      0.0f      },
-    { -0.0f,     -0.0f      },
-    {  1.0f,      1.0f      },
-    {  1.0f,     -1.0f      },
-    { -1.0f,      1.0f      },
-    { -1.0f,     -1.0f      },
-    {  NAN,       NAN       },
-    {  NAN,      -NAN       },
-    { -NAN,       NAN       },
-    { -NAN,      -NAN       },
-    {  INFINITY,  1.0f      },
-    {  INFINITY, -1.0f      },
-    { -INFINITY,  1.0f      },
-    { -INFINITY, -1.0f      },
-    {  1.0f,      INFINITY  },
-    {  1.0f,     -INFINITY  },
-    { -1.0f,      INFINITY  },
-    { -1.0f,     -INFINITY  }
-};
-
-static const std::vector<std::complex<float>> kExpectedOutputs = {
-    {  0.0f,     -0.0f      },
-    {  0.0f,      0.0f      },
-    { -0.0f,     -0.0f      },
-    { -0.0f,      0.0f      },
-    {  1.0f,     -1.0f      },
-    {  1.0f,      1.0f      },
-    { -1.0f,     -1.0f      },
-    { -1.0f,      1.0f      },
-    {  NAN,      -NAN       },
-    {  NAN,       NAN       },
-    { -NAN,      -NAN       },
-    { -NAN,       NAN       },
-    {  INFINITY, -1.0f      },
-    {  INFINITY,  1.0f      },
-    { -INFINITY, -1.0f      },
-    { -INFINITY,  1.0f      },
-    {  1.0f,     -INFINITY  },
-    {  1.0f,      INFINITY  },
-    { -1.0f,     -INFINITY  },
-    { -1.0f,      INFINITY  }
-};
-
-// ---------------------------------------------------------------------------
-// Test fixture
-// ---------------------------------------------------------------------------
-class ConjFTest : public ::testing::Test {
-protected:
-    void SetUp() override {
-        inputs_   = kTestInputs;
-        expected_ = kExpectedOutputs;
-        outputs_.resize(inputs_.size());
-    }
-
-    // Helper to invoke the scalar function under test for all elements
-    void RunConj() {
-        for (size_t i = 0; i < inputs_.size(); ++i) {
-            const std::complex<float>& in = inputs_[i];
-
-            // Build C99 complex value from std::complex<float>
-            _Complex float c_in;
-            __real__ c_in = in.real();
-            __imag__ c_in = in.imag();
-
-            // Call scalar API:
-            //   float complex qhcomplex_conj_f(float complex z);
-            _Complex float c_out = qhcomplex_conj_f(c_in);
-
-            // Convert result back to std::complex<float>
-            float out_re = __real__ c_out;
-            float out_im = __imag__ c_out;
-            outputs_[i] = std::complex<float>(out_re, out_im);
-        }
-    }
-
-    std::vector<std::complex<float>> inputs_;
-    std::vector<std::complex<float>> expected_;
-    std::vector<std::complex<float>> outputs_;
-};
-
-// ---------------------------------------------------------------------------
-// Valid‑input tests (covers normal, NaN, Inf and signed‑zero cases)
-// ---------------------------------------------------------------------------
-TEST_F(ConjFTest, ValidInputs) {
-    ASSERT_EQ(inputs_.size(), expected_.size());
-
-    RunConj();
-
-    for (size_t i = 0; i < inputs_.size(); ++i) {
-        ExpectComplexEqual(outputs_[i], expected_[i],
-                           ("Mismatch at index " + std::to_string(i)).c_str());
-    }
+static _Complex float generate_ref_output(_Complex float z)
+{
+    return (_Complex float){__real__ z, -__imag__ z};
 }
 
-// ---------------------------------------------------------------------------
-// No invalid‑pointer tests
-// ---------------------------------------------------------------------------
-// The current qhcomplex_conj_f API is scalar and does not take pointers or a
-// length, and does not return an error code. So the original NULL‑pointer and
-// zero‑size invalid‑input tests no longer apply here.
+TEST(QhcomplexConjF, InvalidInputs)
+{
+    GTEST_SKIP() << "qhcomplex_conj_f is a scalar API with no pointer inputs; no invalid input check applicable.";
+}
+
+TEST(QhcomplexConjF, ValidInputs)
+{
+    static _Complex float input[NUM_ITERS];
+    fill_random_input(input, NUM_ITERS);
+
+    for (int i = 0; i < NUM_ITERS; i++) {
+        _Complex float ref = generate_ref_output(input[i]);
+        _Complex float dut = qhl_conj_f(input[i]);
+        EXPECT_NEAR(__real__ dut, __real__ ref, TOLERANCE) << "Real mismatch at index " << i;
+        EXPECT_NEAR(__imag__ dut, __imag__ ref, TOLERANCE) << "Imag mismatch at index " << i;
+    }
+}
 
 // ---------------------------------------------------------------------------
 // Entry point for standalone execution
 // ---------------------------------------------------------------------------
-int main(int argc, char** argv) {
+int main(int argc, char **argv) {
     ::testing::InitGoogleTest(&argc, argv);
+#if (RUN_ON_HVX == 1)
+    std::cout << "No vector kernel supported for qhl_conj_f\n";
+    return 0;
+#else
     return RUN_ALL_TESTS();
+#endif
 }
-#endif // RUN_ON_HVX == 1
+

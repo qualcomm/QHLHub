@@ -61,6 +61,7 @@ all : info qhl_libs qhl_hvx_libs gtest_libs
 	@$(MAKE) --no-print-directory compile SRC_FF=qhmath
 	@$(MAKE) --no-print-directory compile SRC_FF=qhblas
 	@$(MAKE) --no-print-directory compile SRC_FF=qhdsp
+	@$(MAKE) --no-print-directory compile SRC_FF=qhcomplex
 	@$(MAKE) --no-print-directory compile SRC_FF=qhdsp/image_processing
 	@$(MAKE) --no-print-directory compile SRC_FF=qhdsp/sparse_convolution
 	@$(MAKE) --no-print-directory compile SRC_FF=qhdsp/lms
@@ -68,6 +69,7 @@ all : info qhl_libs qhl_hvx_libs gtest_libs
 	@$(MAKE) --no-print-directory compile SRC_FF=qhdsp/filters
 else
 all : info qhl_libs gtest_libs
+	@$(MAKE) --no-print-directory compile SRC_FF=common/scalar TARGETS=$(SCALAR_COMMON_OBJS)
 	@$(MAKE) --no-print-directory compile SRC_FF=qhmath
 	@$(MAKE) --no-print-directory compile SRC_FF=qhblas
 	@$(MAKE) --no-print-directory compile SRC_FF=qhcomplex
@@ -179,6 +181,7 @@ ifeq ($(RUN_ON_HVX),1)
 COMMON_OBJS := $(patsubst %.c,$(OUTPUT_DIR)/sim/obj/%.o,$(wildcard common/vector/*.c))
 else
 COMMON_OBJS := $(patsubst %.c,$(OUTPUT_DIR)/sim/obj/%.o,$(wildcard qhdsp/common/*.c))
+SCALAR_COMMON_OBJS := $(patsubst %.c,$(OUTPUT_DIR)/sim/obj/%.o,$(wildcard common/scalar/*.c))
 INTERNAL_OBJS := $(patsubst %.c,$(OUTPUT_DIR)/sim/obj/%.o,$(wildcard qhdsp/internal/*.c))
 endif
 
@@ -190,7 +193,7 @@ endif
 
 IS_DSP = $(findstring qhdsp, $(SRC_FF))
 ifeq ($(IS_DSP),qhdsp)
-	STATIC_LIBS := $(COMMON_OBJS) $(INTERNAL_OBJS) $(STATIC_LIBS)
+	STATIC_LIBS := $(COMMON_OBJS) $(SCALAR_COMMON_OBJS) $(INTERNAL_OBJS) $(STATIC_LIBS)
 endif
 
 LIBS_SIM = $(STATIC_LIBS)

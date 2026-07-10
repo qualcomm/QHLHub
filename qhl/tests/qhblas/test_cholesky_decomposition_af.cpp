@@ -1,121 +1,108 @@
-#if RUN_ON_HVX == 1
-#if __HEXAGON_ARCH__ >= 68
+/**=============================================================================
+@file
+    test_cholesky_decomposition_af.c
 
+@brief
+    Accuracy test for qhblas_hvx_cholesky_decomposition_af (vector) function
+
+Copyright (c) 2020 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
 #include <gtest/gtest.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include <cstdlib>
 #include <cstdint>
+#include <cstring>
 #include <cmath>
-
 #include "qhmath.h"
-#include "qhblas_hvx.h"
-#include "qhblas_test.h"
 
-#define M 300
+#if RUN_ON_HVX == 1
+#include "qhblas_hvx.h"
+#endif
+
+static int32_t qhl_cholesky_decomposition_af(float *restrict input_matrix,
+                                              float *restrict output, uint32_t m) {
+#if (RUN_ON_HVX == 1)
+    return qhblas_hvx_cholesky_decomposition_af(input_matrix, output, m);
+#else
+    return 0;
+#endif
+}
+
+#define M         300
 #define TOLERANCE 0.001f
 
-static float input_mtx1[M * M];
-static float output[M * M];
+static float input_arr[M * M];
+static float output_arr[M * M];
 static float ref_output[M * M];
 
-// === Functions preserved from your C file ===
-
-// generate m by m symmetric positive definite matrix
-inline static void generate_input(uint32_t m)
+static void fill_random_input(uint32_t m)
 {
-    float lo = 1.0f;
-    float hi = 2.0f;
-    float random_value = 0;
-
-    for (size_t i = 0; i < m; i++)
-    {
-        for (size_t j = 0; j < m; j++)
-        {
-            if (j <= i)
-            {
-                random_value = (float)(lo + (hi - lo) * ((float)rand() / (float)RAND_MAX));
-                if (j == i)
-                    random_value *= (i + m);
-                input_mtx1[i * m + j] = random_value;
-                input_mtx1[j * m + i] = random_value;
-            }
+    float lo = 1.0f, hi = 2.0f;
+    for (uint32_t i = 0; i < m; i++) {
+        for (uint32_t j = 0; j <= i; j++) {
+            float v = lo + (hi - lo) * ((float)rand() / (float)RAND_MAX);
+            if (j == i) v *= (float)(i + m);
+            input_arr[i * m + j] = v;
+            input_arr[j * m + i] = v;
         }
     }
 }
 
-float dotprod(float *a, float *b, int begin, int end)
+static float dotprod(const float *a, const float *b, int end)
 {
-    float sum = 0;
-    for (int i = begin; i < end; ++i)
-    {
-        sum += a[i] * b[i];
-    }
-    return sum;
+    float s = 0.0f;
+    for (int k = 0; k < end; k++)
+        s += a[k] * b[k];
+    return s;
 }
 
-inline static void generate_ref_output(uint32_t m)
+static void generate_ref_output(uint32_t m)
 {
-    for (int i = 0; i < m; ++i)
-    {
-        for (int j = 0; j < (i + 1); ++j)
-        {
-            float sum = dotprod(&ref_output[i * m], &ref_output[j * m], 0, j);
-
+    memset(ref_output, 0, sizeof(float) * m * m);
+    for (int i = 0; i < (int)m; i++) {
+        for (int j = 0; j <= i; j++) {
+            float s = dotprod(&ref_output[i * m], &ref_output[j * m], j);
             if (i == j)
-            {
-                ref_output[i * m + j] = qhmath_sqrt_f(input_mtx1[i * m + i] - sum);
-            }
+                ref_output[i * m + j] = qhmath_sqrt_f(input_arr[i * m + i] - s);
             else
-            {
-                ref_output[i * m + j] = (1.0f / ref_output[j * m + j]) * (input_mtx1[i * m + j] - sum);
-            }
+                ref_output[i * m + j] = (1.0f / ref_output[j * m + j]) * (input_arr[i * m + j] - s);
         }
     }
 }
 
-// === GoogleTest Fixture ===
-class HVXCholeskyTest : public ::testing::Test {
-protected:
-    void SetUp() override {
-        memset(input_mtx1, 0, sizeof(input_mtx1));
-        memset(output, 0, sizeof(output));
-        memset(ref_output, 0, sizeof(ref_output));
-    }
-    void TearDown() override {
-        // nothing to free, arrays are static
-    }
-};
+TEST(CholeskyDecompositionAfTest, InvalidInputs)
+{
+    EXPECT_EQ(qhl_cholesky_decomposition_af(nullptr,   output_arr, M), -1);
+    EXPECT_EQ(qhl_cholesky_decomposition_af(input_arr, nullptr,    M), -1);
+    EXPECT_EQ(qhl_cholesky_decomposition_af(input_arr, output_arr, 0), -1);
+}
 
-// === Test Case ===
-TEST_F(HVXCholeskyTest, Accuracy) {
-    generate_input(M);
+TEST(CholeskyDecompositionAfTest, ValidInputs)
+{
+    srand(12345);
+    fill_random_input(M);
     generate_ref_output(M);
 
-    qhblas_hvx_cholesky_decomposition_af(input_mtx1, output, M);
+    memset(output_arr, 0, sizeof(float) * M * M);
+    EXPECT_EQ(qhl_cholesky_decomposition_af(input_arr, output_arr, M), 0);
 
-    for (uint32_t j = 0; j < M * M; ++j)
-    {
-        float error = std::fabs(ref_output[j] - output[j]);
-        EXPECT_LE(error, TOLERANCE)
-            << "Mismatch at index " << j
-            << " : got " << output[j]
-            << " expected " << ref_output[j];
-    }
+    for (uint32_t i = 0; i < M * M; i++)
+        EXPECT_LE(std::fabs(ref_output[i] - output_arr[i]), TOLERANCE)
+            << "Mismatch at index " << i;
 }
 
-// === GTest main ===
-int main(int argc, char** argv) {
+int main(int argc, char **argv)
+{
     ::testing::InitGoogleTest(&argc, argv);
+#if RUN_ON_HVX == 1
+  #if __HEXAGON_ARCH__ >= 68
     return RUN_ALL_TESTS();
-}
-
+  #else
+    std::cout << "HVX float not supported for this architecture\n";
+    return 0;
+  #endif
 #else
-#include <gtest/gtest.h>
-TEST(HVXCholeskyTest, NotSupported) {
-    GTEST_SKIP() << "HVX float is not supported for this architecture.";
+    std::cout << "No scalar kernel supported for qhl_cholesky_decomposition_af\n";
+    return 0;
+#endif
 }
-#endif
-#else
-int main() { return 0; }
-#endif

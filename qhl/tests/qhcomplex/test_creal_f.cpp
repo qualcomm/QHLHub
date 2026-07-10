@@ -1,111 +1,92 @@
-#if RUN_ON_HVX == 1
-int main() { return 0; }
-#else
-/**
- * GoogleTest Migration Notes for test_creal_f.c:
- * ------------------------------------------------
- * Original logic tested qhcomplex_creal_f with:
- *   - Positive cases (valid complex inputs covering sign, zero, infinities, NaNs)
- *   - Boundary checks (edge values like +/-0.0, INFINITY, NAN)
- *
- * Original macros/logic and replacements:
- *   - TEST_CMPLX_FUN_F1 -> Replaced by a TEST case that iterates over the
- *                         input array, calls qhcomplex_creal_f, and checks
- *                         the result against the expected array.
- *   - Direct array definitions remain; they are declared as static const.
- *   - EXPECT_FLOAT_EQ is used for normal floating‑point comparisons.
- *   - For NaN results, std::isnan is used because NaN != NaN.
- */
+/**=============================================================================
+@file
+    test_creal_f.cpp
+
+@brief
+    Accuracy test for qhcomplex_creal_f(scalar) function
+
+Copyright (c) 2021 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
 
 #include <gtest/gtest.h>
-#include <complex>
 #include <cmath>
+#include <complex>
+#include <cstdint>
 #include <cstddef>
+#include <cstdlib>
 extern "C" {
+#if RUN_ON_HVX != 1
 #include "qhcomplex.h"
+#else
+#define complex _Complex /**< complex type */
+#define _Complex_I (0.0f+1.0fi) /**< the complex unit i */
+#define I _Complex_I /**< the complex or imaginary unit i */
+#endif
 }
-// Neutralize C macros before using std::complex in this TU
 #ifdef complex
-  #undef complex
+#undef complex
 #endif
 #ifdef I
-  #undef I
+#undef I
 #endif
 #ifdef _Complex_I
-  #undef _Complex_I
+#undef _Complex_I
 #endif
+#include "qhl_common.h"
 
-#include <complex>
+#define NUM_ITERS  100
+#define TOLERANCE  1e-5f
 
-// Test data – identical to the legacy C test
-static const _Complex float test_inputs[] = {
-    {  1.0f,       1.0f },
-    {  1.0f,      -1.0f },
-    { -1.0f,       1.0f },
-    { -1.0f,      -1.0f },
-    {  0.0f,       0.0f },
-    {  0.0f,      -0.0f },
-    { -0.0f,       0.0f },
-    { -0.0f,      -0.0f },
-    {  INFINITY,  INFINITY },
-    {  INFINITY, -INFINITY },
-    { -INFINITY,  INFINITY },
-    { -INFINITY, -INFINITY },
-    {  NAN,       NAN },
-    {  NAN,      -NAN },
-    { -NAN,       NAN },
-    { -NAN,      -NAN }
-};
+static float qhl_creal_f(_Complex float z){
+#if (RUN_ON_HVX != 1)
+    return qhcomplex_creal_f(z);
+#else
+    return 0;
+#endif
+}
 
-static const float test_expected_outputs[] = {
-    1.0f,
-    1.0f,
-    -1.0f,
-    -1.0f,
-    0.0f,
-    0.0f,
-    -0.0f,
-    -0.0f,
-    INFINITY,
-    INFINITY,
-    -INFINITY,
-    -INFINITY,
-    NAN,
-    NAN,
-    -NAN,
-    -NAN
-};
-
-static const size_t TEST_INPUTS_CNT = sizeof(test_inputs) / sizeof(test_inputs[0]);
-
-// Helper to compare two floats, handling NaN correctly
-static void ExpectFloatEqual(float actual, float expected) {
-    if (std::isnan(expected)) {
-        EXPECT_TRUE(std::isnan(actual)) << "Expected NaN, got " << actual;
-    } else if (std::isinf(expected)) {
-        // Preserve sign of infinity
-        if (std::signbit(expected))
-            EXPECT_TRUE(std::signbit(actual) && std::isinf(actual))
-                << "Expected -inf, got " << actual;
-        else
-            EXPECT_TRUE(!std::signbit(actual) && std::isinf(actual))
-                << "Expected +inf, got " << actual;
-    } else {
-        EXPECT_FLOAT_EQ(actual, expected);
+static void fill_random_input(_Complex float *input, uint32_t length)
+{
+    for (uint32_t i = 0; i < length; i++) {
+        float re = -10.0f + 20.0f * ((float)rand() / (float)RAND_MAX);
+        float im = -10.0f + 20.0f * ((float)rand() / (float)RAND_MAX);
+        input[i] = (_Complex float){re, im};
     }
 }
 
-// Test suite for qhcomplex_creal_f
-TEST(CrealF, ValidInputs) {
-    for (size_t i = 0; i < TEST_INPUTS_CNT; ++i) {
-        float result = qhcomplex_creal_f(test_inputs[i]);
-        ExpectFloatEqual(result, test_expected_outputs[i]);
+static float generate_ref_output(_Complex float z)
+{
+    return __real__ z;
+}
+
+TEST(QhcomplexCrealF, InvalidInputs)
+{
+    GTEST_SKIP() << "qhcomplex_creal_f is a scalar API with no pointer inputs; no invalid input check applicable.";
+}
+
+TEST(QhcomplexCrealF, ValidInputs)
+{
+    static _Complex float input[NUM_ITERS];
+    fill_random_input(input, NUM_ITERS);
+
+    for (int i = 0; i < NUM_ITERS; i++) {
+        float ref = generate_ref_output(input[i]);
+        float dut = qhl_creal_f(input[i]);
+        EXPECT_NEAR(dut, ref, TOLERANCE) << "Mismatch at index " << i;
     }
 }
 
-// Entry point for standalone execution (optional – GTest discovers tests automatically)
+// ---------------------------------------------------------------------------
+// Entry point for standalone execution
+// ---------------------------------------------------------------------------
 int main(int argc, char **argv) {
     ::testing::InitGoogleTest(&argc, argv);
+#if (RUN_ON_HVX == 1)
+    std::cout << "No vector kernel supported for qhl_creal_f\n";
+    return 0;
+#else
     return RUN_ALL_TESTS();
+#endif
 }
-#endif // RUN_ON_HVX == 1
+

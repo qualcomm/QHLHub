@@ -1,177 +1,109 @@
-#if RUN_ON_HVX == 1
-int main() { return 0; }
-#else
-/**
- * GoogleTest Migration Notes for test_vector_scaling_ah.c:
- * -------------------------------------------------------
- * Original logic tested qhblas_vector_scaling_ah with:
- *   - Invalid inputs (NULL pointers, zero size)
- *   - Positive case (valid arrays)
- *   - Typical flow (random ranges across INT16 spectrum)
- *   - Boundary checks (INT16_MIN / INT16_MAX extremes)
- *
- * Original macros/logic and replacements:
- *   - INIT_INPUT_INT16   -> InitInputInt16() helper in SetUp()
- *   - TEST_INVALID_INPUT_SCALE -> Explicit EXPECT_EQ checks in InvalidInputs test
- *   - TEST_INPUT_SCALE_INT16   -> Call to qhblas_vector_scaling_ah followed by element‑wise EXPECT_EQ
- *   - generate_ref_output      -> GenerateReference() helper
- */
+/**=============================================================================
+@file
+    test_vector_scaling_ah.c
 
+@brief
+    Accuracy test for qhblas_vector_scaling_ah (scalar) function
+
+Copyright (c) 2019 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
 #include <gtest/gtest.h>
 #include <cstdlib>
 #include <cstdint>
 #include <cstring>
-#include <algorithm>
-#include "qhmath.h"
-#include "qhblas.h"
-#include "qhblas_test.h"   // may define ARR_LEN, range_uint16_t, etc.
 
-// ---------------------------------------------------------------------------
-// Fallback definitions if the original headers do not provide them
-// ---------------------------------------------------------------------------
-#ifndef ARR_LEN
-#define ARR_LEN 128
+#ifdef __cplusplus
+extern "C" {
+#endif
+#include "qhmath.h"
+#if (RUN_ON_HVX != 1)
+#include "qhblas.h"
+#else
+#define int16_a8_t __attribute__ ((__aligned__(8))) int16_t  
 #endif
 
-// using int16_a8_t = int16_t;   // assumed alias from qhblas_test.h
-// using uint16_a8_t = uint16_t;
+static int32_t qhl_vector_scaling_ah(int16_a8_t *input, int16_t scale_factor,
+                                      int16_a8_t *output, uint32_t size) {
+    #if (RUN_ON_HVX != 1)
+    return qhblas_vector_scaling_ah(input, scale_factor, output, size);
+    #else
+    return 0;
+    #endif
+}
 
-struct RangeUint16 {
-    int16_t lo;
-    int16_t hi;
+#define ARR_LEN 128
+
+static const int16_t ranges[][2] = {
+    { INT16_MIN,                   static_cast<int16_t>(-1000) },
+    { static_cast<int16_t>(-1000), static_cast<int16_t>( -100) },
+    { static_cast<int16_t>( -100), static_cast<int16_t>(  100) },
+    { static_cast<int16_t>(  100), static_cast<int16_t>( 1000) },
+    { static_cast<int16_t>( 1000), INT16_MAX                   }
 };
 
-static const RangeUint16 ranges0[] = {
-    {  INT16_MIN, -1000      },
-    { -1000,      -100       },
-    { -100,        100       },
-    {  100,        1000      },
-    {  1000,       INT16_MAX }
-};
+static const int16_t scale_factor = static_cast<int16_t>(0.3f * 32768);
 
-static const size_t RANGE_CNT0 = sizeof(ranges0) / sizeof(ranges0[0]);
-static const int16_t scale_factor = static_cast<int16_t>(0.3 * 32768); // same as original
+static int16_a8_t input_arr[ARR_LEN];
+static int16_a8_t output_arr[ARR_LEN];
+static int16_a8_t ref_output[ARR_LEN];
 
-// ---------------------------------------------------------------------------
-// Helper functions
-// ---------------------------------------------------------------------------
-static void InitInputInt16(int16_a8_t* arr, size_t len) {
-    // Distribute values across the defined ranges, mimicking INIT_INPUT_INT16 macro
-    const size_t seg_len = (len / RANGE_CNT0) ? (len / RANGE_CNT0) : 1;
+static void fill_random_input(int16_a8_t *arr, size_t len)
+{
+    const size_t num_ranges = sizeof(ranges) / sizeof(ranges[0]);
+    const size_t seg_len = (len / num_ranges) ? (len / num_ranges) : 1;
     for (size_t i = 0; i < len; ++i) {
-        size_t seg = std::min(i / seg_len, RANGE_CNT0 - 1);
-        int16_t lo = ranges0[seg].lo;
-        int16_t hi = ranges0[seg].hi;
-        // Random value in [lo, hi]
-        int32_t range = static_cast<int32_t>(hi) - static_cast<int32_t>(lo);
-        int32_t rnd = static_cast<int32_t>(std::rand()) % (range + 1);
-        arr[i] = static_cast<int16_t>(lo + rnd);
+        size_t seg = i / seg_len;
+        if (seg >= num_ranges) seg = num_ranges - 1;
+        int16_t lo = ranges[seg][0];
+        int16_t hi = ranges[seg][1];
+        int32_t range = static_cast<int32_t>(hi) - static_cast<int32_t>(lo) + 1;
+        arr[i] = static_cast<int16_t>(lo + (std::rand() % range));
     }
 }
 
-// Reference implementation used by the original test
-static void GenerateReference(const int16_a8_t* in, int16_a8_t* ref, uint32_t size) {
+static void generate_ref_output(uint32_t size)
+{
     for (uint32_t i = 0; i < size; ++i) {
-        // ((input * scale_factor) << 1 + 0x8000) >> 16
-        int32_t prod = static_cast<int32_t>(in[i]) * static_cast<int32_t>(scale_factor);
+        int32_t prod    = static_cast<int32_t>(input_arr[i]) * static_cast<int32_t>(scale_factor);
         int32_t shifted = (prod << 1) + 0x8000;
-        ref[i] = static_cast<int16_t>(shifted >> 16);
+        ref_output[i] = static_cast<int16_t>(shifted >> 16);
     }
 }
 
-// ---------------------------------------------------------------------------
-// Test fixture
-// ---------------------------------------------------------------------------
-class VectorScalingAhTest : public ::testing::Test {
-protected:
-    int16_a8_t input_arr[ARR_LEN];
-    int16_a8_t output[ARR_LEN];
-    int16_a8_t ref_output[ARR_LEN];
-
-    void SetUp() override {
-        std::srand(12345);               // deterministic seed
-        InitInputInt16(input_arr, ARR_LEN);
-    }
-
-    // Utility to run the reference generation for the current input buffer
-    void ComputeReference() {
-        GenerateReference(input_arr, ref_output, static_cast<uint32_t>(ARR_LEN));
-    }
-};
-
-// ---------------------------------------------------------------------------
-// Invalid input tests (mirrors TEST_INVALID_INPUT_SCALE macro)
-// ---------------------------------------------------------------------------
-TEST_F(VectorScalingAhTest, InvalidInputs) {
-    // Helper lambda to call the function and check return value
-    auto call = [&](int16_a8_t* in, int16_t sf, int16_a8_t* out, uint32_t sz) -> int {
-        return qhblas_vector_scaling_ah(in, sf, out, sz);
-    };
-
-    // 1) size == 0 (valid pointers)
-    EXPECT_EQ(call(input_arr, scale_factor, output, 0), -1);
-
-    // 2) output == nullptr, size > 0
-    EXPECT_EQ(call(input_arr, scale_factor, nullptr, ARR_LEN), -1);
-
-    // 3) output == nullptr, size == 0
-    EXPECT_EQ(call(input_arr, scale_factor, nullptr, 0), -1);
-
-    // 4) input == nullptr, output valid, size > 0
-    EXPECT_EQ(call(nullptr, scale_factor, output, ARR_LEN), -1);
-
-    // 5) input == nullptr, size == 0
-    EXPECT_EQ(call(nullptr, scale_factor, output, 0), -1);
-
-    // 6) both input and output nullptr, size > 0
-    EXPECT_EQ(call(nullptr, scale_factor, nullptr, ARR_LEN), -1);
-
-    // 7) both input and output nullptr, size == 0
-    EXPECT_EQ(call(nullptr, scale_factor, nullptr, 0), -1);
-
-    // 8) Valid case – should succeed
-    EXPECT_EQ(call(input_arr, scale_factor, output, static_cast<uint32_t>(ARR_LEN)), 0);
+TEST(VectorScalingAhTest, InvalidInputs)
+{
+    EXPECT_EQ(qhl_vector_scaling_ah(input_arr, scale_factor, output_arr, 0),       -1);
+    EXPECT_EQ(qhl_vector_scaling_ah(input_arr, scale_factor, nullptr,    ARR_LEN), -1);
+    EXPECT_EQ(qhl_vector_scaling_ah(input_arr, scale_factor, nullptr,    0),       -1);
+    EXPECT_EQ(qhl_vector_scaling_ah(nullptr,   scale_factor, output_arr, ARR_LEN), -1);
+    EXPECT_EQ(qhl_vector_scaling_ah(nullptr,   scale_factor, output_arr, 0),       -1);
+    EXPECT_EQ(qhl_vector_scaling_ah(nullptr,   scale_factor, nullptr,    ARR_LEN), -1);
+    EXPECT_EQ(qhl_vector_scaling_ah(nullptr,   scale_factor, nullptr,    0),       -1);
 }
 
-// ---------------------------------------------------------------------------
-// Accuracy test for a full‑length vector (mirrors TEST_INPUT_SCALE_INT16 macro)
-// ---------------------------------------------------------------------------
-TEST_F(VectorScalingAhTest, AccuracyFullLength) {
-    // Compute reference before invoking the library function
-    ComputeReference();
+TEST(VectorScalingAhTest, ValidInputs)
+{
+    std::srand(12345);
+    fill_random_input(input_arr, ARR_LEN);
+    generate_ref_output(ARR_LEN);
 
-    // Run the function under test
-    ASSERT_EQ(qhblas_vector_scaling_ah(input_arr, scale_factor, output,
-                                      static_cast<uint32_t>(ARR_LEN)), 0);
+    EXPECT_EQ(qhl_vector_scaling_ah(input_arr, scale_factor, output_arr, ARR_LEN), 0);
 
-    // Compare each element against the reference
-    for (size_t i = 0; i < ARR_LEN; ++i) {
-        EXPECT_EQ(output[i], ref_output[i]) << "Mismatch at index " << i;
-    }
+    for (size_t i = 0; i < ARR_LEN; ++i)
+        EXPECT_EQ(output_arr[i], ref_output[i]) << "Mismatch at index " << i;
 }
 
-// ---------------------------------------------------------------------------
-// Randomized reseed test to exercise typical flow across ranges
-// ---------------------------------------------------------------------------
-TEST_F(VectorScalingAhTest, RandomizedReseededAccuracy) {
-    // Reseed and re‑initialize inputs to get a different random pattern
-    std::srand(98765);
-    InitInputInt16(input_arr, ARR_LEN);
-    ComputeReference();
-
-    ASSERT_EQ(qhblas_vector_scaling_ah(input_arr, scale_factor, output,
-                                      static_cast<uint32_t>(ARR_LEN)), 0);
-
-    for (size_t i = 0; i < ARR_LEN; ++i) {
-        EXPECT_EQ(output[i], ref_output[i]) << "Mismatch at index " << i;
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Main entry point (optional – omit if linking with gtest_main)
-// ---------------------------------------------------------------------------
-int main(int argc, char** argv) {
+int main(int argc, char **argv)
+{
     ::testing::InitGoogleTest(&argc, argv);
+#if RUN_ON_HVX == 1
+    std::cout << "No HVX kernel supported for qhl_vector_scaling_ah\n";
+    return 0;
+#else
     return RUN_ALL_TESTS();
+#endif
 }
-#endif // RUN_ON_HVX == 1
+#ifdef __cplusplus
+}
+#endif

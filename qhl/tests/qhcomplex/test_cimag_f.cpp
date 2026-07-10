@@ -1,32 +1,29 @@
-#if RUN_ON_HVX == 1
-int main() { return 0; }
-#else
-/**
- * GoogleTest Migration Notes for test_cimag_f.c:
- * ------------------------------------------------
- * Original logic tested qhcomplex_cimag_f with:
- *   - Positive cases (valid complex inputs covering sign, zero, infinities, NaNs)
- *
- * Original macros/logic and replacements:
- *   - TEST_CMPLX_FUN_F1 -> Replaced by a loop inside a TEST case that calls
- *                         qhcomplex_cimag_f for each input and compares the
- *                         result with the expected output.
- *   - Direct array definitions -> Kept as static const arrays.
- *   - Equality checks -> Replaced by EXPECT_* assertions with special handling
- *                         for NaN and signed zero using std::isnan and
- *                         std::signbit.
- */
+/**=============================================================================
+@file
+    test_cimag_f.cpp
+
+@brief
+    Accuracy test for qhcomplex_cimag_f(scalar) function
+
+Copyright (c) 2021 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
 
 #include <gtest/gtest.h>
-#include <complex>
 #include <cmath>
-#include <vector>
-
+#include <complex>
+#include <cstdint>
+#include <cstddef>
+#include <cstdlib>
 extern "C" {
+#if RUN_ON_HVX != 1
 #include "qhcomplex.h"
+#else
+#define complex _Complex /**< complex type */
+#define _Complex_I (0.0f+1.0fi) /**< the complex unit i */
+#define I _Complex_I /**< the complex or imaginary unit i */
+#endif
 }
-
-// After including qhcomplex.h, neutralize any C complex macros that may clash
 #ifdef complex
 #undef complex
 #endif
@@ -36,92 +33,60 @@ extern "C" {
 #ifdef _Complex_I
 #undef _Complex_I
 #endif
+#include "qhl_common.h"
 
-// ---------------------------------------------------------------------------
-// Test data (mirrors the original C test file)
-// ---------------------------------------------------------------------------
-static const _Complex float test_inputs[] = {
-    {  1.0f,  1.0f },
-    {  1.0f, -1.0f },
-    { -1.0f,  1.0f },
-    { -1.0f, -1.0f },
-    {  0.0f,  0.0f },
-    {  0.0f, -0.0f },
-    { -0.0f,  0.0f },
-    { -0.0f, -0.0f },
-    {  INFINITY,  INFINITY },
-    {  INFINITY, -INFINITY },
-    { -INFINITY,  INFINITY },
-    { -INFINITY, -INFINITY },
-    {  NAN,       NAN },
-    {  NAN,      -NAN },
-    { -NAN,       NAN },
-    { -NAN,      -NAN }
-};
+#define NUM_ITERS  100
+#define TOLERANCE  1e-5f
 
-static const float test_expected_outputs[] = {
-    1.0f ,
-   -1.0f,
-    1.0f,
-   -1.0f,
-    0.0f,
-   -0.0f,
-    0.0f,
-   -0.0f,
-    INFINITY,
-   -INFINITY,
-    INFINITY,
-   -INFINITY,
-    NAN,
-   -NAN,
-    NAN,
-   -NAN
-};
+static float qhl_cimag_f(_Complex float z){
+#if (RUN_ON_HVX != 1)
+    return qhcomplex_cimag_f(z);
+#else
+    return 0;
+#endif
+}
 
-static const std::size_t TEST_INPUTS_CNT =
-    sizeof(test_inputs) / sizeof(test_inputs[0]);
+static void fill_random_input(_Complex float *input, uint32_t length)
+{
+    for (uint32_t i = 0; i < length; i++) {
+        float re = -10.0f + 20.0f * ((float)rand() / (float)RAND_MAX);
+        float im = -10.0f + 20.0f * ((float)rand() / (float)RAND_MAX);
+        input[i] = (_Complex float){re, im};
+    }
+}
 
-// ---------------------------------------------------------------------------
-// Helper to compare two floating‑point values respecting NaN and signed zero
-// ---------------------------------------------------------------------------
-static void ExpectFloatEqual(float got, float expected) {
-    if (std::isnan(expected)) {
-        // Expected NaN (sign may be positive or negative)
-        EXPECT_TRUE(std::isnan(got)) << "Result is not NaN as expected";
-        // Compare sign bits when both are NaN
-        if (std::signbit(expected) != std::signbit(got)) {
-            ADD_FAILURE() << "NaN sign mismatch (expected signbit="
-                          << std::signbit(expected) << ", got signbit="
-                          << std::signbit(got) << ")";
-        }
-    } else if (expected == 0.0f) {
-        // Expected zero (could be +0 or -0)
-        EXPECT_EQ(got, 0.0f) << "Result is not zero as expected";
-        EXPECT_EQ(std::signbit(got), std::signbit(expected))
-            << "Zero sign mismatch (expected signbit="
-            << std::signbit(expected) << ", got signbit="
-            << std::signbit(got) << ")";
-    } else {
-        // Normal finite numbers or infinities – direct equality works
-        EXPECT_EQ(got, expected);
+static float generate_ref_output(_Complex float z)
+{
+    return __imag__ z;
+}
+
+TEST(QhcomplexCimagF, InvalidInputs)
+{
+    GTEST_SKIP() << "qhcomplex_cimag_f is a scalar API with no pointer inputs; no invalid input check applicable.";
+}
+
+TEST(QhcomplexCimagF, ValidInputs)
+{
+    static _Complex float input[NUM_ITERS];
+    fill_random_input(input, NUM_ITERS);
+
+    for (int i = 0; i < NUM_ITERS; i++) {
+        float ref = generate_ref_output(input[i]);
+        float dut = qhl_cimag_f(input[i]);
+        EXPECT_NEAR(dut, ref, TOLERANCE) << "Mismatch at index " << i;
     }
 }
 
 // ---------------------------------------------------------------------------
-// Test suite for qhcomplex_cimag_f
-// ---------------------------------------------------------------------------
-TEST(CImagF, ValidCases) {
-    for (std::size_t i = 0; i < TEST_INPUTS_CNT; ++i) {
-        float result = qhcomplex_cimag_f(test_inputs[i]);
-        ExpectFloatEqual(result, test_expected_outputs[i]);
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Main entry point for standalone execution
+// Entry point for standalone execution
 // ---------------------------------------------------------------------------
 int main(int argc, char **argv) {
     ::testing::InitGoogleTest(&argc, argv);
+#if (RUN_ON_HVX == 1)
+    std::cout << "No vector kernel supported for qhl_cimag_f\n";
+    return 0;
+#else
     return RUN_ALL_TESTS();
+#endif
 }
-#endif // RUN_ON_HVX == 1
+

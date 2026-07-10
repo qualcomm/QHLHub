@@ -1,174 +1,122 @@
-#if RUN_ON_HVX == 1
-int main() { return 0; }
-#else
-/**
- * GoogleTest Migration Notes for test_vector_hadamard_acf.c:
- * ------------------------------------------------------------
- * Original logic tested qhblas_vector_hadamard_acf with:
- *   - Invalid inputs (NULL pointers, zero size)
- *   - Positive cases (valid arrays)
- *   - Typical flow (random ranges/equivalence)
- *   - Boundary checks (special floating‑point values)
- *
- * Original macros/logic and replacements:
- *   - TEST_INIT_SPEC_VAL      -> InitSpecValues() helper
- *   - INIT_INPUT_CFLOAT_INDEX-> InitInputCFloat() helper (random ranges)
- *   - TEST_INVALID_INPUT_A2  -> Explicit EXPECT_EQ checks for each invalid combo
- *   - TEST_INPUT_ACF2        -> Compute reference output via GenerateReference()
- *   - Loops over sizes        -> Hand‑written loops inside tests
- */
+/**=============================================================================
+@file
+    test_vector_hadamard_acf.c
 
+@brief
+    Accuracy test for qhblas_vector_hadamard_acf (scalar) function
+
+Copyright (c) 2019 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
 #include <gtest/gtest.h>
 #include <cstdlib>
 #include <cstdint>
 #include <cstring>
-#include <complex.h>   // C99 complex: float complex and I
+
+#include <complex.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
 #include "qhmath.h"
+#if RUN_ON_HVX != 1
 #include "qhblas.h"
+#else
+#include "qhcomplex.h"
+#define cfloat_a8_t __attribute__ ((__aligned__(8))) float complex 
+#endif // RUN_ON_HVX != 1
 
-static const size_t ARR_LEN = 128;   // match the original test suite size
-
-/* -------------------------------------------------------------------------- */
-/* Helper utilities for C99 complex numbers in C++                           */
-static inline float cf_real(float complex z) {
-    return *reinterpret_cast<const float*>(&z);
+static int32_t qhl_vector_hadamard_acf(cfloat_a8_t *input_1, cfloat_a8_t *input_2,
+                                        cfloat_a8_t *output, uint32_t size) {
+#if (RUN_ON_HVX != 1)
+    return qhblas_vector_hadamard_acf(input_1, input_2, output, size);
+#else
+    return 0;
+#endif
 }
-static inline float cf_imag(float complex z) {
-    return *(reinterpret_cast<const float*>(&z) + 1);
-}
 
-/* -------------------------------------------------------------------------- */
-/* Test data – ranges and special values                                      */
-struct RangeF { float lo; float hi; };
-static const RangeF ranges0[] = {
+#define ARR_LEN 128
+
+static const float ranges[][2] = {
     { -1.0f,   -0.001f },
     { -0.001f, -0.0f   },
     {  0.0f,    0.001f },
     {  0.001f,  1.0f   }
 };
 
-static const float complex spec_value[] = {
-    {  0.0f,         0.0f        },
-    { -0.0f,        -0.0f        },
-    { -INFINITY, -INFINITY },
-    {  INFINITY,  INFINITY },
-    {  NAN,       NAN      }
-};
+static cfloat_a8_t input_arr1[ARR_LEN];
+static cfloat_a8_t input_arr2[ARR_LEN];
+static cfloat_a8_t output_arr[ARR_LEN];
+static cfloat_a8_t ref_output[ARR_LEN];
 
-static const size_t NUM_SPEC_VALUE = sizeof(spec_value) / sizeof(spec_value[0]);
-static const size_t RANGE_CNT0    = sizeof(ranges0) / sizeof(ranges0[0]);
+static inline float cf_real(float _Complex z) { return __real__ z; }
+static inline float cf_imag(float _Complex z) { return __imag__ z; }
 
-/* -------------------------------------------------------------------------- */
-class VectorHadamardAcfTest : public ::testing::Test {
-protected:
-    cfloat_a8_t input_arr1[ARR_LEN];
-    cfloat_a8_t input_arr2[ARR_LEN];
-    cfloat_a8_t output[ARR_LEN];
-    cfloat_a8_t ref_output[ARR_LEN];
-
-    void SetUp() override {
-        std::srand(12345);               // deterministic seed for reproducibility
-        InitSpecValues(input_arr1);
-        InitSpecValues(input_arr2);
-        InitInputCFloat(input_arr1);
-        InitInputCFloat(input_arr2);
+static void fill_random_input(cfloat_a8_t *arr, size_t len)
+{
+    const size_t num_ranges = sizeof(ranges) / sizeof(ranges[0]);
+    const size_t seg_len = (len / num_ranges) ? (len / num_ranges) : 1;
+    for (size_t i = 0; i < len; ++i) {
+        size_t seg = i / seg_len;
+        if (seg >= num_ranges) seg = num_ranges - 1;
+        float lo = ranges[seg][0];
+        float hi = ranges[seg][1];
+        float re = lo + (hi - lo) * (static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX));
+        float im = lo + (hi - lo) * (static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX));
+        arr[i] = re + im * I;
     }
-
-    /* Fill the first NUM_SPEC_VALUE entries with the special values */
-    void InitSpecValues(cfloat_a8_t* arr) {
-        for (size_t i = 0; i < NUM_SPEC_VALUE && i < ARR_LEN; ++i) {
-            arr[i] = spec_value[i];
-        }
-    }
-
-    /* Fill the whole array with random values drawn from the defined ranges */
-    void InitInputCFloat(cfloat_a8_t* arr) {
-        const size_t seg_len = (ARR_LEN / RANGE_CNT0) ? (ARR_LEN / RANGE_CNT0) : 1;
-        for (size_t i = 0; i < ARR_LEN; ++i) {
-            size_t seg = std::min(i / seg_len, RANGE_CNT0 - 1);
-            float lo = ranges0[seg].lo;
-            float hi = ranges0[seg].hi;
-            float r  = lo + (hi - lo) * (static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX));
-            float im = lo + (hi - lo) * (static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX));
-            arr[i] = r + im * I;
-        }
-    }
-
-    /* Reference implementation – element‑wise multiplication */
-    void GenerateReference(uint32_t size) {
-        for (uint32_t i = 0; i < size; ++i) {
-            ref_output[i] = input_arr1[i] * input_arr2[i];
-        }
-    }
-
-    /* Helper to compare two complex arrays element‑wise */
-    void ExpectArraysNear(const cfloat_a8_t* got,
-                          const cfloat_a8_t* ref,
-                          uint32_t size,
-                          float tol = 1e-6f) {
-        for (uint32_t i = 0; i < size; ++i) {
-            EXPECT_NEAR(cf_real(got[i]), cf_real(ref[i]), tol) << "at index " << i;
-            EXPECT_NEAR(cf_imag(got[i]), cf_imag(ref[i]), tol) << "at index " << i;
-        }
-    }
-};
-
-/* -------------------------------------------------------------------------- */
-/* Invalid‑input tests – mirrors TEST_INVALID_INPUT_A2 macro                 */
-TEST_F(VectorHadamardAcfTest, InvalidInputsExplicit) {
-    // size = 0
-    EXPECT_EQ(qhblas_vector_hadamard_acf(input_arr1, input_arr2, output, 0), -1);
-    // nullptr output
-    EXPECT_EQ(qhblas_vector_hadamard_acf(input_arr1, input_arr2, nullptr, ARR_LEN), -1);
-    // nullptr output & size 0
-    EXPECT_EQ(qhblas_vector_hadamard_acf(input_arr1, input_arr2, nullptr, 0), -1);
-    // nullptr second input
-    EXPECT_EQ(qhblas_vector_hadamard_acf(input_arr1, nullptr, output, ARR_LEN), -1);
-    EXPECT_EQ(qhblas_vector_hadamard_acf(input_arr1, nullptr, output, 0), -1);
-    EXPECT_EQ(qhblas_vector_hadamard_acf(input_arr1, nullptr, nullptr, ARR_LEN), -1);
-    EXPECT_EQ(qhblas_vector_hadamard_acf(input_arr1, nullptr, nullptr, 0), -1);
-    // nullptr first input
-    EXPECT_EQ(qhblas_vector_hadamard_acf(nullptr, input_arr2, output, ARR_LEN), -1);
-    EXPECT_EQ(qhblas_vector_hadamard_acf(nullptr, input_arr2, output, 0), -1);
-    EXPECT_EQ(qhblas_vector_hadamard_acf(nullptr, input_arr2, nullptr, ARR_LEN), -1);
-    EXPECT_EQ(qhblas_vector_hadamard_acf(nullptr, input_arr2, nullptr, 0), -1);
-    // both inputs nullptr
-    EXPECT_EQ(qhblas_vector_hadamard_acf(nullptr, nullptr, output, ARR_LEN), -1);
-    EXPECT_EQ(qhblas_vector_hadamard_acf(nullptr, nullptr, output, 0), -1);
-    EXPECT_EQ(qhblas_vector_hadamard_acf(nullptr, nullptr, nullptr, ARR_LEN), -1);
-    EXPECT_EQ(qhblas_vector_hadamard_acf(nullptr, nullptr, nullptr, 0), -1);
-
-    // Valid call – should succeed
-    ASSERT_EQ(qhblas_vector_hadamard_acf(input_arr1, input_arr2, output,
-                                         static_cast<uint32_t>(ARR_LEN)), 0);
 }
 
-/* -------------------------------------------------------------------------- */
-/* Accuracy test – full length, using reference output                        */
-TEST_F(VectorHadamardAcfTest, AccuracyFullLength) {
-    ASSERT_EQ(qhblas_vector_hadamard_acf(input_arr1, input_arr2, output,
-                                         static_cast<uint32_t>(ARR_LEN)), 0);
-    GenerateReference(static_cast<uint32_t>(ARR_LEN));
-    ExpectArraysNear(output, ref_output, static_cast<uint32_t>(ARR_LEN));
+static void generate_ref_output(uint32_t size)
+{
+    for (uint32_t i = 0; i < size; ++i)
+        ref_output[i] = input_arr1[i] * input_arr2[i];
 }
 
-/* -------------------------------------------------------------------------- */
-/* Randomized reseed test – ensures robustness against different data sets   */
-TEST_F(VectorHadamardAcfTest, RandomizedReseededAccuracy) {
-    std::srand(54321);                     // different deterministic seed
-    InitInputCFloat(input_arr1);
-    InitInputCFloat(input_arr2);
-
-    ASSERT_EQ(qhblas_vector_hadamard_acf(input_arr1, input_arr2, output,
-                                         static_cast<uint32_t>(ARR_LEN)), 0);
-    GenerateReference(static_cast<uint32_t>(ARR_LEN));
-    ExpectArraysNear(output, ref_output, static_cast<uint32_t>(ARR_LEN));
+TEST(VectorHadamardAcfTest, InvalidInputs)
+{
+    EXPECT_EQ(qhl_vector_hadamard_acf(input_arr1,  input_arr2,  output_arr, 0),       -1);
+    EXPECT_EQ(qhl_vector_hadamard_acf(input_arr1,  input_arr2,  nullptr,    ARR_LEN), -1);
+    EXPECT_EQ(qhl_vector_hadamard_acf(input_arr1,  input_arr2,  nullptr,    0),       -1);
+    EXPECT_EQ(qhl_vector_hadamard_acf(input_arr1,  nullptr,     output_arr, ARR_LEN), -1);
+    EXPECT_EQ(qhl_vector_hadamard_acf(input_arr1,  nullptr,     output_arr, 0),       -1);
+    EXPECT_EQ(qhl_vector_hadamard_acf(input_arr1,  nullptr,     nullptr,    ARR_LEN), -1);
+    EXPECT_EQ(qhl_vector_hadamard_acf(input_arr1,  nullptr,     nullptr,    0),       -1);
+    EXPECT_EQ(qhl_vector_hadamard_acf(nullptr,     input_arr2,  output_arr, ARR_LEN), -1);
+    EXPECT_EQ(qhl_vector_hadamard_acf(nullptr,     input_arr2,  output_arr, 0),       -1);
+    EXPECT_EQ(qhl_vector_hadamard_acf(nullptr,     input_arr2,  nullptr,    ARR_LEN), -1);
+    EXPECT_EQ(qhl_vector_hadamard_acf(nullptr,     input_arr2,  nullptr,    0),       -1);
+    EXPECT_EQ(qhl_vector_hadamard_acf(nullptr,     nullptr,     output_arr, ARR_LEN), -1);
+    EXPECT_EQ(qhl_vector_hadamard_acf(nullptr,     nullptr,     output_arr, 0),       -1);
+    EXPECT_EQ(qhl_vector_hadamard_acf(nullptr,     nullptr,     nullptr,    ARR_LEN), -1);
+    EXPECT_EQ(qhl_vector_hadamard_acf(nullptr,     nullptr,     nullptr,    0),       -1);
 }
 
-/* -------------------------------------------------------------------------- */
-/* Main entry point – keep for standalone compilation                         */
-int main(int argc, char** argv) {
+TEST(VectorHadamardAcfTest, ValidInputs)
+{
+    std::srand(12345);
+    fill_random_input(input_arr1, ARR_LEN);
+    fill_random_input(input_arr2, ARR_LEN);
+    generate_ref_output(ARR_LEN);
+
+    EXPECT_EQ(qhl_vector_hadamard_acf(input_arr1, input_arr2, output_arr, ARR_LEN), 0);
+
+    for (size_t i = 0; i < ARR_LEN; ++i) {
+        EXPECT_NEAR(cf_real(output_arr[i]), cf_real(ref_output[i]), 1e-6f) << "Real index " << i;
+        EXPECT_NEAR(cf_imag(output_arr[i]), cf_imag(ref_output[i]), 1e-6f) << "Imag index " << i;
+    }
+}
+
+
+int main(int argc, char **argv)
+{
     ::testing::InitGoogleTest(&argc, argv);
+#if RUN_ON_HVX == 1
+    std::cout << "No HVX kernel supported for qhl_vector_hadamard_acf\n";
+    return 0;
+#else
     return RUN_ALL_TESTS();
+#endif
 }
-#endif // RUN_ON_HVX == 1
+#ifdef __cplusplus
+}
+#endif

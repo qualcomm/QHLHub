@@ -28,7 +28,7 @@ extern "C" {
 
 float calculate_SNR32(int complex* REF, int complex* DUT, uint32_t n_points);
 float calculate_SNR8(const char complex* REF, char complex* DUT, uint32_t n_points);
-float calculate_SNR_sf(float complex* REF, float complex* DUT, int nPoints);
+double calculate_SNR_sf(const float complex* REF, const float complex* DUT, int nPoints);
 
 #ifdef __cplusplus
 }

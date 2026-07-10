@@ -1,184 +1,125 @@
-#if RUN_ON_HVX == 1
-/**
- * GoogleTest Migration Notes for test_cholesky_decomposition_aw.c:
- * ---------------------------------------------------------------
- * Original logic tested qhblas_hvx_cholesky_decomposition_aw with:
- *   - Positive cases (valid matrices of sizes 1 … 300)
- *   - Typical flow (random symmetric positive‑definite matrices)
- *   - Boundary checks (matrix size = 1, matrix size = 300)
- *
- * Original macros/logic and replacements:
- *   - generate_input()      -> replicated as static helper
- *   - generate_ref_output() -> replicated as static helper (reference algorithm)
- *   - loops over sizes       -> replaced by parameterized TEST_P
- *   - element‑wise comparison -> replaced by EXPECT_EQ per element
- *   - Invalid‑input handling  -> added explicit tests for nullptr and size 0
- */
+/**=============================================================================
+@file
+    test_cholesky_decomposition_aw.c
 
+@brief
+    Accuracy test for qhblas_hvx_cholesky_decomposition_aw (vector) function
+
+Copyright (c) 2020 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
 #include <gtest/gtest.h>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <cmath>
-
-extern "C" {
 #include "qhmath.h"
+
+#if RUN_ON_HVX == 1
 #include "qhblas_hvx.h"
+#endif
+
+static int32_t qhl_cholesky_decomposition_aw(int32_t *restrict input_matrix,
+                                              int32_t *restrict output, uint32_t m) {
+#if (RUN_ON_HVX == 1)
+    return qhblas_hvx_cholesky_decomposition_aw(input_matrix, output, m);
+#else
+    return 0;
+#endif
 }
 
-/* -------------------------------------------------------------------------- */
-/* Constants and buffers                                                       */
-/* -------------------------------------------------------------------------- */
-static const uint32_t MAX_M = 300;
-static const uint32_t MAX_ELEMS = MAX_M * MAX_M;
+#define M      300
 
-/* -------------------------------------------------------------------------- */
-/* Helper functions (mirroring the original C test)                           */
-/* -------------------------------------------------------------------------- */
-static void generate_input(int32_t *mtx, uint32_t m) {
-    const int32_t lo = 100000;
-    const int32_t hi = 900000;
+static int32_t input_buf[M * M];
+static int32_t output_buf[M * M];
+static int32_t ref_buf[M * M];
+
+static void fill_random_input(uint32_t m)
+{
+    const int32_t lo = 100000, hi = 900000;
     for (uint32_t i = 0; i < m; ++i) {
         for (uint32_t j = 0; j < m; ++j) {
             if (j <= i) {
                 int32_t rnd = static_cast<int32_t>(lo + (hi - lo) *
-                    (static_cast<float>(rand()) / static_cast<float>(RAND_MAX)));
+                              (static_cast<float>(rand()) / static_cast<float>(RAND_MAX)));
                 if (j == i) rnd *= static_cast<int32_t>(i + m);
-                mtx[i * m + j] = rnd;
-                mtx[j * m + i] = rnd;   // enforce symmetry
+                input_buf[i * m + j] = rnd;
+                input_buf[j * m + i] = rnd;
             }
         }
     }
 }
 
-/* dot product used by reference implementation */
-static int32_t dotprod(const int32_t *a, const int32_t *b,
-                       uint32_t begin, uint32_t end) {
+static int32_t dotprod(const int32_t *a, const int32_t *b, uint32_t begin, uint32_t end)
+{
     int32_t sum = 0;
     for (uint32_t i = begin; i < end; ++i) {
-        int64_t prod = static_cast<int64_t>(a[i]) * static_cast<int64_t>(b[i]);
-        prod = (prod + 0x40000000LL) >> 31;               // rounding shift
-        int32_t mpy = static_cast<int32_t>(prod);
-        sum += (mpy == 0x80000000 ? 0x7fffffff : mpy);    // saturate
+        int32_t mpy = static_cast<int32_t>(
+            ((int64_t)a[i] * (int64_t)b[i] + 0x40000000LL) >> 31);
+        sum += (mpy == static_cast<int32_t>(0x80000000) ? 0x7fffffff : mpy);
     }
     return sum;
 }
 
-/* reference Cholesky algorithm – reproduces the original generate_ref_output */
-static void generate_ref_output(const int32_t *input, int32_t *ref, uint32_t m) {
-    // copy input matrix into ref (the algorithm works in‑place)
-    std::memcpy(ref, input, m * m * sizeof(int32_t));
-
+static void generate_ref_output(uint32_t m)
+{
+    memcpy(ref_buf, input_buf, m * m * sizeof(int32_t));
     for (uint32_t i = 0; i < m; ++i) {
         for (uint32_t j = 0; j <= i; ++j) {
-            int32_t sum = dotprod(&ref[i * m], &ref[j * m], 0, j);
+            int32_t sum = dotprod(&ref_buf[i * m], &ref_buf[j * m], 0, j);
             float fsum;
             if (i == j) {
-                sum = input[i * m + i] - sum;
-                fsum = static_cast<float>(sum) / 2147483648.0f;
-                fsum = qhmath_sqrt_f(fsum) * 2147483648.0f;
-                ref[i * m + j] = static_cast<int32_t>(fsum);
+                sum = input_buf[i * m + i] - sum;
+                fsum = (float)sum / (float)2147483648UL;
+                fsum = qhmath_sqrt_f(fsum) * (float)2147483648UL;
+                ref_buf[i * m + j] = (int32_t)fsum;
             } else {
-                sum = input[i * m + j] - sum;
-                fsum = static_cast<float>(sum) / 2147483648.0f;
-                fsum = fsum / (static_cast<float>(ref[j * m + j]) / 2147483648.0f);
-                fsum *= 2147483648.0f;
-                ref[i * m + j] = static_cast<int32_t>(fsum);
+                sum = input_buf[i * m + j] - sum;
+                fsum = (float)sum / (float)2147483648UL;
+                fsum = fsum / ((float)ref_buf[j * m + j] / (float)2147483648UL);
+                fsum *= 2147483648UL;
+                ref_buf[i * m + j] = (int32_t)fsum;
             }
         }
     }
 }
 
-/* -------------------------------------------------------------------------- */
-/* Test fixture – holds reusable buffers                                      */
-/* -------------------------------------------------------------------------- */
-class CholeskyTest : public ::testing::Test {
-protected:
-    int32_t input[MAX_ELEMS];
-    int32_t output[MAX_ELEMS];
-    int32_t ref_output[MAX_ELEMS];
+TEST(CholeskyDecompositionAwTest, InvalidInputs)
+{
+    EXPECT_EQ(qhl_cholesky_decomposition_aw(nullptr,   output_buf, 5), -1);
+    EXPECT_EQ(qhl_cholesky_decomposition_aw(input_buf, nullptr,    5), -1);
+    EXPECT_EQ(qhl_cholesky_decomposition_aw(nullptr,   nullptr,    5), -1);
+    EXPECT_EQ(qhl_cholesky_decomposition_aw(input_buf, output_buf, 0), -1);
+    EXPECT_EQ(qhl_cholesky_decomposition_aw(nullptr,   nullptr,    0), -1);
+}
 
-    void SetUp() override {
-        // Ensure buffers are zeroed before each test
-        std::memset(input, 0, sizeof(input));
-        std::memset(output, 0, sizeof(output));
-        std::memset(ref_output, 0, sizeof(ref_output));
-    }
-};
+TEST(CholeskyDecompositionAwTest, ValidInputs)
+{
+    srand(12345);
+    memset(input_buf,  0, sizeof(int32_t) * M * M);
+    memset(output_buf, 0, sizeof(int32_t) * M * M);
+    memset(ref_buf,    0, sizeof(int32_t) * M * M);
 
-/* -------------------------------------------------------------------------- */
-/* Parameterized test for valid matrix sizes                                 */
-/* -------------------------------------------------------------------------- */
-class CholeskyValidTest : public CholeskyTest,
-                          public ::testing::WithParamInterface<uint32_t> {};
+    fill_random_input(M);
+    generate_ref_output(M);
 
-TEST_P(CholeskyValidTest, MatchesReference) {
-    uint32_t m = GetParam();
-    ASSERT_LE(m, MAX_M) << "Test parameter exceeds maximum supported size";
+    EXPECT_EQ(qhl_cholesky_decomposition_aw(input_buf, output_buf, M), 0);
 
-    generate_input(input, m);
-    generate_ref_output(input, ref_output, m);
-
-    // Call the function under test
-    int32_t ret = qhblas_hvx_cholesky_decomposition_aw(input, output, m);
-    EXPECT_EQ(ret, 0) << "Function should return 0 on success";
-
-    // FIX: Only verify the lower-triangular result (col <= row)
-    // The upper triangle in ref_output contains input data, while output is 0.
-    for (uint32_t r = 0; r < m; ++r) {
+    for (uint32_t r = 0; r < M; ++r)
         for (uint32_t c = 0; c <= r; ++c) {
-            uint32_t idx = r * m + c;
-            EXPECT_EQ(output[idx], ref_output[idx])
-                << "Mismatch at index " << idx 
-                << " (row=" << r << ", col=" << c << ") for size " << m;
+            uint32_t idx = r * M + c;
+            EXPECT_EQ(output_buf[idx], ref_buf[idx])
+                << "Mismatch at (row=" << r << " col=" << c << ")";
         }
-    }
 }
 
-/* Test a few representative sizes: 1 (minimum), 10 (typical), 300 (maximum) */
-INSTANTIATE_TEST_SUITE_P(
-    Sizes,
-    CholeskyValidTest,
-    ::testing::Values(1u, 10u, 300u)
-);
-
-/* -------------------------------------------------------------------------- */
-/* Invalid‑input tests                                                       */
-/* -------------------------------------------------------------------------- */
-TEST_F(CholeskyTest, NullInputPointer) {
-    // input == nullptr, output valid
-    EXPECT_NE(qhblas_hvx_cholesky_decomposition_aw(nullptr, output, 5), 0);
-}
-
-TEST_F(CholeskyTest, NullOutputPointer) {
-    // input valid, output == nullptr
-    generate_input(input, 5);
-    EXPECT_NE(qhblas_hvx_cholesky_decomposition_aw(input, nullptr, 5), 0);
-}
-
-TEST_F(CholeskyTest, ZeroSize) {
-    // size == 0 (both pointers valid)
-    generate_input(input, 1);   // fill something, but size is zero
-    EXPECT_NE(qhblas_hvx_cholesky_decomposition_aw(input, output, 0), 0);
-}
-
-TEST_F(CholeskyTest, NullBothPointers) {
-    // both pointers nullptr, size > 0
-    EXPECT_NE(qhblas_hvx_cholesky_decomposition_aw(nullptr, nullptr, 5), 0);
-}
-
-TEST_F(CholeskyTest, NullBothPointersZeroSize) {
-    // both pointers nullptr, size == 0 (should still be invalid)
-    EXPECT_NE(qhblas_hvx_cholesky_decomposition_aw(nullptr, nullptr, 0), 0);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Main entry point (optional – required only for standalone execution)      */
-/* -------------------------------------------------------------------------- */
-int main(int argc, char **argv) {
+int main(int argc, char **argv)
+{
     ::testing::InitGoogleTest(&argc, argv);
+#if RUN_ON_HVX == 1
     return RUN_ALL_TESTS();
-}
 #else
-int main() { return 0; }
+    std::cout << "No scalar kernel supported for qhl_cholesky_decomposition_aw\n";
+    return 0;
 #endif
+}

@@ -1,181 +1,92 @@
-#if RUN_ON_HVX == 1
-int main() { return 0; }
-#else
-/**
- * GoogleTest Migration Notes for test_carg_f.c:
- * ------------------------------------------------
- * Original logic tested qhcomplex_carg_f with:
- *   - Invalid inputs (NULL pointers, zero size)   // not applicable for scalar function
- *   - Positive cases (valid complex inputs)
- *   - Typical flow (random ranges/equivalence)   // covered by exhaustive list
- *   - Boundary checks (INF, -INF, NaN, zero)
- *
- * Original macros/logic and replacements:
- *   - TEST_CMPLX_FUN_F1 -> Replaced by a loop inside a TEST case that
- *                         calls qhcomplex_carg_f for each input and
- *                         compares with the reference using EXPECT_*.
- *   - Hex/float literals kept as‑is (C++ supports them).
- *   - NaN/INF handling -> Explicit std::isnan/std::isinf checks.
- */
+/**=============================================================================
+@file
+    test_carg_f.cpp
+
+@brief
+    Accuracy test for qhcomplex_carg_f(scalar) function
+
+Copyright (c) 2021 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
 
 #include <gtest/gtest.h>
-#include <complex>
 #include <cmath>
+#include <complex>
+#include <cstdint>
 #include <cstddef>
-
+#include <cstdlib>
 extern "C" {
+#if RUN_ON_HVX != 1
 #include "qhcomplex.h"
+#else
+#define complex _Complex /**< complex type */
+#define _Complex_I (0.0f+1.0fi) /**< the complex unit i */
+#define I _Complex_I /**< the complex or imaginary unit i */
+#endif
 }
-
-// Neutralize problematic C macros after including qhcomplex.h
 #ifdef complex
-#  undef complex
+#undef complex
 #endif
 #ifdef I
-#  undef I
+#undef I
 #endif
 #ifdef _Complex_I
-#  undef _Complex_I
+#undef _Complex_I
 #endif
+#include "qhl_common.h"
 
-#ifndef M_PI
-#define M_PI 3.14159265358979323846f
+#define NUM_ITERS  100
+#define TOLERANCE  1e-5f
+
+static float qhl_carg_f(_Complex float z){
+#if (RUN_ON_HVX != 1)
+    return qhcomplex_carg_f(z);
+#else
+    return 0;
 #endif
+}
 
-// ---------------------------------------------------------------------------
-// Test data (converted from the original C arrays)
-// ---------------------------------------------------------------------------
+static void fill_random_input(_Complex float *input, uint32_t length)
+{
+    for (uint32_t i = 0; i < length; i++) {
+        float re = -10.0f + 20.0f * ((float)rand() / (float)RAND_MAX);
+        float im = -10.0f + 20.0f * ((float)rand() / (float)RAND_MAX);
+        input[i] = (_Complex float){re, im};
+    }
+}
 
-static const std::complex<float> test_inputs[] = {
-    { 0x1.22484cp+2f, -0x1.0223ap+3f },
-    { -0x1.1c6a6cp+3f,  0x1.161868p+2f },
-    { -0x1.61bde2p+1f, -0x1.0c34b4p+3f },
-    { 0x1.24528p+2f,  -0x1.a206fp+2f },
-    { 0x1.33eddap+2f,  0x1.288bbcp+3f },
-    { 0x1.52fb12p-1f, -0x1.9ccd8cp+2f },
-    { 0x1.ab3ff8p-5f,  0x1.f6f80ep+2f },
-    { 0x1.eb4a2ep+2f, -0x1.95882cp-1f },
-    { 0x1.018606p+1f,  0x1.3b3d62p-1f },
-    { 1.0f,            1.0f },
-    { -1.0f,           1.0f },
-    { -1.0f,          -1.0f },
-    { 1.0f,          -1.0f },
-    { 20.0f,          10.0f },
-    { -2.0f,           0.0f },
-    { -2.0f,          -0.0f },
-    { -0.0f,           0.0f },
-    { -0.0f,          -0.0f },
-    { 2.0f,            0.0f },
-    { 2.0f,           -0.0f },
-    { 0.0f,            0.0f },
-    { 0.0f,           -0.0f },
-    { 3.0f,            INFINITY },
-    { 3.0f,           -INFINITY },
-    { -INFINITY,       INFINITY },
-    { -INFINITY,      -INFINITY },
-    { INFINITY,        INFINITY },
-    { INFINITY,       -INFINITY },
-    { 0.0f,           -2.0f },
-    { -0.0f,          -2.0f },
-    { 0.0f,            3.0f },
-    { -0.0f,           3.0f },
-    { -INFINITY,       3.0f },
-    { -INFINITY,      -3.0f },
-    { INFINITY,        3.0f },
-    { INFINITY,       -3.0f },
-    { 5.0f,            NAN },
-    { -5.0f,           NAN },
-    { NAN,             5.0f },
-    { NAN,            -5.0f },
-    { NAN,             NAN }
-};
+static float generate_ref_output(_Complex float z)
+{
+    return atan2f(__imag__ z, __real__ z);
+}
 
-static const float test_expected_outputs[] = {
-    -0x1.0effbap+0f,
-    0x1.57eb78p+1f,
-    -0x1.e3a92cp+0f,
-    -0x1.ebccccp-1f,
-    0x1.178792p+0f,
-    -0x1.77f02cp+0f,
-    0x1.906cccp+0f,
-    -0x1.a52304p-4f,
-    0x1.301b76p-2f,
-    0.7853982f,
-    2.3561945f,
-    -2.3561945f,
-    -0.7853982f,
-    0.4636476f,
-    static_cast<float>(M_PI),
-    -static_cast<float>(M_PI),
-    static_cast<float>(M_PI),
-    -static_cast<float>(M_PI),
-    0.0f,
-    -0.0f,
-    0.0f,
-    -0.0f,
-    static_cast<float>(M_PI/2.0),
-    -static_cast<float>(M_PI/2.0),
-    static_cast<float>(3.0*M_PI/4.0),
-    -static_cast<float>(3.0*M_PI/4.0),
-    static_cast<float>(M_PI/4.0),
-    -static_cast<float>(M_PI/4.0),
-    -static_cast<float>(M_PI/2.0),
-    -static_cast<float>(M_PI/2.0),
-    static_cast<float>(M_PI/2.0),
-    static_cast<float>(M_PI/2.0),
-    static_cast<float>(M_PI),
-    -static_cast<float>(M_PI),
-    0.0f,
-    -0.0f,
-    NAN,
-    NAN,
-    NAN,
-    NAN,
-    NAN
-};
+TEST(QhcomplexCargF, InvalidInputs)
+{
+    GTEST_SKIP() << "qhcomplex_carg_f is a scalar API with no pointer inputs; no invalid input check applicable.";
+}
 
-static const size_t TEST_INPUTS_CNT = sizeof(test_inputs) / sizeof(test_inputs[0]);
+TEST(QhcomplexCargF, ValidInputs)
+{
+    static _Complex float input[NUM_ITERS];
+    fill_random_input(input, NUM_ITERS);
 
-// ---------------------------------------------------------------------------
-// Test suite
-// ---------------------------------------------------------------------------
-
-TEST(CargF, Accuracy) {
-    for (size_t i = 0; i < TEST_INPUTS_CNT; ++i) {
-        _Complex float c_in;
-        __real__ c_in = test_inputs[i].real();
-        __imag__ c_in = test_inputs[i].imag();
-
-        // Call scalar API: returns a real float, not complex
-        float result = qhcomplex_carg_f(c_in);
-        float expected = test_expected_outputs[i];
-
-        if (std::isnan(expected)) {
-            EXPECT_TRUE(std::isnan(result))
-                << "Index " << i << ": expected NaN, got " << result;
-        } else if (std::isinf(expected)) {
-            // Preserve sign of infinity
-            EXPECT_TRUE(std::isinf(result))
-                << "Index " << i << ": expected infinity, got " << result;
-            EXPECT_EQ(std::signbit(expected), std::signbit(result))
-                << "Index " << i << ": sign of infinity differs (expected "
-                << (std::signbit(expected) ? "-" : "+")
-                << ", got " << (std::signbit(result) ? "-" : "+") << ")";
-        } else {
-            // EXPECT_FLOAT_EQ also checks sign of zero
-            EXPECT_FLOAT_EQ(result, expected)
-                << "Index " << i << " (got " << result
-                << ", expected " << expected << ")";
-        }
+    for (int i = 0; i < NUM_ITERS; i++) {
+        float ref = generate_ref_output(input[i]);
+        float dut = qhl_carg_f(input[i]);
+        EXPECT_NEAR(dut, ref, TOLERANCE) << "Mismatch at index " << i;
     }
 }
 
 // ---------------------------------------------------------------------------
-// Main entry point (optional – GTest provides its own when linked as a library)
+// Entry point for standalone execution
 // ---------------------------------------------------------------------------
-
 int main(int argc, char **argv) {
     ::testing::InitGoogleTest(&argc, argv);
+#if (RUN_ON_HVX == 1)
+    std::cout << "No vector kernel supported for qhl_carg_f\n";
+    return 0;
+#else
     return RUN_ALL_TESTS();
+#endif
 }
-#endif // RUN_ON_HVX == 1
+

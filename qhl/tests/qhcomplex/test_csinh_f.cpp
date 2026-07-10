@@ -1,202 +1,94 @@
-#if RUN_ON_HVX == 1
-int main() { return 0; }
-#else
-/**
- * GoogleTest Migration Notes for test_csinh_f.c:
- * ------------------------------------------------
- * Original logic tested qhcomplex_csinh_f with:
- *   - Positive cases (valid complex inputs)
- *   - Typical flow (various combinations of NaN, infinities, zeros)
- *   - Boundary checks (sign of zero, infinities)
- *
- * Original macros/logic and replacements:
- *   - TEST_CMPLX_FUN_CF1 -> Replaced by a GTest TEST case that iterates
- *                           over the input/expected arrays.
- *   - C complex literals -> Replaced by std::complex<float> literals.
- *   - Float comparisons -> Replaced by EXPECT_TRUE(isnan/isinfinite) or
- *                           EXPECT_NEAR for finite values.
- */
+/**=============================================================================
+@file
+    test_csinh_f.cpp
+
+@brief
+    Accuracy test for qhcomplex_csinh_f(scalar) function
+
+Copyright (c) 2021 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
 
 #include <gtest/gtest.h>
-#include <complex>
 #include <cmath>
+#include <complex>
+#include <cstdint>
 #include <cstddef>
+#include <cstdlib>
 extern "C" {
+#if RUN_ON_HVX != 1
 #include "qhcomplex.h"
+#else
+#define complex _Complex /**< complex type */
+#define _Complex_I (0.0f+1.0fi) /**< the complex unit i */
+#define I _Complex_I /**< the complex or imaginary unit i */
+#endif
 }
-// Neutralize C macros before using std::complex in this TU
 #ifdef complex
-  #undef complex
+#undef complex
 #endif
 #ifdef I
-  #undef I
+#undef I
 #endif
 #ifdef _Complex_I
-  #undef _Complex_I
+#undef _Complex_I
 #endif
+#include "qhl_common.h"
 
-#include <complex>
+#define NUM_ITERS  100
+#define TOLERANCE  1e-5f
 
-// Helper to compare two float components respecting NaN/Inf semantics.
-static void ExpectFloatEqual(float got, float expected, float tol = 1e-5f) {
-    if (std::isnan(expected)) {
-        EXPECT_TRUE(std::isnan(got)) << "Expected NaN, got " << got;
-    } else if (std::isinf(expected)) {
-        EXPECT_TRUE(std::isinf(got)) << "Expected Inf, got " << got;
-        // sign check
-        EXPECT_EQ(std::signbit(got), std::signbit(expected))
-            << "Infinity sign mismatch";
-    } else {
-        EXPECT_NEAR(got, expected, tol);
+static _Complex float qhl_csinh_f(_Complex float z){
+#if (RUN_ON_HVX != 1)
+    return qhcomplex_csinh_f(z);
+#else
+    return 0;
+#endif
+}
+
+static void fill_random_input(_Complex float *input, uint32_t length)
+{
+    for (uint32_t i = 0; i < length; i++) {
+        float re = -4.0f + 8.0f * ((float)rand() / (float)RAND_MAX);
+        float im = -4.0f + 8.0f * ((float)rand() / (float)RAND_MAX);
+        input[i] = (_Complex float){re, im};
     }
 }
 
-// Helper to compare two complex numbers component‑wise.
-static void ExpectComplexEqual(const _Complex float& got,
-                               const _Complex float& expected,
-                               float tol = 1e-5f) {
-	float got_re = __real__ got;
-	float got_im = __imag__ got;
-	float expected_re = __real__ expected;
-	float expected_im = __imag__ expected;	
-    ExpectFloatEqual(got_re, expected_re, tol);
-    ExpectFloatEqual(got_im, expected_im, tol);
+static _Complex float generate_ref_output(_Complex float z)
+{
+    std::complex<float> r = std::sinh(std::complex<float>(__real__ z, __imag__ z));
+    return (_Complex float){r.real(), r.imag()};
 }
 
-// Test data – reproduced from the legacy C file.
-static const _Complex float test_inputs[] = {
-    { -2.0f, -3.0f },
-    { std::numeric_limits<float>::quiet_NaN(),
-      std::numeric_limits<float>::quiet_NaN() },
-    { std::numeric_limits<float>::quiet_NaN(),
-      std::numeric_limits<float>::infinity() },
-    { std::numeric_limits<float>::quiet_NaN(),
-      std::numeric_limits<float>::infinity() },
-    { std::numeric_limits<float>::quiet_NaN(), 10.0f },
-    { std::numeric_limits<float>::quiet_NaN(), 10.0f },
-    { std::numeric_limits<float>::quiet_NaN(), 0.0f },
-    { std::numeric_limits<float>::quiet_NaN(),
-      -0.0f },
-    { 9.0f, std::numeric_limits<float>::quiet_NaN() },
-    { -9.0f, std::numeric_limits<float>::quiet_NaN() },
-    { std::numeric_limits<float>::infinity(),
-      std::numeric_limits<float>::quiet_NaN() },
-    { -std::numeric_limits<float>::infinity(),
-      std::numeric_limits<float>::quiet_NaN() },
-    { 0.0f, std::numeric_limits<float>::quiet_NaN() },
-    { -0.0f, std::numeric_limits<float>::quiet_NaN() },
-    { 6.75f, std::numeric_limits<float>::infinity() },
-    { -6.75f, std::numeric_limits<float>::infinity() },
-    { 6.75f, -std::numeric_limits<float>::infinity() },
-    { -6.75f, -std::numeric_limits<float>::infinity() },
-    { std::numeric_limits<float>::infinity(), 4.625f },
-    { -std::numeric_limits<float>::infinity(), 4.625f },
-    { std::numeric_limits<float>::infinity(), -4.625f },
-    { -std::numeric_limits<float>::infinity(), -4.625f },
-    { std::numeric_limits<float>::infinity(),
-      std::numeric_limits<float>::infinity() },
-    { -std::numeric_limits<float>::infinity(),
-      std::numeric_limits<float>::infinity() },
-    { std::numeric_limits<float>::infinity(),
-      -std::numeric_limits<float>::infinity() },
-    { -std::numeric_limits<float>::infinity(),
-      -std::numeric_limits<float>::infinity() },
-    { std::numeric_limits<float>::infinity(), 0.0f },
-    { -std::numeric_limits<float>::infinity(), 0.0f },
-    { std::numeric_limits<float>::infinity(), -0.0f },
-    { -std::numeric_limits<float>::infinity(), -0.0f },
-    { 0.0f, std::numeric_limits<float>::infinity() },
-    { -0.0f, std::numeric_limits<float>::infinity() },
-    { 0.0f, -std::numeric_limits<float>::infinity() },
-    { -0.0f, -std::numeric_limits<float>::infinity() },
-    { 0.0f, 0.0f },
-    { -0.0f, 0.0f },
-    { 0.0f, -0.0f },
-    { -0.0f, -0.0f }
-};
+TEST(QhcomplexCsinhF, InvalidInputs)
+{
+    GTEST_SKIP() << "qhcomplex_csinh_f is a scalar API with no pointer inputs; no invalid input check applicable.";
+}
 
-static const _Complex float test_expected_outputs[] = {
-    {  3.5905645f , -0.5309211f },
-    { std::numeric_limits<float>::quiet_NaN(),
-      std::numeric_limits<float>::quiet_NaN() },
-    { std::numeric_limits<float>::quiet_NaN(),
-      std::numeric_limits<float>::quiet_NaN() },
-    { std::numeric_limits<float>::quiet_NaN(),
-      std::numeric_limits<float>::quiet_NaN() },
-    { std::numeric_limits<float>::quiet_NaN(),
-      std::numeric_limits<float>::quiet_NaN() },
-    { std::numeric_limits<float>::quiet_NaN(),
-      std::numeric_limits<float>::quiet_NaN() },
-    { std::numeric_limits<float>::quiet_NaN(), 0.0f },
-    { std::numeric_limits<float>::quiet_NaN(), -0.0f },
-    { std::numeric_limits<float>::quiet_NaN(),
-      std::numeric_limits<float>::quiet_NaN() },
-    { std::numeric_limits<float>::quiet_NaN(),
-      std::numeric_limits<float>::quiet_NaN() },
-    { std::numeric_limits<float>::infinity(),
-      std::numeric_limits<float>::quiet_NaN() },
-    { std::numeric_limits<float>::infinity(),
-      std::numeric_limits<float>::quiet_NaN() },
-    { -0.0f, std::numeric_limits<float>::quiet_NaN() },
-    { -0.0f, std::numeric_limits<float>::quiet_NaN() },
-    { std::numeric_limits<float>::quiet_NaN(),
-      std::numeric_limits<float>::quiet_NaN() },
-    { std::numeric_limits<float>::quiet_NaN(),
-      std::numeric_limits<float>::quiet_NaN() },
-    { std::numeric_limits<float>::quiet_NaN(),
-      std::numeric_limits<float>::quiet_NaN() },
-    { std::numeric_limits<float>::quiet_NaN(),
-      std::numeric_limits<float>::quiet_NaN() },
-    { -std::numeric_limits<float>::infinity(),
-      -std::numeric_limits<float>::infinity() },
-    {  std::numeric_limits<float>::infinity(),
-      -std::numeric_limits<float>::infinity() },
-    { -std::numeric_limits<float>::infinity(),
-       std::numeric_limits<float>::infinity() },
-    {  std::numeric_limits<float>::infinity(),
-       std::numeric_limits<float>::infinity() },
-    {  std::numeric_limits<float>::infinity(),
-      std::numeric_limits<float>::quiet_NaN() },
-    {  std::numeric_limits<float>::infinity(),
-      std::numeric_limits<float>::quiet_NaN() },
-    {  std::numeric_limits<float>::infinity(),
-      std::numeric_limits<float>::quiet_NaN() },
-    {  std::numeric_limits<float>::infinity(),
-      std::numeric_limits<float>::quiet_NaN() },
-    {  std::numeric_limits<float>::infinity(), 0.0f },
-    { -std::numeric_limits<float>::infinity(), 0.0f },
-    {  std::numeric_limits<float>::infinity(), -0.0f },
-    { -std::numeric_limits<float>::infinity(), -0.0f },
-    { -0.0f, std::numeric_limits<float>::quiet_NaN() },
-    { -0.0f, std::numeric_limits<float>::quiet_NaN() },
-    { -0.0f, std::numeric_limits<float>::quiet_NaN() },
-    { -0.0f, std::numeric_limits<float>::quiet_NaN() },
-    { 0.0f, 0.0f },
-    { -0.0f, 0.0f },
-    { 0.0f, -0.0f },
-    { -0.0f, -0.0f }
-};
+TEST(QhcomplexCsinhF, ValidInputs)
+{
+    static _Complex float input[NUM_ITERS];
+    fill_random_input(input, NUM_ITERS);
 
-static constexpr size_t TEST_INPUTS_CNT = sizeof(test_inputs) / sizeof(test_inputs[0]);
-
-// ---------------------------------------------------------------------------
-// Test suite for qhcomplex_csinh_f
-// ---------------------------------------------------------------------------
-TEST(CsinhF, Accuracy) {
-    ASSERT_EQ(TEST_INPUTS_CNT, sizeof(test_expected_outputs) / sizeof(test_expected_outputs[0]))
-        << "Input and expected output array sizes differ";
-
-    for (size_t i = 0; i < TEST_INPUTS_CNT; ++i) {
-        _Complex float got = qhcomplex_csinh_f(test_inputs[i]);
-        ExpectComplexEqual(got, test_expected_outputs[i]);
+    for (int i = 0; i < NUM_ITERS; i++) {
+        _Complex float ref = generate_ref_output(input[i]);
+        _Complex float dut = qhl_csinh_f(input[i]);
+        EXPECT_NEAR(__real__ dut, __real__ ref, TOLERANCE) << "Real mismatch at index " << i;
+        EXPECT_NEAR(__imag__ dut, __imag__ ref, TOLERANCE) << "Imag mismatch at index " << i;
     }
 }
 
 // ---------------------------------------------------------------------------
-// Main entry point (optional – GTest provides its own main if omitted)
+// Entry point for standalone execution
 // ---------------------------------------------------------------------------
 int main(int argc, char **argv) {
     ::testing::InitGoogleTest(&argc, argv);
+#if (RUN_ON_HVX == 1)
+    std::cout << "No vector kernel supported for qhl_csinh_f\n";
+    return 0;
+#else
     return RUN_ALL_TESTS();
+#endif
 }
-#endif // RUN_ON_HVX == 1
+

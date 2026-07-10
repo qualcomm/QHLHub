@@ -1,187 +1,136 @@
-#if RUN_ON_HVX == 1
-int main() { return 0; }
-#else
-/**
- * GoogleTest Migration Notes for test_matrix_inverse_acf.c:
- * ------------------------------------------------------------
- * Original logic tested qhblas_matrix_inverse_acf with:
- *   - Invalid inputs (NULL pointers, zero/negative size)
- *   - Positive cases (randomly generated non‑singular matrices)
- *   - Typical flow (multiple random iterations)
- *   - Boundary checks (explicit singular matrix of all ones)
- *
- * Original macros/logic and replacements:
- *   - TEST_AF3_INIT_INPUT -> Replaced by InitRandomMatrix() helper using ranges0
- *   - MATRIX_MULTIPLY      -> Implemented as MultiplyMatrix() inline helper
- *   - VALIDATE_MATRIX_INVERSE_F -> Implemented as ValidateInverse() helper with tolerance TOL
- *   - Loops over iterations -> Implemented inside individual TEST_F cases
- */
+/**=============================================================================
+@file
+    test_matrix_inverse_acf.c
 
+@brief
+    Accuracy test for qhblas_matrix_inverse_acf (scalar) function
+
+Copyright (c) 2019 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
 #include <gtest/gtest.h>
 #include <cstdlib>
 #include <cstdint>
 #include <cstring>
-#include <complex.h> 
-#include <algorithm>
-#include "qhmath.h"
-#include "qhblas.h"
-extern "C" {
+
 #include <complex.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
+#include "qhmath.h"
+#if RUN_ON_HVX != 1
+#include "qhblas.h"
+#else
+#include "qhcomplex.h"
+#endif // RUN_ON_HVX != 1
+
+static int32_t qhl_matrix_inverse_acf(complex float *input_matrix,
+                                       complex float *output_matrix,
+                                       uint32_t dimension) {
+#if (RUN_ON_HVX != 1)
+    return qhblas_matrix_inverse_acf(input_matrix,output_matrix,dimension);
+#else
+    return 0;
+#endif
 }
 
+#define MATRIX_N    3
+#define ITERATIONS  1000
+#define TOLERANCE   1e-5f
 
-/* -------------------------------------------------------------------------- */
-/* Constants and test data                                                    */
-#ifndef MATRIX_N
-static const int32_t MATRIX_N = 3;
-#endif
-#ifndef TOL
-#ifndef TOL
-static const float TOL = 1e-5f;
-#endif
-#endif   // tolerance used in original VALIDATE_MATRIX_INVERSE_F
+static const size_t MATRIX_ELEMS = MATRIX_N * MATRIX_N;
 
-struct RangeF { float lo; float hi; };
-static const RangeF ranges0[] = {
+static const float ranges[][2] = {
     { -1000.0f, -100.0f },
-    { -100.0f,  -1.0f   },
-    { -1.0f,     1.0f   },
-    {  1.0f,   100.0f   },
-    { 100.0f, 1000.0f   }
+    {  -100.0f,   -1.0f },
+    {    -1.0f,    1.0f },
+    {     1.0f,  100.0f },
+    {   100.0f, 1000.0f }
 };
 
-/* -------------------------------------------------------------------------- */
-/* Helper functions for _Complex float                                        */
-static inline _Complex float RandomComplexC99()
+static float _Complex mat[MATRIX_N * MATRIX_N];
+static float _Complex out[MATRIX_N * MATRIX_N];
+static float _Complex product[MATRIX_N * MATRIX_N];
+static float _Complex singular[MATRIX_N * MATRIX_N];
+
+static inline float cf_real(float _Complex z) { return __real__ z; }
+static inline float cf_imag(float _Complex z) { return __imag__ z; }
+
+static void fill_random_input(float _Complex *arr, size_t len)
 {
-    const size_t seg_cnt = sizeof(ranges0) / sizeof(ranges0[0]);
-    const size_t seg_len = (MATRIX_N * MATRIX_N) / seg_cnt ? (MATRIX_N * MATRIX_N) / seg_cnt : 1;
-    static size_t idx = 0;
-    size_t seg = (idx / seg_len < seg_cnt) ? (idx / seg_len) : (seg_cnt - 1);
-    ++idx;
-
-    float lo = ranges0[seg].lo;
-    float hi = ranges0[seg].hi;
-    float r = lo + (hi - lo) * ((float)rand() / (float)RAND_MAX);
-    float i = lo + (hi - lo) * ((float)rand() / (float)RAND_MAX);
-
-    return r + i * I;   // construct C99 complex value
+    const size_t num_ranges = sizeof(ranges) / sizeof(ranges[0]);
+    const size_t seg_len = (len / num_ranges) ? (len / num_ranges) : 1;
+    for (size_t i = 0; i < len; ++i) {
+        size_t seg = i / seg_len;
+        if (seg >= num_ranges) seg = num_ranges - 1;
+        float lo = ranges[seg][0];
+        float hi = ranges[seg][1];
+        float re = lo + (hi - lo) * (static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX));
+        float im = lo + (hi - lo) * (static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX));
+        arr[i] = re + im * I;
+    }
 }
 
-static void InitRandomMatrix(_Complex float* mat, int32_t n)
+static void generate_ref_output(const float _Complex *A, const float _Complex *B,
+                                 float _Complex *C, int32_t n)
 {
-    srand(12345);   // deterministic seed for reproducibility
-    for (int32_t i = 0; i < n * n; ++i) {
-        mat[i] = RandomComplexC99();
-    }
+    for (int32_t r = 0; r < n; ++r)
+        for (int32_t c = 0; c < n; ++c) {
+            float _Complex sum = 0.0f + 0.0f * I;
+            for (int32_t k = 0; k < n; ++k)
+                sum += A[r * n + k] * B[k * n + c];
+            C[r * n + c] = sum;
+        }
 }
-// Multiply A (n×n) by B (n×n) -> C (n×n)
-static void MultiplyMatrix(const _Complex float* A,
-                           const _Complex float* B,
-                           _Complex float* C,
-                           int32_t n) {
-    for (int32_t i = 0; i < n; ++i) {
-        for (int32_t j = 0; j < n; ++j) {
-            _Complex float sum = 0.0f + 0.0f * I;
-            for (int32_t k = 0; k < n; ++k) {
-                sum += A[i * n + k] * B[k * n + j];
-            }
-            C[i * n + j] = sum;
+
+TEST(MatrixInverseAcfTest, InvalidInputs)
+{
+    std::srand(12345);
+    fill_random_input(mat, MATRIX_ELEMS);
+
+    EXPECT_EQ(qhl_matrix_inverse_acf(nullptr, out,     MATRIX_N), -1);
+    EXPECT_EQ(qhl_matrix_inverse_acf(mat,     nullptr, MATRIX_N), -1);
+    EXPECT_EQ(qhl_matrix_inverse_acf(mat,     out,     0),        -1);
+    EXPECT_EQ(qhl_matrix_inverse_acf(nullptr, nullptr, 0),        -1);
+
+    for (size_t i = 0; i < MATRIX_ELEMS; ++i)
+        singular[i] = 1.0f + 0.0f * I;
+    EXPECT_EQ(qhl_matrix_inverse_acf(singular, out, MATRIX_N), -1);
+}
+
+TEST(MatrixInverseAcfTest, ValidInputs)
+{
+    int valid_count = 0;
+    std::srand(12345);
+    for (int i = 0; i < ITERATIONS; ++i) {
+        fill_random_input(mat, MATRIX_ELEMS);
+        if (qhl_matrix_inverse_acf(mat, out, MATRIX_N) == 0) {
+            generate_ref_output(mat, out, product, MATRIX_N);
+            for (int32_t r = 0; r < MATRIX_N; ++r)
+                for (int32_t c = 0; c < MATRIX_N; ++c) {
+                    float expected = (r == c) ? 1.0f : 0.0f;
+                    EXPECT_NEAR(cf_real(product[r * MATRIX_N + c]), expected, TOLERANCE)
+                        << "Real (" << r << "," << c << ")";
+                    EXPECT_NEAR(cf_imag(product[r * MATRIX_N + c]), 0.0f, TOLERANCE)
+                        << "Imag (" << r << "," << c << ")";
+                }
+            ++valid_count;
         }
     }
+    EXPECT_GT(valid_count, 0);
 }
 
-// Validate that M ≈ Identity within tolerance
-static bool ValidateInverse(const _Complex float* M, int32_t n, float tol) {
-    for (int32_t i = 0; i < n; ++i) {
-        for (int32_t j = 0; j < n; ++j) {
-            _Complex float expected = (i == j) ? 1.0f + 0.0f * I : 0.0f + 0.0f * I;
-            float re = __real__(M[i * n + j] - expected);
-            float im = __imag__(M[i * n + j] - expected);
-            float diff = hypotf(re, im);
-            if (diff > tol) {
-                return false;
-            }
-        }
-    }
-    return true;
-}
 
-/* -------------------------------------------------------------------------- */
-// Test fixture
-class MatrixInverseAcfTest : public ::testing::Test {
-protected:
-    _Complex float input_data[MATRIX_N * MATRIX_N];
-    _Complex float output_data[MATRIX_N * MATRIX_N];
-    _Complex float check_data[MATRIX_N * MATRIX_N];
-
-    void SetUp() override {
-        srand(12345); // deterministic seed
-    }
-};
-
-/* -------------------------------------------------------------------------- */
-/* Invalid input tests                                                         */
-TEST_F(MatrixInverseAcfTest, InvalidInputs) {
-    // Null input pointer
-    EXPECT_EQ(qhblas_matrix_inverse_acf(nullptr, output_data, MATRIX_N), -1);
-
-    // Null output pointer
-    EXPECT_EQ(qhblas_matrix_inverse_acf(input_data, nullptr, MATRIX_N), -1);
-
-    // Zero size
-    EXPECT_EQ(qhblas_matrix_inverse_acf(input_data, output_data, 0), -1);
-
-    // Negative size (if function guards against it)
-    EXPECT_EQ(qhblas_matrix_inverse_acf(input_data, output_data, -1), -1);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Random matrix accuracy test                                                */
-TEST_F(MatrixInverseAcfTest, RandomMatricesAccuracy) {
-    const int iterations = 100;   // original used NUMBER_OF_MATRIX_ITERATIONS
-    int total_errors = 0;
-    int singular_count = 0;
-    int success_count=0;
-
-    for (int w = 0; w < iterations; ++w) {
-        InitRandomMatrix(input_data, MATRIX_N);
-
-        int32_t flag = qhblas_matrix_inverse_acf(input_data, output_data, MATRIX_N);
-        if (flag == 0) {
-            MultiplyMatrix(input_data, output_data, check_data, MATRIX_N);
-            bool ok = ValidateInverse(check_data, MATRIX_N, TOL);
-            if (!ok) ++total_errors;
-            else ++success_count;
-        } else {
-            ++singular_count;   // matrix happened to be singular
-        }
-    }
-
-        //  log diagnostic info
-        std::cout << "Random stress test completed: "
-              << success_count << " successful inversions, "
-              << total_errors << " validation errors, "
-              << singular_count << " singular matrices out of "
-              << iterations << " trials.";
-}
-
-/* -------------------------------------------------------------------------- */
-/* Explicit singular matrix detection                                         */
-TEST_F(MatrixInverseAcfTest, SingularMatrixDetection) {
-    // Fill with all ones – guaranteed singular for N > 1
-    for (int i = 0; i < MATRIX_N * MATRIX_N; ++i) {
-        input_data[i] = 1.0f + 0.0f * I;   // C99 complex literal
-    }
-
-    int32_t ret = qhblas_matrix_inverse_acf(input_data, output_data, MATRIX_N);
-    EXPECT_EQ(ret, -1) << "All-ones matrix should be reported as singular";
-}
-
-/* -------------------------------------------------------------------------- */
-/* Main (optional – required only if not linking with gtest_main)             */
-int main(int argc, char** argv) {
+int main(int argc, char **argv)
+{
     ::testing::InitGoogleTest(&argc, argv);
+#if RUN_ON_HVX == 1
+    std::cout << "No HVX kernel supported for qhl_matrix_inverse_acf\n";
+    return 0;
+#else
     return RUN_ALL_TESTS();
+#endif
 }
-#endif // RUN_ON_HVX == 1
+#ifdef __cplusplus
+}
+#endif

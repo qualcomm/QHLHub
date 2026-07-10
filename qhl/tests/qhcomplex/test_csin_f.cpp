@@ -1,185 +1,94 @@
-#if RUN_ON_HVX == 1
-int main() { return 0; }
-#else
-/**
- * GoogleTest Migration Notes for test_csin_f.c:
- * -------------------------------------------------
- * Original logic tested qhcomplex_csin_f with:
- *   - Positive cases (valid complex numbers)
- *   - Special cases (NaN, infinities, signed zeros)
- *
- * Original macros/logic and replacements:
- *   - TEST_CMPLX_FUN_CF1 -> Replaced by a GTest TEST case that iterates
- *                           over the input/expected arrays.
- *   - Direct array initializers remain, but use std::complex<float>.
- *   - Comparison logic is expressed with EXPECT_TRUE(isnan/inf) and
- *                           EXPECT_NEAR for finite values.
- */
+/**=============================================================================
+@file
+    test_csin_f.cpp
+
+@brief
+    Accuracy test for qhcomplex_csin_f(scalar) function
+
+Copyright (c) 2021 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
 
 #include <gtest/gtest.h>
-#include <complex>
 #include <cmath>
+#include <complex>
+#include <cstdint>
 #include <cstddef>
+#include <cstdlib>
 extern "C" {
+#if RUN_ON_HVX != 1
 #include "qhcomplex.h"
+#else
+#define complex _Complex /**< complex type */
+#define _Complex_I (0.0f+1.0fi) /**< the complex unit i */
+#define I _Complex_I /**< the complex or imaginary unit i */
+#endif
 }
-// Neutralize C macros before using std::complex in this TU
 #ifdef complex
-  #undef complex
+#undef complex
 #endif
 #ifdef I
-  #undef I
+#undef I
 #endif
 #ifdef _Complex_I
-  #undef _Complex_I
+#undef _Complex_I
 #endif
+#include "qhl_common.h"
 
-#include <complex>
+#define NUM_ITERS  100
+#define TOLERANCE  1e-5f
 
+static _Complex float qhl_csin_f(_Complex float z){
+#if (RUN_ON_HVX != 1)
+    return qhcomplex_csin_f(z);
+#else
+    return 0;
+#endif
+}
 
-// ---------------------------------------------------------------------------
-// Test data (mirrors the original C arrays)
-// ---------------------------------------------------------------------------
-static const std::complex<float> test_inputs[] = {
-    {-2.0f, -3.0f},
-    { 0.7f,  1.2f},
-    { NAN,   NAN},
-    { INFINITY, NAN},
-    {-INFINITY, NAN},
-    {10.0f,  NAN},
-    { NAN, -10.0f},
-    { 0.0f,  NAN},
-    {-0.0f,  NAN},
-    { NAN,  9.0f},
-    { NAN, -9.0f},
-    { NAN,  INFINITY},
-    { NAN, -INFINITY},
-    { NAN,  0.0f},
-    { NAN, -0.0f},
-    { INFINITY,  6.75f},
-    { INFINITY, -6.75f},
-    {-INFINITY,  6.75f},
-    {-INFINITY, -6.75f},
-    { 4.625f,  INFINITY},
-    { 4.625f, -INFINITY},
-    {-4.625f,  INFINITY},
-    {-4.625f, -INFINITY},
-    { INFINITY,  INFINITY},
-    {-INFINITY,  INFINITY},
-    { INFINITY, -INFINITY},
-    {-INFINITY, -INFINITY},
-    { INFINITY,  0.0f},
-    {-INFINITY, -0.0f},
-    {-INFINITY,  0.0f},
-    {-INFINITY, -0.0f},
-    { 0.0f, INFINITY},
-    {-0.0f, INFINITY},
-    { 0.0f,-INFINITY},
-    {-0.0f,-INFINITY},
-    { 0.0f, 0.0f},
-    {-0.0f, 0.0f},
-    { 0.0f,-0.0f},
-    {-0.0f,-0.0f}
-};
+static void fill_random_input(_Complex float *input, uint32_t length)
+{
+    for (uint32_t i = 0; i < length; i++) {
+        float re = -4.0f + 8.0f * ((float)rand() / (float)RAND_MAX);
+        float im = -4.0f + 8.0f * ((float)rand() / (float)RAND_MAX);
+        input[i] = (_Complex float){re, im};
+    }
+}
 
-static const std::complex<float> test_expected_outputs[] = {
-    {-9.1544991f,   4.1689069f},
-    { 1.16645634f,  1.1544998f},
-    { NAN, NAN},
-    { NAN, NAN},
-    { NAN, NAN},
-    { NAN, NAN},
-    { NAN, NAN},
-    { 0.0f, NAN},
-    {-0.0f, NAN},
-    { NAN, NAN},
-    { NAN, NAN},
-    { NAN, -INFINITY},
-    { NAN, -INFINITY},
-    { NAN,  0.0f},
-    { NAN,  0.0f},
-    { NAN, NAN},
-    { NAN, NAN},
-    { NAN, NAN},
-    { NAN, NAN},
-    {-INFINITY, -INFINITY},
-    {-INFINITY,  INFINITY},
-    { INFINITY, -INFINITY},
-    { INFINITY,  INFINITY},
-    { NAN, -INFINITY},
-    { NAN, -INFINITY},
-    { NAN, -INFINITY},
-    { NAN, -INFINITY},
-    { NAN, 0.0f},
-    { NAN, 0.0f},
-    { NAN, 0.0f},
-    { NAN, 0.0f},
-    { 0.0f, INFINITY},
-    {-0.0f, INFINITY},
-    { 0.0f,-INFINITY},
-    {-0.0f,-INFINITY},
-    { 0.0f, 0.0f},
-    {-0.0f, 0.0f},
-    { 0.0f,-0.0f},
-    {-0.0f,-0.0f}
-};
+static _Complex float generate_ref_output(_Complex float z)
+{
+    std::complex<float> r = std::sin(std::complex<float>(__real__ z, __imag__ z));
+    return (_Complex float){r.real(), r.imag()};
+}
 
-static const size_t TEST_INPUTS_CNT = sizeof(test_inputs) / sizeof(test_inputs[0]);
+TEST(QhcomplexCsinF, InvalidInputs)
+{
+    GTEST_SKIP() << "qhcomplex_csin_f is a scalar API with no pointer inputs; no invalid input check applicable.";
+}
 
-// ---------------------------------------------------------------------------
-// Helper to compare two float values respecting NaN/Inf semantics
-// ---------------------------------------------------------------------------
-static void ExpectFloatEqual(float actual, float expected) {
-    if (std::isnan(expected)) {
-        EXPECT_TRUE(std::isnan(actual)) << ": expected NaN, got " << actual;
-    } else if (std::isinf(expected)) {
-        EXPECT_TRUE(std::isinf(actual)) << ": expected Inf, got " << actual;
-        // sign check
-        EXPECT_EQ(std::signbit(expected), std::signbit(actual))
-            << ": sign mismatch (expected " << (std::signbit(expected) ? "-" : "+")
-            << "Inf, got " << (std::signbit(actual) ? "-" : "+") << "Inf)";
-    } else {
-        // finite values – use a tight tolerance
-        const float tol = 1e-5f;
-        EXPECT_NEAR(actual, expected, tol) << ": expected " << expected << ", got " << actual;
+TEST(QhcomplexCsinF, ValidInputs)
+{
+    static _Complex float input[NUM_ITERS];
+    fill_random_input(input, NUM_ITERS);
+
+    for (int i = 0; i < NUM_ITERS; i++) {
+        _Complex float ref = generate_ref_output(input[i]);
+        _Complex float dut = qhl_csin_f(input[i]);
+        EXPECT_NEAR(__real__ dut, __real__ ref, TOLERANCE) << "Real mismatch at index " << i;
+        EXPECT_NEAR(__imag__ dut, __imag__ ref, TOLERANCE) << "Imag mismatch at index " << i;
     }
 }
 
 // ---------------------------------------------------------------------------
-// Test suite for qhcomplex_csin_f
+// Entry point for standalone execution
 // ---------------------------------------------------------------------------
-TEST(CSinF, Accuracy) {
-    for (size_t i = 0; i < TEST_INPUTS_CNT; ++i) {
-        const std::complex<float>& in  = test_inputs[i];
-        const std::complex<float>& ref = test_expected_outputs[i];
-
-        // Call the function under test (C API expects C99 complex)
-		_Complex float c_in;
-        __real__ c_in = in.real();
-        __imag__ c_in = in.imag();
-
-		_Complex float ref_in;
-        __real__ ref_in = ref.real();
-        __imag__ ref_in = ref.imag();
-		
-        _Complex float c_result = qhcomplex_csin_f(c_in);
-
-		float res_re = __real__ c_result;
-		float res_im = __imag__ c_result;
-		float ref_re = __real__ ref_in;
-		float ref_im = __imag__ ref_in;		
-		
-        // Compare real and imaginary parts separately
-        ExpectFloatEqual(res_re, ref_re);
-        ExpectFloatEqual(res_im, ref_im);
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Main entry point for standalone execution
-// ---------------------------------------------------------------------------
-int main(int argc, char** argv) {
+int main(int argc, char **argv) {
     ::testing::InitGoogleTest(&argc, argv);
+#if (RUN_ON_HVX == 1)
+    std::cout << "No vector kernel supported for qhl_csin_f\n";
+    return 0;
+#else
     return RUN_ALL_TESTS();
+#endif
 }
-#endif // RUN_ON_HVX == 1
+

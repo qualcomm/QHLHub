@@ -137,26 +137,19 @@ float calculate_SNR8(const char complex* REF, char complex* DUT, uint32_t n_poin
     //printf("Max error: %ld\n", max_err);
 }
 
-float calculate_SNR_sf(float complex* REF, float complex* DUT, int nPoints)
+double calculate_SNR_sf(const float complex* REF, const float complex* DUT, int nPoints)
 {
-    double xr, xi;
-    double er, ei, err, sig;
-
-    sig = 0.0;
-    err = 0.0;
-
-    for(int i=0; i<nPoints; i++)
-    {
-        xr = creal_f(DUT[i]);   xi = cimag_f(DUT[i]);
-        er = creal_f(REF[i]);   ei = cimag_f(REF[i]);
-
-        sig += er * er + ei * ei;
-
-        er -= xr;  ei -= xi;
-        err += er * er + ei * ei;
-    }
-
-    return 10 * LOG10(sig / err);
-
-    //printf("SNR [accuracy]:\t\t%.2f dB\n", 10 * LOG10(sig / err));
+  double err = 0.0, sig = 0.0;
+  for (int i = 0; i < nPoints; ++i) {
+    double xr = creal_f(DUT[i]);
+    double xi = cimag_f(DUT[i]);
+    double er = creal_f(REF[i]);
+    double ei = cimag_f(REF[i]);
+    sig += er*er + ei*ei;
+    er -= xr; ei -= xi;
+    err += er*er + ei*ei;
+  }
+  double snr = (err > 0.0) ? (10.0 * LOG10(sig / err)) : INFINITY;
+  //printf("SNR [accuracy]:\t\t%.2f dB\n", snr);
+  return snr;
 }

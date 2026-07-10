@@ -103,10 +103,11 @@ def main():
                 print("Test name not found or Invalid")
                 sys.exit(1)
             try:
-                if options.run_on_hvx:
-                    test_name = kernel_info["vector"]["benchmark"] if options.run_benchmark else kernel_info["vector"]["accuracy"]
-                else:
-                    test_name = kernel_info["scalar"]["benchmark"] if options.run_benchmark else kernel_info["scalar"]["accuracy"]
+                test_name = kernel_info["benchmark"] if options.run_benchmark else kernel_info["accuracy"]
+                #if options.run_on_hvx:
+                 #   test_name = kernel_info["benchmark"] if options.run_benchmark else kernel_info["vector"]["accuracy"]
+                #else:
+                #    test_name = kernel_info["scalar"]["benchmark"] if options.run_benchmark else kernel_info["scalar"]["accuracy"]
             except KeyError as e:
                 print(f"Invalid test name or missing key: {e}")
                 sys.exit(1)

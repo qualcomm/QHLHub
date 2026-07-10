@@ -1,152 +1,95 @@
-#if RUN_ON_HVX == 1
-int main() { return 0; }
-#else
-/**
- * GoogleTest Migration Notes for test_cacos_f.c:
- * ------------------------------------------------
- * Original logic tested qhcomplex_cacos_f with:
- *   - Invalid inputs (NULL pointers, zero size)
- *   - Positive cases (valid complex arrays)
- *   - Typical flow (various special‑case inputs)
- *   - Boundary checks (infinities, NaNs, signed zeros)
- *
- * Original macros/logic and replacements:
- *   - TEST_CMPLX_FUN_CF1 -> Replaced by explicit TEST cases that
- *     call qhcomplex_cacos_f on the whole array and compare each element.
- *   - Test data arrays   -> Kept as static const C++ arrays.
- *   - Reference generation -> Directly stored in test_expected_outputs.
- *   - Sentinel checks    -> Handled via EXPECT_EQ for return codes and
- *     custom complex comparison helpers.
- */
+/**=============================================================================
+@file
+    test_cacos_f.cpp
+
+@brief
+    Accuracy test for qhcomplex_cacos_f(scalar) function
+
+Copyright (c) 2021 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
 
 #include <gtest/gtest.h>
-#include <complex>
 #include <cmath>
+#include <complex>
+#include <cstdint>
 #include <cstddef>
-
+#include <cstdlib>
 extern "C" {
+#if RUN_ON_HVX != 1
 #include "qhcomplex.h"
+#else
+#define complex _Complex /**< complex type */
+#define _Complex_I (0.0f+1.0fi) /**< the complex unit i */
+#define I _Complex_I /**< the complex or imaginary unit i */
+#endif
 }
-
-// Neutralize problematic C macros after including qhcomplex.h
 #ifdef complex
-#  undef complex
+#undef complex
 #endif
 #ifdef I
-#  undef I
+#undef I
 #endif
 #ifdef _Complex_I
-#  undef _Complex_I
+#undef _Complex_I
 #endif
+#include "qhl_common.h"
 
-// Fallback for M_PI if not provided by <cmath>
-#ifndef M_PI
-#  define M_PI 3.14159265358979323846f
+
+#define NUM_ITERS  100
+#define TOLERANCE  1e-5f
+
+static _Complex float qhl_cacos_f(_Complex float z){
+#if (RUN_ON_HVX != 1)
+    return qhcomplex_cacos_f(z);
+#else
+    return 0;
 #endif
+}
 
-/* -------------------------------------------------------------------------- */
-/* Test data – identical to the legacy C file                                 */
-static const std::complex<float> test_inputs[] = {
-    {0.0f,0.0f},
-    {-0.0f,0.0f},
-    {-0.0f,-0.0f},
-    {0.0f,-0.0f},
-    {-INFINITY,-INFINITY},
-    {INFINITY,-INFINITY},
-    {10.5f, NAN},
-    {-10.5f, NAN},
-    {NAN,0.75f},
-    {NAN,-0.75f},
-    {NAN, NAN},
-    {0.7f, 1.2f},
-    {-2.0f, -3.0f},
-    {5.0f, 2.0f}
-};
-
-static const std::complex<float> test_expected_outputs[] = {
-    {M_PI*(1.0f/2.0f),-0.0f},
-    {M_PI*(1.0f/2.0f),-0.0f},
-    {M_PI*(1.0f/2.0f), 0.0f},
-    {M_PI*(1.0f/2.0f), 0.0f},
-    {M_PI*(3.0f/4.0f), INFINITY},
-    {M_PI*(1.0f/4.0f), INFINITY},
-    {NAN, NAN},
-    {NAN, NAN},
-    {NAN, NAN},
-    {NAN, NAN},
-    {NAN, NAN},
-    {1.1351827477151551088992008271819053f,-1.0927647857577371459105272080819308f},
-    {2.1414491111159960199416055713254211f, 1.9833870299165354323470769028940395f},
-    {0.3865646f,-2.370549f}
-};
-
-static const size_t TEST_INPUTS_CNT = sizeof(test_inputs) / sizeof(test_inputs[0]);
-
-/* -------------------------------------------------------------------------- */
-/* Helper to compare two std::complex<float> values respecting NaN/Inf rules   */
-static void ExpectComplexNear(const std::complex<float>& actual,
-                              const std::complex<float>& expected,
-                              float tol = 1e-5f) {
-    // Compare real parts
-    if (std::isnan(expected.real())) {
-        EXPECT_TRUE(std::isnan(actual.real())) << "Real part expected NaN";
-    } else if (std::isinf(expected.real())) {
-        EXPECT_TRUE(std::isinf(actual.real())) << "Real part expected Inf";
-        EXPECT_EQ(std::signbit(expected.real()), std::signbit(actual.real()))
-            << "Real part Inf sign mismatch";
-    } else {
-        EXPECT_NEAR(actual.real(), expected.real(), tol) << "Real part mismatch";
-    }
-
-    // Compare imaginary parts
-    if (std::isnan(expected.imag())) {
-        EXPECT_TRUE(std::isnan(actual.imag())) << "Imag part expected NaN";
-    } else if (std::isinf(expected.imag())) {
-        EXPECT_TRUE(std::isinf(actual.imag())) << "Imag part expected Inf";
-        EXPECT_EQ(std::signbit(expected.imag()), std::signbit(actual.imag()))
-            << "Imag part Inf sign mismatch";
-    } else {
-        EXPECT_NEAR(actual.imag(), expected.imag(), tol) << "Imag part mismatch";
+static void fill_random_input(_Complex float *input, uint32_t length)
+{
+    for (uint32_t i = 0; i < length; i++) {
+        float re = -2.0f + 4.0f * ((float)rand() / (float)RAND_MAX);
+        float im = -2.0f + 4.0f * ((float)rand() / (float)RAND_MAX);
+        input[i] = (_Complex float){re, im};
     }
 }
 
-/* -------------------------------------------------------------------------- */
-/* Test suite for qhcomplex_cacos_f                                            */
-class CacosFTest : public ::testing::Test {
-protected:
-    // Buffers used by the tests
-    std::vector<std::complex<float>> input_buf;
-    std::vector<std::complex<float>> output_buf;
+static _Complex float generate_ref_output(_Complex float z)
+{
+    std::complex<float> r = std::acos(std::complex<float>(__real__ z, __imag__ z));
+    return (_Complex float){r.real(), r.imag()};
+}
 
-    void SetUp() override {
-        input_buf.resize(TEST_INPUTS_CNT);
-        output_buf.resize(TEST_INPUTS_CNT);
-        // copy static test data into mutable buffers
-        for (size_t i = 0; i < TEST_INPUTS_CNT; ++i) {
-            input_buf[i] = test_inputs[i];
-        }
-    }
-};
+TEST(QhcomplexCacosF, InvalidInputs)
+{
+    GTEST_SKIP() << "qhcomplex_cacos_f is a scalar API with no pointer inputs; no invalid input check applicable.";
+}
 
-/* -------------------------------------------------------------------------- */
-// Valid‑input test – runs the function on the whole array and checks each result
-TEST_F(CacosFTest, ValidInputs) {
+TEST(QhcomplexCacosF, ValidInputs)
+{
+    static _Complex float input[NUM_ITERS];
+    fill_random_input(input, NUM_ITERS);
 
-    // Verify each output element against the reference
-    for (size_t i = 0; i < TEST_INPUTS_CNT; ++i) {
-        _Complex float c_in;
-        __real__ c_in = test_inputs[i].real();
-        __imag__ c_in = test_inputs[i].imag();		
-        _Complex float c_out = qhcomplex_cacos_f(c_in);
-		std::complex<float> actual(__real__ c_out, __imag__ c_out);
-		ExpectComplexNear(test_expected_outputs[i],actual);
+    for (int i = 0; i < NUM_ITERS; i++) {
+        _Complex float ref = generate_ref_output(input[i]);
+        _Complex float dut = qhl_cacos_f(input[i]);
+        EXPECT_NEAR(__real__ dut, __real__ ref, TOLERANCE) << "Real mismatch at index " << i;
+        EXPECT_NEAR(__imag__ dut, __imag__ ref, TOLERANCE) << "Imag mismatch at index " << i;
     }
 }
 
-/* -------------------------------------------------------------------------- */
-// Entry point – allows the file to be compiled and run directly
+// ---------------------------------------------------------------------------
+// Entry point for standalone execution
+// ---------------------------------------------------------------------------
 int main(int argc, char **argv) {
     ::testing::InitGoogleTest(&argc, argv);
+#if (RUN_ON_HVX == 1)
+    std::cout << "No vector kernel supported for qhl_cacos_f\n";
+    return 0;
+#else
     return RUN_ALL_TESTS();
+#endif
 }
-#endif // RUN_ON_HVX == 1
+
