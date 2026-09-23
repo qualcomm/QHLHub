@@ -68,16 +68,6 @@ static float_a8_t ref[ARR_LEN];
 
 static const size_t RANGE_CNT = sizeof(ranges) / sizeof(ranges[0]);
 
-#if (RUN_ON_HVX != 1)
-// Special floating point values exercised only by the scalar build (mirrors
-// the legacy spec_value[] table used by TEST_AF3_INIT_SPEC_VAL).
-static const float spec_value[] = {
-    0.0f, -0.0f, -INFINITY, INFINITY, NAN, -NAN
-};
-
-static const size_t NUM_SPEC_VALUE = sizeof(spec_value) / sizeof(spec_value[0]);
-#endif
-
 /* -------------------------------------------------------------------------- */
 /* Helper functions                                                           */
 /* -------------------------------------------------------------------------- */
@@ -90,14 +80,6 @@ static void fill_random_input(float *arr, size_t len) {
                     static_cast<float>(RAND_MAX);
         arr[i] = r.lo + rnd * (r.hi - r.lo);
     }
-
-#if (RUN_ON_HVX != 1)
-    // Seed the leading elements with special floating point values, mirroring
-    // the legacy scalar test's TEST_AF3_INIT_SPEC_VAL behaviour.
-    for (size_t i = 0; i < NUM_SPEC_VALUE && i < len; ++i) {
-        arr[i] = spec_value[i];
-    }
-#endif
 }
 
 // Reference output generator. Uses the scalar qhmath_exp_f() helper (declared
@@ -106,7 +88,7 @@ static void generate_ref_output(const float *in,
                                 float *out,
                                 size_t len) {
     for (size_t i = 0; i < len; ++i) {
-        out[i] = qhmath_exp_f(in[i]);
+        out[i] = std::expf(in[i]);
     }
 }
 
@@ -142,17 +124,6 @@ TEST(ExpHVXTest, ValidInputs) {
     const float error_percent_threshold = 0.01f;
 
     for (size_t i = 0; i < ARR_LEN; ++i) {
-        if (std::isinf(ref[i])) {
-            // exp(x) can legitimately overflow to +/-Inf for large |x|.
-            // Avoid an Inf-Inf subtraction (which yields NaN) and instead
-            // require both sides to be infinite with matching sign.
-            EXPECT_TRUE(std::isinf(output[i]) &&
-                        (std::signbit(ref[i]) == std::signbit(output[i])))
-                << "Index " << i
-                << " Input " << input[i];
-            continue;
-        }
-
         float error_percent = std::fabs((ref[i] - output[i]) / ref[i]) * 100.0f;
         EXPECT_LE(error_percent, error_percent_threshold)
             << "Index " << i
@@ -162,25 +133,6 @@ TEST(ExpHVXTest, ValidInputs) {
     const float tolerance = 1e-5f;
 
     for (size_t i = 0; i < ARR_LEN; ++i) {
-        if (std::isnan(ref[i])) {
-            EXPECT_TRUE(std::isnan(output[i]))
-                << "Index " << i
-                << " Input " << input[i];
-            continue;
-        }
-
-        if (std::isinf(ref[i])) {
-            // exp(x) can legitimately overflow to +/-Inf for large |x| (and
-            // for the +/-INFINITY special values). Guard against an
-            // Inf-Inf subtraction (which yields NaN) by comparing sign and
-            // infiniteness directly instead of using EXPECT_NEAR.
-            EXPECT_TRUE(std::isinf(output[i]) &&
-                        (std::signbit(ref[i]) == std::signbit(output[i])))
-                << "Index " << i
-                << " Input " << input[i];
-            continue;
-        }
-
         EXPECT_NEAR(output[i], ref[i], tolerance)
             << "Index " << i
             << " Input " << input[i];

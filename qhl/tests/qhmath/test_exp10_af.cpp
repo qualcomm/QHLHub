@@ -90,7 +90,7 @@ static void fill_random_input(float *arr, size_t len) {
 // consistent across both build variants.
 static void generate_ref_output(const float *in, float *out, size_t len) {
     for (size_t i = 0; i < len; ++i) {
-        out[i] = qhmath_exp10_f(in[i]);
+        out[i] = (float)exp10f(in[i]);
     }
 }
 

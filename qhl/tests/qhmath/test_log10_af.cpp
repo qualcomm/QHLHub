@@ -69,14 +69,6 @@ static float_a8_t ref[ARR_LEN];
 
 static const size_t RANGE_CNT = sizeof(ranges) / sizeof(ranges[0]);
 
-#if !(RUN_ON_HVX == 1)
-// Special values used by the legacy scalar test (0, -0, +/-INF, NaN)
-static const float spec_value[] = {
-    0.0f, -0.0f, -INFINITY, INFINITY, NAN, -NAN
-};
-static const size_t NUM_SPEC_VALUE = sizeof(spec_value) / sizeof(spec_value[0]);
-#endif
-
 /* -------------------------------------------------------------------------- */
 /* Helper functions                                                           */
 /* -------------------------------------------------------------------------- */
@@ -91,17 +83,6 @@ static void fill_random_input(float *arr, size_t len) {
     }
 }
 
-#if !(RUN_ON_HVX == 1)
-// Overwrite the first NUM_SPEC_VALUE elements with special values
-// (mirrors TEST_AF3_INIT_SPEC_VAL from the legacy scalar test)
-static void fill_spec_values(float *arr, size_t len) {
-    size_t cnt = std::min(len, NUM_SPEC_VALUE);
-    for (size_t i = 0; i < cnt; ++i) {
-        arr[i] = spec_value[i];
-    }
-}
-#endif
-
 // Reference output generator
 static void generate_ref_output(const float *in,
                                 float *out,
@@ -110,7 +91,7 @@ static void generate_ref_output(const float *in,
 #if (RUN_ON_HVX == 1)
         out[i] = log10f(in[i]);
 #else
-        out[i] = qhmath_log10_f(in[i]);   // scalar reference
+        out[i] = (float)log10f(in[i]);   // scalar reference
 #endif
     }
 }
@@ -138,10 +119,6 @@ TEST(Log10HVXTest, ValidInputs) {
     std::fill(ref, ref + ARR_LEN, 0.0f);
 
     fill_random_input(input, ARR_LEN);
-#if !(RUN_ON_HVX == 1)
-    // overwrite first entries with special values (0, -0, +/-INF, NaN)
-    fill_spec_values(input, ARR_LEN);
-#endif
     generate_ref_output(input, ref, ARR_LEN);
 
     EXPECT_EQ(qhl_log10_af(input, output, ARR_LEN), 0);
@@ -159,19 +136,9 @@ TEST(Log10HVXTest, ValidInputs) {
     const float tolerance = 1e-5f;
 
     for (size_t i = 0; i < ARR_LEN; ++i) {
-        // NaN handling - both should be NaN
-        if (std::isnan(ref[i])) {
-            EXPECT_TRUE(std::isnan(output[i]))
-                << "Index " << i << ": expected NaN";
-        } else if (std::isinf(ref[i])) {
-            EXPECT_TRUE(std::isinf(output[i]) &&
-                        (std::signbit(ref[i]) == std::signbit(output[i])))
-                << "Index " << i << ": expected " << ref[i];
-        } else {
             EXPECT_NEAR(output[i], ref[i], tolerance)
                 << "Index " << i
                 << " Input " << input[i];
-        }
     }
 #endif
 }

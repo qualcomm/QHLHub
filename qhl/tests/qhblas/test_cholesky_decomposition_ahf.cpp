@@ -62,7 +62,7 @@ static void generate_ref_output(uint32_t m)
                        static_cast<float>(ref_mtx[j * m + k]);
             if (i == j)
                 ref_mtx[i * m + j] = static_cast<__fp16>(
-                    qhmath_sqrt_f(static_cast<float>(input_mtx[i * m + i]) - sum));
+                    sqrtf(static_cast<float>(input_mtx[i * m + i]) - sum));
             else
                 ref_mtx[i * m + j] = static_cast<__fp16>(
                     (1.0f / static_cast<float>(ref_mtx[j * m + j])) *

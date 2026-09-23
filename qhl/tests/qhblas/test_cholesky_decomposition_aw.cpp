@@ -71,7 +71,7 @@ static void generate_ref_output(uint32_t m)
             if (i == j) {
                 sum = input_buf[i * m + i] - sum;
                 fsum = (float)sum / (float)2147483648UL;
-                fsum = qhmath_sqrt_f(fsum) * (float)2147483648UL;
+                fsum = (float)sqrtf(fsum) * (float)2147483648UL;
                 ref_buf[i * m + j] = (int32_t)fsum;
             } else {
                 sum = input_buf[i * m + j] - sum;

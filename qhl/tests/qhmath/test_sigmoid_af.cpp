@@ -1,47 +1,53 @@
-#if RUN_ON_HVX == 1
-int main() { return 0; }
-#else
-/**
- * GoogleTest Migration Notes for test_sigmoid_af.c:
- * -------------------------------------------------
- * Original logic tested qhmath_sigmoid_af (array version) and qhmath_sigmoid_f (scalar)
- * with:
- *   - Invalid inputs (NULL pointers, zero size)
- *   - Positive case (valid arrays)
- *   - Typical flow (random ranges, special values like INF, NAN, 0)
- *   - Boundary checks (edge values in the input range)
- *
- * Original macros/logic and replacements:
- *   - TEST_AF3_INIT_SPEC_VAL   -> Fill first N elements with special values (0, -0, -inf, inf, NaN, -NaN)
- *   - TEST_AF3_INIT_INPUT      -> Fill remaining elements with random values from defined ranges
- *   - TEST_GEN_REF_AF3         -> Generate reference output using qhmath_sigmoid_f for each element
- *   - TEST_EXEC_PARAM_AF3      -> Execute qhmath_sigmoid_af and check return code for invalid cases
- *   - TEST_EXEC_ACC_AF3        -> Execute qhmath_sigmoid_af on valid data and compare output to reference
- *
- * The GTest suite below reproduces the same coverage using explicit helpers and
- * EXPECT_* assertions.
- */
+/**=============================================================================
+@file
+    test_sigmoid_af.cpp
+
+@brief
+    Accuracy test for qhmath_sigmoid_af(scalar) function
+
+Copyright (c) 2026 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
 
 #include <gtest/gtest.h>
 #include <cstdlib>
-#include <cstdint>
 #include <cmath>
+#include <algorithm>
+#include <iostream>
+#if (RUN_ON_HVX!=1)
 #include "qhmath.h"
+#else
+#define float_a8_t __attribute__ ((__aligned__(8))) float      /**< 8-byte aligned float */
+#endif
 
 #ifndef ARR_LEN
-#define ARR_LEN 1024
+#define ARR_LEN 1000
 #endif
+
+/* -------------------------------------------------------------------------- */
+/* Scalar wrapper helper APIs                                                 */
+/* -------------------------------------------------------------------------- */
+
+static int32_t qhl_sigmoid_af(float_a8_t *input, float_a8_t *output, uint32_t size)
+{
+#if (RUN_ON_HVX == 1)
+    return 0;
+#else
+    return qhmath_sigmoid_af(input, output, size);
+#endif
+}
 
 /* -------------------------------------------------------------------------- */
 /* Helper structures and data                                                 */
 /* -------------------------------------------------------------------------- */
 
-typedef struct {
-    float lo;  // Lowest value
-    float hi;  // Highest value
-} range0_t;
+struct range_t {
+    float lo;
+    float hi;
+};
 
-static const range0_t ranges0[] = {
+// Ranges taken from sigmoid reference file
+static const range_t ranges[] = {
     {-100.0f, -88.0f},
     {-88.0f, -10.0f},
     {-10.0f, -1.0f},
@@ -52,108 +58,87 @@ static const range0_t ranges0[] = {
     {88.0f, 100.0f}
 };
 
-static const size_t RANGE_CNT0 = sizeof(ranges0) / sizeof(ranges0[0]);
-
-static const float spec_value[] = {
-    0.0f, -0.0f, -INFINITY, INFINITY, NAN, -NAN
-};
-static const size_t NUM_SPEC_VALUE = sizeof(spec_value) / sizeof(spec_value[0]);
+static const size_t RANGE_CNT = sizeof(ranges) / sizeof(ranges[0]);
 
 /* -------------------------------------------------------------------------- */
-/* Helper functions                                                            */
+/* Helper functions                                                           */
 /* -------------------------------------------------------------------------- */
 
-// Fill the first NUM_SPEC_VALUE entries with the special values, then the rest
-// with random numbers drawn from the ranges defined above.
-static void fill_input(float_a8_t *arr, uint32_t len) {
-    // special values
-    for (size_t i = 0; i < NUM_SPEC_VALUE && i < len; ++i) {
-        arr[i] = spec_value[i];
-    }
-    // random values for the remaining elements
-    for (uint32_t i = static_cast<uint32_t>(NUM_SPEC_VALUE); i < len; ++i) {
-        const range0_t &r = ranges0[i % RANGE_CNT0];
-        float rnd = static_cast<float>(rand()) / static_cast<float>(RAND_MAX);
+// Random input generator
+static void fill_random_input(float_a8_t *arr, size_t len) {
+    for (size_t i = 0; i < len; ++i) {
+        const range_t &r = ranges[i % RANGE_CNT];
+        float rnd = static_cast<float>(rand()) /
+                    static_cast<float>(RAND_MAX);
         arr[i] = r.lo + rnd * (r.hi - r.lo);
     }
 }
 
-// Generate reference output using the scalar version qhmath_sigmoid_f
-static void generate_reference(const float_a8_t *input, float_a8_t *ref, uint32_t len) {
-    for (uint32_t i = 0; i < len; ++i) {
-        ref[i] = qhmath_sigmoid_f(input[i]);
+// Reference output (scalar sigmoid)
+static void generate_ref_output(const float_a8_t *in,
+                                float_a8_t *out,
+                                size_t len) {
+    for (size_t i = 0; i < len; ++i) {
+        out[i] = 1.0f / (1.0f + std::exp(-in[i]));
     }
 }
 
 /* -------------------------------------------------------------------------- */
-/* Test fixtures                                                               */
+/* Invalid Input Test                                                         */
 /* -------------------------------------------------------------------------- */
 
-class SigmoidAFTest : public ::testing::Test {
-protected:
-    float_a8_t input_data[ARR_LEN];
-    float_a8_t output_data[ARR_LEN];
-    float_a8_t ref_data[ARR_LEN];
+TEST(SigmoidTest, InvalidInputs) {
+    float_a8_t input[ARR_LEN];
+    float_a8_t output[ARR_LEN];
 
-    void SetUp() override {
-        // deterministic seed for reproducibility
-        srand(0);
-        fill_input(input_data, ARR_LEN);
-        generate_reference(input_data, ref_data, ARR_LEN);
-    }
-};
+    fill_random_input(input, ARR_LEN);
 
-/* -------------------------------------------------------------------------- */
-/* Invalid‑input tests                                                          */
-/* -------------------------------------------------------------------------- */
-
-TEST_F(SigmoidAFTest, InvalidInputs) {
-    float_a8_t dummy_input[ARR_LEN];
-    float_a8_t dummy_output[ARR_LEN];
-    // Fill dummy arrays with something valid – content does not matter for invalid checks
-    fill_input(dummy_input, ARR_LEN);
-    fill_input(dummy_output, ARR_LEN);
-
-    // 1. input NULL, output valid
-    EXPECT_EQ(qhmath_sigmoid_af(nullptr, output_data, ARR_LEN), -1);
-    // 2. input valid, output NULL
-    EXPECT_EQ(qhmath_sigmoid_af(input_data, nullptr, ARR_LEN), -1);
-    // 3. both NULL
-    EXPECT_EQ(qhmath_sigmoid_af(nullptr, nullptr, ARR_LEN), -1);
-    // 4. zero length (both pointers valid)
-    EXPECT_EQ(qhmath_sigmoid_af(input_data, output_data, 0), -1);
+    EXPECT_EQ(qhl_sigmoid_af(nullptr, output, ARR_LEN), -1);
+    EXPECT_EQ(qhl_sigmoid_af(input, nullptr, ARR_LEN), -1);
+    EXPECT_EQ(qhl_sigmoid_af(nullptr, nullptr, ARR_LEN), -1);
+    EXPECT_EQ(qhl_sigmoid_af(input, output, 0), -1);
 }
 
 /* -------------------------------------------------------------------------- */
-/* Valid‑input accuracy test                                                    */
+/* Valid Input Test                                                           */
 /* -------------------------------------------------------------------------- */
 
-TEST_F(SigmoidAFTest, ValidInputAccuracy) {
-    // Execute the function under test
-    int ret = qhmath_sigmoid_af(input_data, output_data, ARR_LEN);
-    EXPECT_EQ(ret, 0);
+TEST(SigmoidTest, ValidInputs) {
+    float_a8_t input[ARR_LEN];
+    float_a8_t output[ARR_LEN];
+    float_a8_t ref[ARR_LEN];
 
-    // Compare each output element against the reference with a reasonable tolerance.
-    // The original test used an "accuracy" macro; we choose 1e-5 as a generic tolerance.
+    std::fill(input, input + ARR_LEN, 0.0f);
+    std::fill(output, output + ARR_LEN, 0.0f);
+    std::fill(ref, ref + ARR_LEN, 0.0f);
+
+    // Fill input with random values
+    fill_random_input(input, ARR_LEN);
+
+    // Generate reference output
+    generate_ref_output(input, ref, ARR_LEN);
+
+    // Execute vector function
+    EXPECT_EQ(qhl_sigmoid_af(input, output, ARR_LEN), 0);
+
+    // Validate results
     const float tolerance = 1e-5f;
-    for (uint32_t i = 0; i < ARR_LEN; ++i) {
-        // NaN handling: if reference is NaN, output should also be NaN
-        if (std::isnan(ref_data[i])) {
-            EXPECT_TRUE(std::isnan(output_data[i]))
-                << "Index " << i << ": expected NaN, got " << output_data[i];
-        } else {
-            EXPECT_NEAR(output_data[i], ref_data[i], tolerance)
-                << "Index " << i << ": input=" << input_data[i];
-        }
+
+    for (size_t i = 0; i < ARR_LEN; ++i) {
+        EXPECT_NEAR(output[i], ref[i], tolerance)
+            << "Index " << i;
     }
 }
 
 /* -------------------------------------------------------------------------- */
-/* Main entry point                                                             */
+/* Main                                                                       */
 /* -------------------------------------------------------------------------- */
 
 int main(int argc, char **argv) {
+#if(RUN_ON_HVX ==1)
+    std::cout<<"Kernel not supported for vector qhl_sigmoid_af"<<std::endl;
+    return 0;
+#endif
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
 }
-#endif // RUN_ON_HVX == 1

@@ -56,7 +56,7 @@ static float generate_ref_output(uint32_t size)
         float v = static_cast<float>(input_arr[i]);
         sum_sq += v * v;
     }
-    return qhmath_sqrt_f(sum_sq);
+    return sqrtf(sum_sq);
 }
 
 TEST(HfVectorNormAhfTest, InvalidInputs)

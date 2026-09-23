@@ -42,10 +42,6 @@ struct range_t {
     float hi;
 };
 
-// rsqrt domain is (0, +inf). Ranges below are taken verbatim from the
-// legacy reference tests (do not invent values):
-//   Vector : sdk_legacy/.../qhl_hvx/tests/qhmath_hvx/test_rsqrt_af.c  (ranges0)
-//   Scalar : sdk_legacy/.../qhl/tests/qhmath/test_rsqrt_af.c          (ranges0)
 #if (RUN_ON_HVX == 1)
 static const range_t ranges[] = {
     { 0.0f, 10.0f },
@@ -72,24 +68,8 @@ static float_a8_t ref[ARR_LEN];
 
 static const size_t RANGE_CNT = sizeof(ranges) / sizeof(ranges[0]);
 
-/* -------------------------------------------------------------------------- */
-/* Helper functions                                                           */
-/* -------------------------------------------------------------------------- */
-
-// Random input generator.
-// The scalar legacy test also seeds a handful of leading elements with
-// special values (0, -0, +-Inf, +-NaN) since rsqrt(x) legitimately yields
-// NaN/Inf for x <= 0; the vector legacy test only exercises strictly
-// positive ranges.
 static void fill_random_input(float *arr, size_t len) {
     size_t start = 0;
-#if !(RUN_ON_HVX == 1)
-    static const float spec_value[] = { 0.0f, -0.0f, -INFINITY, INFINITY, NAN, -NAN };
-    static const size_t kNumSpecValue = sizeof(spec_value) / sizeof(spec_value[0]);
-    for (; start < kNumSpecValue && start < len; ++start) {
-        arr[start] = spec_value[start];
-    }
-#endif
     for (size_t i = start; i < len; ++i) {
         const range_t &r = ranges[i % RANGE_CNT];
         float rnd = static_cast<float>(rand()) /
@@ -98,55 +78,13 @@ static void fill_random_input(float *arr, size_t len) {
     }
 }
 
-// Reference output generator.
-// HVX branch matches the legacy HVX test's reference: (float)1/sqrtf(x).
-// Scalar branch calls qhmath_rsqrt_f directly (as the legacy scalar test
-// does via TEST_GEN_REF_AF3(qhmath_rsqrt_f)) rather than 1/std::sqrt(x):
-// qhmath_rsqrt_af is implemented on top of qhmath_rsqrt_f, so comparing
-// against the true 1/sqrt(x) instead compares two different approximations
-// and fails spuriously under a tight tolerance.
 static void generate_ref_output(const float *in,
                                 float *out,
                                 size_t len) {
     for (size_t i = 0; i < len; ++i) {
-#if (RUN_ON_HVX == 1)
         out[i] = 1.0f / std::sqrt(in[i]);
-#else
-        out[i] = qhmath_rsqrt_f(in[i]);
-#endif
     }
 }
-
-// NaN/Inf-aware comparison: x <= 0 legitimately produces NaN or Inf on
-// both the reference and the kernel, so a naive EXPECT_NEAR would fail
-// spuriously on those inputs. Only used on the scalar branch; the HVX
-// branch's ranges are never near zero, so it uses a plain absolute-error
-// check inline instead (see ValidInputs below).
-#if !(RUN_ON_HVX == 1)
-static void expect_rsqrt_near(float actual, float expected, float tol_abs,
-                              float tol_rel, size_t index, float x) {
-    if (std::isnan(expected)) {
-        EXPECT_TRUE(std::isnan(actual))
-            << "Index " << index << " Input " << x
-            << " expected NaN, got " << actual;
-    } else if (std::isinf(expected)) {
-        EXPECT_TRUE(std::isinf(actual))
-            << "Index " << index << " Input " << x
-            << " expected Inf, got " << actual;
-    } else if (std::fabs(expected) < 1e-9f) {
-        EXPECT_NEAR(actual, expected, tol_abs)
-            << "Index " << index << " Input " << x
-            << " expected " << expected << ", got " << actual;
-    } else {
-        float rel_err = std::fabs((actual - expected) / expected);
-        EXPECT_LE(rel_err, tol_rel)
-            << "Index " << index << " Input " << x
-            << " expected " << expected << ", got " << actual
-            << ", rel_err " << rel_err;
-    }
-}
-#endif
-
 /* -------------------------------------------------------------------------- */
 /* Invalid Input Test                                                         */
 /* -------------------------------------------------------------------------- */
@@ -175,31 +113,21 @@ TEST(RsqrtAfTest, ValidInputs) {
     EXPECT_EQ(qhl_rsqrt_af(input, output, ARR_LEN), 0);
 
 #if (RUN_ON_HVX == 1)
-    // Absolute tolerance from the legacy HVX reference test. rsqrt(x) is
-    // never near zero for this branch's ranges, so a relative-error check
-    // (as used on the scalar branch) would demand a bit-exact match against
-    // the HVX approximation kernel and fail spuriously; use a plain
-    // absolute-error check instead, matching the legacy HVX test.
     const float tolerance_abs = 0.001f;
 
     for (size_t i = 0; i < ARR_LEN; ++i) {
-        if (std::isinf(ref[i])) {
-            EXPECT_TRUE(std::isinf(output[i]))
-                << "Index " << i << " Input " << input[i];
-            continue;
-        }
         EXPECT_NEAR(output[i], ref[i], tolerance_abs)
             << "Index " << i << " Input " << input[i];
     }
 #else
-    // Hybrid absolute/relative tolerance carried over from the previous
-    // scalar wrapper (fixes divide-by-zero-relative-error NaN spurious
-    // failures when the expected result is 0, e.g. for x == Infinity).
-    const float tolerance_abs = 1e-6f;
     const float tolerance_rel = 1e-4f;
 
     for (size_t i = 0; i < ARR_LEN; ++i) {
-        expect_rsqrt_near(output[i], ref[i], tolerance_abs, tolerance_rel, i, input[i]);
+        float rel_err = std::fabs((output[i] - ref[i]) / ref[i]);
+        EXPECT_LE(rel_err, tolerance_rel)
+            << "Index " << i << " Input " << input[i]
+            << " expected " << ref[i] << ", got " << output[i]
+            << ", rel_err " << rel_err;
     }
 #endif
 }

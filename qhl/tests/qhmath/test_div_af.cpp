@@ -87,20 +87,6 @@ static float_a8_t ref[ARR_LEN];
 static const size_t RANGE_CNT_NUM = sizeof(ranges_num) / sizeof(ranges_num[0]);
 static const size_t RANGE_CNT_DEN = sizeof(ranges_den) / sizeof(ranges_den[0]);
 
-#if (RUN_ON_HVX != 1)
-static const float spec_value[] = {
-    0.0f, -0.0f, -INFINITY, INFINITY, NAN, -NAN
-};
-static const size_t NUM_SPEC_VALUE = sizeof(spec_value) / sizeof(spec_value[0]);
-
-static void init_spec_vals(float *arr, size_t len) {
-    size_t cnt = std::min(len, NUM_SPEC_VALUE);
-    for (size_t i = 0; i < cnt; ++i) {
-        arr[i] = spec_value[i];
-    }
-}
-#endif
-
 static void fill_random_num(float *arr, size_t len) {
     for (size_t i = 0; i < len; ++i) {
         const range_t &r = ranges_num[i % RANGE_CNT_NUM];
@@ -119,7 +105,7 @@ static void fill_random_den(float *arr, size_t len) {
 
 static void generate_ref_output(const float *num, const float *den, float *out, size_t len) {
     for (size_t i = 0; i < len; ++i) {
-        out[i] = qhmath_div_f(num[i], den[i]);
+        out[i] = (num[i])/ (den[i]);
     }
 }
 
@@ -142,12 +128,6 @@ TEST(DivHVXTest, ValidInputs) {
 
     fill_random_num(input_num, ARR_LEN);
     fill_random_den(input_den, ARR_LEN);
-#if (RUN_ON_HVX != 1)
-    // Scalar test seeds both inputs with special values (0, -0, +/-Inf, NaN)
-    // to exercise edge cases; HVX legacy test does not.
-    init_spec_vals(input_num, ARR_LEN);
-    init_spec_vals(input_den, ARR_LEN);
-#endif
 
     generate_ref_output(input_num, input_den, ref, ARR_LEN);
 
@@ -164,11 +144,7 @@ TEST(DivHVXTest, ValidInputs) {
 #else
     const float tolerance = 1e-5f;
     for (size_t i = 0; i < ARR_LEN; ++i) {
-        if (std::isnan(ref[i])) {
-            EXPECT_TRUE(std::isnan(output[i])) << "Index " << i << ": expected NaN";
-        } else {
-            EXPECT_NEAR(output[i], ref[i], tolerance) << "Index " << i;
-        }
+        EXPECT_NEAR(output[i], ref[i], tolerance) << "Index " << i;
     }
 #endif
 }

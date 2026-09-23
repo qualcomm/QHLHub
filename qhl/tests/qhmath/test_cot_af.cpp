@@ -1,144 +1,151 @@
-#if RUN_ON_HVX == 1
-int main() { return 0; }
-#else
-/**
- * GoogleTest Migration Notes for test_cot_af.c:
- * -------------------------------------------------
- * Original logic tested qhmath_cot_af with:
- *   - Input generation covering standard range and singularities (near 0, PI)
- *   - Reference implementation using 1.0f / std::tan()
- *   - Error verification using a relative/absolute tolerance
- *
- * Original macros/logic and replacements:
- *   - Random data generation -> fillRandomInput() helper
- *   - Reference loop -> ref_cot_af() static function
- *   - Comparison logic -> GoogleTest ASSERT/EXPECT macros
- *   - Error Handling -> Added explicit check for INF vs INF comparison to prevent NaN diffs
- *
- * Fixes:
- *   - Handled cases where input values close to multiples of PI cause both reference
- *     and optimized kernel to return Infinity. Previously, (Inf - Inf) resulted
- *     in NaN, causing tolerance checks to fail.
- */
+/**=============================================================================
+@file
+    test_cot_af.cpp
+
+@brief
+    Accuracy test for qhmath_cot_af(scalar) function
+
+Copyright (c) 2026 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
 
 #include <gtest/gtest.h>
-#include <cmath>
-#include <vector>
 #include <cstdlib>
-#include <limits>
+#include <cmath>
+#include <algorithm>
 #include <iostream>
-#include "qhmath.h" // Assuming availability in build environment
-
-#ifndef TEST_DATA_CNT
-#define TEST_DATA_CNT 1024
+#if (RUN_ON_HVX!=1)
+#include "qhmath.h"
+#else
+#define float_a8_t __attribute__ ((__aligned__(8))) float      /**< 8-byte aligned float */
 #endif
 
-// Tolerance for floating point comparisons
-static const float TOLERANCE = 1e-4f; // Cotangent can be sensitive near asymptotes
+#ifndef ARR_LEN
+#define ARR_LEN 1000
+#endif
 
-/* Reference implementation: cot(x) = 1 / tan(x) */
-static void ref_cot_af(const float* input, float* output, uint32_t size) {
-    if (!input || !output) return;
-    for (uint32_t i = 0; i < size; ++i) {
-        // Handle explicit 0 to avoid potential div-by-zero exceptions if not masked
-        // though strict IEEE754 defines 1.0/0.0 as Inf.
-        float t = std::tan(input[i]);
-        if (t == 0.0f) {
-            output[i] = std::numeric_limits<float>::infinity();
-        } else {
-            output[i] = 1.0f / t;
-        }
-    }
+/* -------------------------------------------------------------------------- */
+/* Scalar wrapper helper APIs                                                 */
+/* -------------------------------------------------------------------------- */
+
+static int32_t qhl_cot_af(float_a8_t *input, float_a8_t *output, uint32_t size)
+{
+#if (RUN_ON_HVX == 1)
+    return 0;
+#else
+    return qhmath_cot_af(input, output, size);
+#endif
 }
+/* -------------------------------------------------------------------------- */
+/* Helper structures and data                                                 */
+/* -------------------------------------------------------------------------- */
 
-class CotAfTest : public ::testing::Test {
-protected:
-    std::vector<float> input;
-    std::vector<float> output;
-    std::vector<float> ref;
-
-    void SetUp() override {
-        input.resize(TEST_DATA_CNT);
-        output.resize(TEST_DATA_CNT);
-        ref.resize(TEST_DATA_CNT);
-        
-        // Seed for reproducibility
-        std::srand(0x12345678);
-
-        // Generate inputs covering -2PI to +2PI to hit multiple asymptotes
-        const float PI = 3.14159265f;
-        for (uint32_t i = 0; i < TEST_DATA_CNT; ++i) {
-            float r = static_cast<float>(rand()) / static_cast<float>(RAND_MAX);
-            // Range: -2PI to +2PI
-            input[i] = (r * 4.0f * PI) - (2.0f * PI); 
-        }
-        
-        // Inject specific edge cases at indices 0-2 (Close to 0)
-        input[0] = 0.0f;
-        input[1] = 1e-10f; // Very small positive
-        input[2] = -1e-10f; // Very small negative
-    }
+struct range_t {
+    float lo;
+    float hi;
 };
 
-/* 
- * Test for accuracy against 1/tan(x)
- * Includes fix for Inf comparison at singularities
- */
-TEST_F(CotAfTest, AccuracyCheck) {
-    // 1. Run Reference
-    ref_cot_af(input.data(), ref.data(), TEST_DATA_CNT);
+// Ranges taken from cot reference test
+static const range_t ranges[] = {
+    {-128000.0f, -31.4f},
+    {-31.4f, -6.28f},
+    {-6.28f, -3.14f},
+    {-3.14f, 0.0f},
+    {0.0f, 3.14f},
+    {3.14f, 6.28f},
+    {6.28f, 31.4f},
+    {31.4f, 128000.0f}
+};
 
-    // 2. Run DUT (Device Under Test)
-    int32_t status = qhmath_cot_af(input.data(), output.data(), TEST_DATA_CNT);
-    ASSERT_EQ(status, 0) << "qhmath_cot_af returned failure status";
+static const size_t RANGE_CNT = sizeof(ranges) / sizeof(ranges[0]);
 
-    // 3. Verify Results
-    for (uint32_t i = 0; i < TEST_DATA_CNT; ++i) {
-        float val_out = output[i];
-        float val_ref = ref[i];
+/* -------------------------------------------------------------------------- */
+/* Helper functions                                                           */
+/* -------------------------------------------------------------------------- */
 
-        // --- FIX: Handle Infinity cases explicitly ---
-        // cot(x) hits Infinity at k*PI.
-        if (std::isinf(val_out) && std::isinf(val_ref)) {
-            // Check sign: +Inf must match +Inf, -Inf must match -Inf
-            if ((val_out > 0) == (val_ref > 0)) {
-                continue; // Match
-            } else {
-                // Mismatch in sign (e.g., one is +Inf, other is -Inf)
-                EXPECT_TRUE(false) 
-                    << "Sign mismatch for Infinity at index " << i 
-                    << " Input: " << input[i]
-                    << " Output: " << val_out 
-                    << " Ref: " << val_ref;
-                continue;
-            }
-        }
-
-        // Standard difference check
-        float diff = std::abs(val_out - val_ref);
-        
-        // Use relative error for large numbers
-        if (std::abs(val_ref) > 1.0f) {
-            diff /= std::abs(val_ref);
-        }
-
-        EXPECT_LE(diff, TOLERANCE) 
-            << "Mismatch at index " << i << "\n"
-            << "  Input:    " << input[i] << "\n"
-            << "  Output:   " << val_out << "\n"
-            << "  Expected: " << val_ref << "\n"
-            << "  Diff:     " << diff;
+// Random input generator
+static void fill_random_input(float_a8_t *arr, size_t len) {
+    for (size_t i = 0; i < len; ++i) {
+        const range_t &r = ranges[i % RANGE_CNT];
+        float rnd = static_cast<float>(rand()) /
+                    static_cast<float>(RAND_MAX);
+        arr[i] = r.lo + rnd * (r.hi - r.lo);
     }
 }
 
-/* Invalid Input Test */
-TEST_F(CotAfTest, InvalidInputs) {
-    EXPECT_NE(qhmath_cot_af(nullptr, output.data(), TEST_DATA_CNT), 0);
-    EXPECT_NE(qhmath_cot_af(input.data(), nullptr, TEST_DATA_CNT), 0);
+// Reference output using scalar cot
+static void generate_ref_output(const float_a8_t *in,
+                                float_a8_t *out,
+                                size_t len) {
+    for (size_t i = 0; i < len; ++i) {
+        out[i] = 1.0f / std::tan(in[i]);
+    }
 }
 
+/* -------------------------------------------------------------------------- */
+/* Invalid Input Test                                                         */
+/* -------------------------------------------------------------------------- */
+
+TEST(CotTest, InvalidInputs) {
+    float_a8_t input[ARR_LEN];
+    float_a8_t output[ARR_LEN];
+
+    fill_random_input(input, ARR_LEN);
+
+    // NULL input
+    EXPECT_EQ(qhl_cot_af(nullptr, output, ARR_LEN), -1);
+
+    // NULL output
+    EXPECT_EQ(qhl_cot_af(input, nullptr, ARR_LEN), -1);
+
+    // Both NULL
+    EXPECT_EQ(qhl_cot_af(nullptr, nullptr, ARR_LEN), -1);
+
+    // Zero length
+    EXPECT_EQ(qhl_cot_af(input, output, 0), -1);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Valid Input Test                                                           */
+/* -------------------------------------------------------------------------- */
+
+TEST(CotTest, ValidInputs) {
+    float_a8_t input[ARR_LEN];
+    float_a8_t output[ARR_LEN];
+    float_a8_t ref[ARR_LEN];
+
+    // Initialize buffers
+    std::fill(input, input + ARR_LEN, 0.0f);
+    std::fill(output, output + ARR_LEN, 0.0f);
+    std::fill(ref, ref + ARR_LEN, 0.0f);
+
+    // Fill input
+    fill_random_input(input, ARR_LEN);
+
+    // Generate reference
+    generate_ref_output(input, ref, ARR_LEN);
+
+    // Execute vector function
+    EXPECT_EQ(qhl_cot_af(input, output, ARR_LEN), 0);
+
+    // Validate results
+    const float tolerance = 1e-4f;  // relaxed due to singularities
+
+    for (size_t i = 0; i < ARR_LEN; ++i) {
+        EXPECT_NEAR(output[i], ref[i], tolerance)
+            << "Index " << i;
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Main                                                                       */
+/* -------------------------------------------------------------------------- */
+
 int main(int argc, char **argv) {
+#if(RUN_ON_HVX ==1)
+    std::cout<<"Kernel not supported for vector qhl_cot_af"<<std::endl;
+    return 0;
+#endif
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
 }
-#endif // RUN_ON_HVX == 1

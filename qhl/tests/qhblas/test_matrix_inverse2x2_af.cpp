@@ -13,9 +13,6 @@ All Rights Reserved. Qualcomm Proprietary and Confidential.
 #include <cstdlib>
 #include <cmath>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 #if RUN_ON_HVX != 1
 #include "qhmath.h"
 #include "qhblas.h"
@@ -111,6 +108,3 @@ int main(int argc, char **argv)
     return RUN_ALL_TESTS();
 #endif
 }
-#ifdef __cplusplus
-}
-#endif

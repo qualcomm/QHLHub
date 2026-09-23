@@ -56,7 +56,7 @@ static float generate_ref_output(uint32_t size)
     float ref = 0.0f;
     for (uint32_t i = 0; i < size; ++i)
         ref += input_arr[i] * input_arr[i];
-    return qhmath_sqrt_f(ref);
+    return (float)sqrtf(ref);
 }
 
 TEST(FVectorNormAfTest, InvalidInputs)

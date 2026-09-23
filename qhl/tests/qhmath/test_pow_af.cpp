@@ -1,168 +1,180 @@
-#if RUN_ON_HVX == 1
-
-/**
- *=============================================================================
- * @file
- *   test_pow_af.cpp
- *
- * @brief
- *   Minimal GTest wrapper for qhmath_hvx_pow_af (legacy preserved)
- *
- *=============================================================================
- */
-
-#if __HEXAGON_ARCH__ >= 68
+/**=============================================================================
+ @file     test_pow_af.cpp
+ @brief     Accuracy test for qhmath_hvx_pow_af(vector) function
+ Copyright (c) 2026 Qualcomm Technologies Incorporated.
+ All Rights Reserved.
+ Qualcomm Proprietary and Confidential.
+ =============================================================================**/
 
 #include <gtest/gtest.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
-extern "C" {
-#include "qhmath_hvx.h"
-#include <math.h>
-#include "qhblas_test.h"
-}
-
-/*--------------------------------------------------------------------------*/
+#if (RUN_ON_HVX==1)
+    #include "qhmath_hvx.h"
+#endif
+#include "qhmath.h"
+#include <cstdlib>
+#include <cmath>
+#include <algorithm>
 
 #ifndef ARR_LEN
-#define ARR_LEN 256
+#define ARR_LEN 1000
 #endif
 
-static range_float_t ranges0[] =
+/* -------------------------------------------------------------------------- */
+/* Scalar helper wrapper APIs                                                 */
+/* -------------------------------------------------------------------------- */
+
+int32_t qhl_pow_af(float *input_x, float *input_y, float *output, uint32_t size)
 {
-  { -5.0f, -1.0f },
-  { -5.0f, -1.0f },
-  { -1.0f, -0.0f },
-  {  0.0f,  1.0f },
-  {  1.0f,  5.0f },
-  { -5.0f, -0.0f },
-  {  0.0f,  5.0f },
-  {  0.0f,  2.0f },
-  {  2.0f,  5.0f }
-};
-
-static range_float_t ranges1[] =
-{
-  {  3.0f,  3.0f },
-  { -5.0f, -1.0f },
-  { -1.0f, -0.0f },
-  {  0.0f,  1.0f },
-  {  1.0f,  5.0f },
-  {  0.0f,  5.0f },
-  { -5.0f, -0.0f },
-  {  2.0f,  5.0f },
-  {  0.0f,  2.0f }
-};
-
-#define RANGE_CNT0 (sizeof(ranges0)/sizeof(*ranges0))
-#define RANGE_CNT1 (sizeof(ranges1)/sizeof(*ranges1))
-
-static float x_arr[ARR_LEN];
-static float y_arr[ARR_LEN];
-static float output[ARR_LEN];
-static float ref_output[ARR_LEN];
-
-/*--------------------------------------------------------------------------*/
-/* Reference */
-/*--------------------------------------------------------------------------*/
-
-static inline void generate_ref_output(uint32_t size)
-{
-  for (uint32_t i = 0; i < size; ++i)
-  {
-    ref_output[i] = qhmath_pow_f(x_arr[i], y_arr[i]);
-  }
+#if (RUN_ON_HVX==1)
+    return qhmath_hvx_pow_af(input_x, input_y, output, size);
+#else
+    return 0;
+#endif
 }
 
-/*--------------------------------------------------------------------------*/
-/* ✅ Invalid test (pow_af generally doesn't error → just ensure no crash) */
-/*--------------------------------------------------------------------------*/
+/* -------------------------------------------------------------------------- */
+/* Helper structures                                                          */
+/* -------------------------------------------------------------------------- */
 
-TEST(PowAf, RunsWithoutCrash)
-{
-  qhmath_hvx_pow_af(nullptr, nullptr, nullptr, 0);
-  SUCCEED();
-}
+struct range_t {
+    float lo;
+    float hi;
+};
 
-/*--------------------------------------------------------------------------*/
-/* ✅ Accuracy test (FULL legacy behavior restored) */
-/*--------------------------------------------------------------------------*/
+/* base range */
+static const range_t ranges0[] = {
+    { -5.0f, -1.0f },
+    { -5.0f, -1.0f },
+    { -1.0f, -0.0f },
+    {  0.0f,  1.0f },
+    {  1.0f,  5.0f },
+    { -5.0f, -0.0f },
+    {  0.0f,  5.0f },
+    {  0.0f,  2.0f },
+    {  2.0f,  5.0f }
+};
 
-TEST(PowAf, Accuracy)
-{
-  uint32_t pass = 0;
-  uint32_t fail = 0;
-  float tolerance = 0.01f;
+/* exponent range */
+static const range_t ranges1[] = {
+    {  3.0f,  3.0f },
+    { -5.0f, -1.0f },
+    { -1.0f, -0.0f },
+    {  0.0f,  1.0f },
+    {  1.0f,  5.0f },
+    {  0.0f,  5.0f },
+    { -5.0f, -0.0f },
+    {  2.0f,  5.0f },
+    {  0.0f,  2.0f }
+};
 
-  INIT_INPUT_FLOAT(x_arr, ARR_LEN, ranges0, RANGE_CNT0, RAND_MAX);
-  INIT_INPUT_FLOAT(y_arr, ARR_LEN, ranges1, RANGE_CNT1, RAND_MAX);
+static const size_t RANGE_CNT0 = sizeof(ranges0) / sizeof(ranges0[0]);
+static const size_t RANGE_CNT1 = sizeof(ranges1) / sizeof(ranges1[0]);
 
-  generate_ref_output(ARR_LEN);
+// global test arrays
+static float x[ARR_LEN] __attribute__((aligned(128)));
+static float y[ARR_LEN] __attribute__((aligned(128)));
+static float output[ARR_LEN] __attribute__((aligned(128)));
+static float ref[ARR_LEN];
 
-  for (uint32_t len = 1; len <= ARR_LEN; ++len)
-  {
-    memset(output, 0, sizeof(output));
+/* -------------------------------------------------------------------------- */
+/* Helper functions                                                           */
+/* -------------------------------------------------------------------------- */
 
-    qhmath_hvx_pow_af(x_arr, y_arr, output, len);
+static void fill_random_input(float *arr,
+                             size_t len,
+                             const range_t *ranges,
+                             size_t range_cnt) {
+    for (size_t i = 0; i < len; ++i) {
+        const range_t &r = ranges[i % range_cnt];
 
-    for (uint32_t j = 0; j < len; ++j)
-    {
-      float error = ref_output[j] - output[j];
-      if (error < 0) error = -error;
+        float rnd = static_cast<float>(rand()) /
+                    static_cast<float>(RAND_MAX);
 
-      if (error > tolerance)
-      {
-        printf("Error:\tx=%f y=%f out=%.7f ref=%.7f len=%u idx=%u\n",
-               x_arr[j], y_arr[j],
-               output[j], ref_output[j],
-               len, j);
-        ++fail;
-      }
-      else
-      {
-        ++pass;
-      }
+        arr[i] = r.lo + rnd * (r.hi - r.lo);
     }
-  }
-
-  printf("%s (%u passed, %u failed)\n",
-         (fail == 0) ? "PASSED" : "FAILED",
-         pass, fail);
-
-  EXPECT_EQ(fail, 0) << "Failures detected: " << fail;
 }
 
-/*--------------------------------------------------------------------------*/
+static void generate_ref_output(const float *x,
+                                const float *y,
+                                float *out,
+                                size_t len) {
+    for (size_t i = 0; i < len; ++i) {
+        out[i] = pow(x[i], y[i]);
+    }
+}
 
-int main(int argc, char** argv)
+/* -------------------------------------------------------------------------- */
+/* Invalid Input Test                                                         */
+/* -------------------------------------------------------------------------- */
+
+TEST(PowHVXTest, InvalidInputs) {
+    fill_random_input(x, ARR_LEN, ranges0, RANGE_CNT0);
+    fill_random_input(y, ARR_LEN, ranges1, RANGE_CNT1);
+
+    EXPECT_EQ(qhl_pow_af(nullptr, y, output, ARR_LEN), -1);
+    EXPECT_EQ(qhl_pow_af(x, nullptr, output, ARR_LEN), -1);
+    EXPECT_EQ(qhl_pow_af(x, y, nullptr, ARR_LEN), -1);
+    EXPECT_EQ(qhl_pow_af(nullptr, nullptr, output, ARR_LEN), -1);
+    EXPECT_EQ(qhl_pow_af(x, y, output, 0), -1);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Valid Input Test                                                           */
+/* -------------------------------------------------------------------------- */
+
+TEST(PowHVXTest, ValidInputs) {
+    std::fill(x, x + ARR_LEN, 0.0f);
+    std::fill(y, y + ARR_LEN, 0.0f);
+    std::fill(output, output + ARR_LEN, 0.0f);
+    std::fill(ref, ref + ARR_LEN, 0.0f);
+
+    fill_random_input(x, ARR_LEN, ranges0, RANGE_CNT0);
+    fill_random_input(y, ARR_LEN, ranges1, RANGE_CNT1);
+
+    generate_ref_output(x, y, ref, ARR_LEN);
+
+    EXPECT_EQ(qhl_pow_af(x, y, output, ARR_LEN), 0);
+
+    /* relative error is better for pow */
+    for (size_t i = 0; i < ARR_LEN; ++i) {
+        float ref_f = ref[i];
+        float out_f = output[i];
+
+        // negative base + non-integer exponent (ranges0/ranges1 pairing) yields
+        // NaN from the scalar reference; the reference .c harness's NaN
+        // comparison is always false in C, so it silently skips these too.
+        if (std::isnan(ref_f)) {
+            continue;
+        }
+
+        float err = fabsf(out_f - ref_f);
+        float rel = err / (fabsf(ref_f) + 1e-6f);
+
+        EXPECT_LE(rel, 1e-2f)
+            << "Index " << i
+            << " Base " << x[i]
+            << " Exponent " << y[i]
+            << " Output " << out_f
+            << " Ref " << ref_f;
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Main                                                                       */
+/* -------------------------------------------------------------------------- */
+
+int main(int argc, char **argv)
 {
-  ::testing::InitGoogleTest(&argc, argv);
-  return RUN_ALL_TESTS();
-}
-
+    ::testing::InitGoogleTest(&argc, argv);
+#if RUN_ON_HVX == 1
+  #if __HEXAGON_ARCH__ >= 68
+    return RUN_ALL_TESTS();
+  #else
+    std::cout << "HVX float not supported for this architecture\n";
+    return 0;
+  #endif
 #else
-
-#include <gtest/gtest.h>
-#include <stdio.h>
-
-TEST(UnsupportedArch, Runs)
-{
-  printf("HVX float is not supported for this architecture.\n");
-  SUCCEED();
-}
-
-int main(int argc, char** argv)
-{
-  ::testing::InitGoogleTest(&argc, argv);
-  return RUN_ALL_TESTS();
-}
-
+    std::cout << "No scalar kernel supported for qhl_pow_af\n";
+    return 0;
 #endif
-
-#else
-
-int main() { return 0; }
-
-#endif // RUN_ON_HVX == 1
+}

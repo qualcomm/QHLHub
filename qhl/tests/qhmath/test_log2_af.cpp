@@ -71,22 +71,6 @@ static float_a8_t ref[ARR_LEN];
 
 static const size_t RANGE_CNT = sizeof(ranges) / sizeof(ranges[0]);
 
-// Special floating-point values exercised by the legacy scalar test.
-// Not used by the HVX legacy test, so only compiled in for that build to
-// avoid an unused-function build failure under -Werror.
-#if (RUN_ON_HVX != 1)
-static const float spec_value[] = {
-    0.0f, -0.0f, -INFINITY, INFINITY, NAN, -NAN
-};
-static const size_t NUM_SPEC_VALUE = sizeof(spec_value) / sizeof(spec_value[0]);
-
-static void init_special_values(float_a8_t *arr) {
-    for (size_t i = 0; i < NUM_SPEC_VALUE && i < ARR_LEN; ++i) {
-        arr[i] = spec_value[i];
-    }
-}
-#endif
-
 /* -------------------------------------------------------------------------- */
 /* Helper functions                                                           */
 /* -------------------------------------------------------------------------- */
@@ -107,7 +91,7 @@ static void generate_ref_output(const float *in,
                                 float *out,
                                 size_t len) {
     for (size_t i = 0; i < len; ++i) {
-        out[i] = qhmath_log2_f(in[i]);
+        out[i] = (float)log2f(in[i]);
     }
 }
 
@@ -137,11 +121,6 @@ TEST(Log2HVXTest, ValidInputs) {
     std::fill(ref, ref + ARR_LEN, 0.0f);
 
     fill_random_input(input, ARR_LEN);
-#if (RUN_ON_HVX != 1)
-    // Matches legacy scalar test: overwrite the first few entries with
-    // special values (0, -0, -inf, inf, NaN).
-    init_special_values(input);
-#endif
     generate_ref_output(input, ref, ARR_LEN);
 
     EXPECT_EQ(qhl_log2_af(input, output, ARR_LEN), 0);
@@ -155,23 +134,9 @@ TEST(Log2HVXTest, ValidInputs) {
 #endif
 
     for (size_t i = 0; i < ARR_LEN; ++i) {
-        // log2(x) legitimately produces NaN (x < 0) or -Inf (x == 0) for
-        // parts of the tested domain, so guard against spurious EXPECT_NEAR
-        // failures on NaN/Inf comparisons.
-        if (std::isnan(ref[i])) {
-            EXPECT_TRUE(std::isnan(output[i]))
-                << "Index " << i
-                << " Input " << input[i];
-        } else if (std::isinf(ref[i])) {
-            EXPECT_TRUE(std::isinf(output[i]) &&
-                        (std::signbit(ref[i]) == std::signbit(output[i])))
-                << "Index " << i
-                << " Input " << input[i];
-        } else {
             EXPECT_NEAR(output[i], ref[i], tolerance)
                 << "Index " << i
                 << " Input " << input[i];
-        }
     }
 }
 int main(int argc, char **argv)

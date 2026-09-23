@@ -14,14 +14,9 @@ All Rights Reserved. Qualcomm Proprietary and Confidential.
 #include <cstring>
 
 #if RUN_ON_HVX != 1
-#ifdef __cplusplus
-extern "C" {
-#endif
+
 #include "qhmath.h"
 #include "qhblas.h"
-#ifdef __cplusplus
-}
-#endif
 
 static int32_t qhl_h_vector_norm_ah(int16_a8_t *input, int32_t *output, uint32_t size) {
     return qhblas_h_vector_norm_ah(input, output, size);
@@ -61,7 +56,7 @@ static void generate_ref_output(uint32_t size)
     for (uint32_t i = 0; i < size; ++i)
         acc += static_cast<int64_t>(input_arr[i]) * static_cast<int64_t>(input_arr[i]);
     acc <<= 1;
-    float norm_f = qhmath_sqrt_f(static_cast<float>(acc) / 2147483648.0f)
+    float norm_f = sqrtf(static_cast<float>(acc) / 2147483648.0f)
                    * static_cast<float>(1 << 16);
     int32_t result = static_cast<int32_t>(norm_f);
     if ((norm_f - result) >= 0.5f) ++result;

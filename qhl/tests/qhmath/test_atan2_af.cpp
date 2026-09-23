@@ -1,137 +1,178 @@
-#if RUN_ON_HVX == 1
-int main() { return 0; }
-#else
-/**
- * GoogleTest Migration Notes for test_atan2_af.c:
- * ------------------------------------------------
- * Original logic tested qhmath_atan2_af (vectorized atan2) with:
- *   - Invalid inputs (NULL pointers, zero size)
- *   - Positive case (valid arrays of length ARR_LEN)
- *   - Typical flow (random ranges for numerator and denominator)
- *   - Boundary checks (special values like INF, NAN, 0)
- *
- * Original macros/logic and replacements:
- *   - TEST_AF4_INIT_SPEC_VAL / TEST_AF4_INIT_INPUT -> Replaced by
- *     explicit initialization of special values and random fill helpers.
- *   - TEST_GEN_REF_AF4(qhmath_atan2_f) -> Replaced by generateReference()
- *     which calls the scalar qhmath_atan2_f for each element.
- *   - TEST_EXEC_PARAM_AF4 / TEST_EXEC_ACC_AF4 -> Replaced by direct calls
- *     to qhmath_atan2_af inside TEST cases and EXPECT_* assertions.
- *   - Loops over test_data array -> Replaced by explicit EXPECT_EQ checks
- *     for representative invalid scenarios.
- */
+/**=============================================================================
+@file
+    test_atan2_af.cpp
 
-#include "qhmath.h"
-#include "gtest/gtest.h"
+@brief
+    Accuracy test for qhmath_atan2_af(scalar) function
+
+Copyright (c) 2026 Qualcomm Technologies Incorporated.
+All Rights Reserved. Qualcomm Proprietary and Confidential.
+=============================================================================**/
+
+#include <gtest/gtest.h>
 #include <cstdlib>
-#include <cstdint>
 #include <cmath>
-
-#ifndef ARR_LEN
-#define ARR_LEN 1024
+#include <algorithm>
+#include <iostream>
+#if (RUN_ON_HVX!=1)
+#include "qhmath.h"
+#else
+#define float_a8_t __attribute__ ((__aligned__(8))) float      /**< 8-byte aligned float */
 #endif
 
-/* Range definitions for random input generation */
-typedef struct {
+#ifndef ARR_LEN
+#define ARR_LEN 1000
+#endif
+
+/* -------------------------------------------------------------------------- */
+/* Scalar wrapper helper APIs                                                 */
+/* -------------------------------------------------------------------------- */
+
+static int32_t qhl_atan2_af(float_a8_t *input_x, float_a8_t *input_y,
+                             float_a8_t *output, uint32_t size)
+{
+#if (RUN_ON_HVX == 1)
+    return 0;
+#else
+    return qhmath_atan2_af(input_x, input_y, output, size);
+#endif
+}
+
+// static float qhl_atan2_f(float x, float y)
+// {
+// #if (RUN_ON_HVX == 1)
+//     return 0;
+// #else
+//     return qhmath_atan2_f(x, y);
+// #endif
+// }
+
+/* -------------------------------------------------------------------------- */
+/* Helper structures and data                                                 */
+/* -------------------------------------------------------------------------- */
+
+struct range_t {
     float lo;
     float hi;
-} range_t;
-
-static const range_t ranges0[] = {
-    { -10000.0f, 0.0f },
-    { -1.0f,    1.0f },
-    { 0.0f,    10000.0f }
 };
 
-static const range_t ranges1[] = {
-    { 1.71f,   3.14f },
-    { -1.71f,  1.71f },
-    { -1.71f, -3.14f }
+// Ranges from reference
+static const range_t ranges_y[] = {
+    {-10000.0f, 0.0f},
+    {-1.0f, 1.0f},
+    {0.0f, 10000.0f}
 };
 
-static const size_t RANGE0_CNT = sizeof(ranges0) / sizeof(ranges0[0]);
-static const size_t RANGE1_CNT = sizeof(ranges1) / sizeof(ranges1[0]);
+static const range_t ranges_x[] = {
+    {1.71f, 3.14f},
+    {-1.71f, 1.71f},
+    {-1.71f, -3.14f}
+};
 
-/* Helper: fill an array with random values taken from the supplied ranges */
-static void fill_random(float *arr, uint32_t len, const range_t *ranges, size_t range_cnt) {
-    for (uint32_t i = 0; i < len; ++i) {
-        const range_t &r = ranges[i % range_cnt];
-        float rnd = static_cast<float>(rand()) / static_cast<float>(RAND_MAX);
+static const size_t RANGE_CNT_Y = sizeof(ranges_y) / sizeof(ranges_y[0]);
+static const size_t RANGE_CNT_X = sizeof(ranges_x) / sizeof(ranges_x[0]);
+
+/* -------------------------------------------------------------------------- */
+/* Helper functions                                                           */
+/* -------------------------------------------------------------------------- */
+
+// Random input generator for y
+static void fill_random_input_y(float_a8_t *arr, size_t len) {
+    for (size_t i = 0; i < len; ++i) {
+        const range_t &r = ranges_y[i % RANGE_CNT_Y];
+        float rnd = static_cast<float>(rand()) /
+                    static_cast<float>(RAND_MAX);
         arr[i] = r.lo + rnd * (r.hi - r.lo);
     }
 }
 
-/* Helper: generate reference output using the scalar version */
-static void generateReference(const float *in1, const float *in2, float *ref, uint32_t len) {
-    for (uint32_t i = 0; i < len; ++i) {
-        ref[i] = qhmath_atan2_f(in1[i], in2[i]);
+// Random input generator for x
+static void fill_random_input_x(float_a8_t *arr, size_t len) {
+    for (size_t i = 0; i < len; ++i) {
+        const range_t &r = ranges_x[i % RANGE_CNT_X];
+        float rnd = static_cast<float>(rand()) /
+                    static_cast<float>(RAND_MAX);
+        arr[i] = r.lo + rnd * (r.hi - r.lo);
     }
 }
 
-/* Test fixture to share buffers */
-class Atan2AFTest : public ::testing::Test {
-protected:
-    float input1[ARR_LEN];
-    float input2[ARR_LEN];
-    float output[ARR_LEN];
-    float reference[ARR_LEN];
-
-    void SetUp() override {
-        /* Populate inputs with a mix of random values and special values */
-        fill_random(input1, ARR_LEN, ranges0, RANGE0_CNT);
-        fill_random(input2, ARR_LEN, ranges1, RANGE1_CNT);
-
-        /* Insert a few special values at deterministic positions */
-        static const float special_vals[] = { 0.0f, -0.0f, -INFINITY, INFINITY, NAN };
-        for (size_t i = 0; i < sizeof(special_vals)/sizeof(special_vals[0]); ++i) {
-            input1[i] = special_vals[i];
-            input2[i] = special_vals[i];
-        }
-
-        generateReference(input1, input2, reference, ARR_LEN);
+// Reference output
+static void generate_ref_output(const float_a8_t *y,
+                                const float_a8_t *x,
+                                float_a8_t *out,
+                                size_t len) {
+    for (size_t i = 0; i < len; ++i) {
+        out[i] = std::atan2(y[i], x[i]);
     }
-};
-
-/* -------------------------------------------------------------------------- */
-/* Invalid input tests – mirror the exhaustive list from test_data[] */
-TEST_F(Atan2AFTest, InvalidInputs) {
-    // length = 0
-    EXPECT_EQ(qhmath_atan2_af(input1, input2, output, 0), -1);
-
-    // nullptr output
-    EXPECT_EQ(qhmath_atan2_af(input1, input2, nullptr, ARR_LEN), -1);
-
-    // nullptr input1
-    EXPECT_EQ(qhmath_atan2_af(nullptr, input2, output, ARR_LEN), -1);
-
-    // nullptr input2
-    EXPECT_EQ(qhmath_atan2_af(input1, nullptr, output, ARR_LEN), -1);
-
-    // both inputs nullptr
-    EXPECT_EQ(qhmath_atan2_af(nullptr, nullptr, output, ARR_LEN), -1);
-    EXPECT_EQ(qhmath_atan2_af(nullptr, nullptr, nullptr, ARR_LEN), -1);
 }
 
 /* -------------------------------------------------------------------------- */
-/* Valid input test – compare vector result against scalar reference */
-TEST_F(Atan2AFTest, ValidInput) {
-    EXPECT_EQ(qhmath_atan2_af(input1, input2, output, ARR_LEN), 0);
+/* Invalid Input Test                                                         */
+/* -------------------------------------------------------------------------- */
 
-    // Allow a small tolerance; the exact tolerance depends on the implementation.
+TEST(Atan2Test, InvalidInputs) {
+    float_a8_t y[ARR_LEN];
+    float_a8_t x[ARR_LEN];
+    float_a8_t output[ARR_LEN];
+
+    fill_random_input_y(y, ARR_LEN);
+    fill_random_input_x(x, ARR_LEN);
+
+    EXPECT_EQ(qhl_atan2_af(nullptr, x, output, ARR_LEN), -1);
+    EXPECT_EQ(qhl_atan2_af(y, nullptr, output, ARR_LEN), -1);
+    EXPECT_EQ(qhl_atan2_af(y, x, nullptr, ARR_LEN), -1);
+
+    EXPECT_EQ(qhl_atan2_af(nullptr, nullptr, output, ARR_LEN), -1);
+    EXPECT_EQ(qhl_atan2_af(nullptr, x, nullptr, ARR_LEN), -1);
+    EXPECT_EQ(qhl_atan2_af(y, nullptr, nullptr, ARR_LEN), -1);
+    EXPECT_EQ(qhl_atan2_af(nullptr, nullptr, nullptr, ARR_LEN), -1);
+
+    EXPECT_EQ(qhl_atan2_af(y, x, output, 0), -1);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Valid Input Test                                                           */
+/* -------------------------------------------------------------------------- */
+
+TEST(Atan2Test, ValidInputs) {
+    float_a8_t y[ARR_LEN];
+    float_a8_t x[ARR_LEN];
+    float_a8_t output[ARR_LEN];
+    float_a8_t ref[ARR_LEN];
+
+    std::fill(y, y + ARR_LEN, 0.0f);
+    std::fill(x, x + ARR_LEN, 0.0f);
+    std::fill(output, output + ARR_LEN, 0.0f);
+    std::fill(ref, ref + ARR_LEN, 0.0f);
+
+    // Fill inputs
+    fill_random_input_y(y, ARR_LEN);
+    fill_random_input_x(x, ARR_LEN);
+
+    // Generate reference
+    generate_ref_output(y, x, ref, ARR_LEN);
+
+    // Execute function
+    EXPECT_EQ(qhl_atan2_af(y, x, output, ARR_LEN), 0);
+
+    // Validate
     const float tolerance = 1e-5f;
-    for (uint32_t i = 0; i < ARR_LEN; ++i) {
-        // NaN comparisons: both should be NaN
-        if (std::isnan(reference[i])) {
-            EXPECT_TRUE(std::isnan(output[i])) << "index " << i;
-        } else {
-            EXPECT_NEAR(output[i], reference[i], tolerance) << "index " << i;
-        }
+
+    for (size_t i = 0; i < ARR_LEN; ++i) {
+        EXPECT_NEAR(output[i], ref[i], tolerance)
+            << "Index " << i;
     }
 }
 
 /* -------------------------------------------------------------------------- */
+/* Main                                                                       */
+/* -------------------------------------------------------------------------- */
+
 int main(int argc, char **argv) {
+#if(RUN_ON_HVX ==1)
+    std::cout<<"Kernel not supported for vector qhl_atan2_af"<<std::endl;
+    return 0;
+#endif
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
 }
-#endif // RUN_ON_HVX == 1

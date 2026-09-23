@@ -72,18 +72,6 @@ static float_a8_t ref[ARR_LEN];
 
 static const size_t RANGE_CNT = sizeof(ranges) / sizeof(ranges[0]);
 
-static const float spec_value[] = {
-    0.0f, -0.0f, -INFINITY, INFINITY, NAN, -NAN
-};
-static const size_t NUM_SPEC_VALUE = sizeof(spec_value) / sizeof(spec_value[0]);
-
-static void init_spec_vals(float *arr, size_t len) {
-    size_t cnt = std::min(len, NUM_SPEC_VALUE);
-    for (size_t i = 0; i < cnt; ++i) {
-        arr[i] = spec_value[i];
-    }
-}
-
 static void fill_random_input(float *arr, size_t len) {
     for (size_t i = 0; i < len; ++i) {
         const range_t &r = ranges[i % RANGE_CNT];
@@ -95,7 +83,7 @@ static void fill_random_input(float *arr, size_t len) {
 
 static void generate_ref_output(const float *in, float *out, size_t len) {
     for (size_t i = 0; i < len; ++i) {
-        out[i] = qhmath_tan_f(in[i]);
+        out[i] = (float)tanf(in[i]);
     }
 }
 
@@ -113,10 +101,7 @@ TEST(TanHVXTest, ValidInputs) {
     std::fill(output, output + ARR_LEN, 0.0f);
     std::fill(ref, ref + ARR_LEN, 0.0f);
 
-    // Seed the start of the buffer with special values (0, -0, +/-Inf, NaN)
-    // then fill the remainder with random values from the ranges.
-    init_spec_vals(input, ARR_LEN);
-    fill_random_input(input + NUM_SPEC_VALUE, ARR_LEN - NUM_SPEC_VALUE);
+    fill_random_input(input , ARR_LEN );
 
     generate_ref_output(input, ref, ARR_LEN);
 

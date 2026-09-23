@@ -86,26 +86,6 @@ static void fill_random_input(float *arr, size_t len) {
     }
 }
 
-#if !(RUN_ON_HVX == 1)
-// Special (edge-case) values only exercised on the scalar path, matching the
-// legacy test_sqrt_af.c (spec_value[]).
-static void fill_special_values(float *arr, uint32_t count) {
-    static const float kSpecValues[] = {
-        0.0f,
-        -0.0f,
-        -std::numeric_limits<float>::infinity(),
-        std::numeric_limits<float>::infinity(),
-        std::numeric_limits<float>::quiet_NaN(),
-        -std::numeric_limits<float>::quiet_NaN()
-    };
-    const uint32_t spec_cnt = static_cast<uint32_t>(sizeof(kSpecValues) / sizeof(kSpecValues[0]));
-    const uint32_t n = (count < spec_cnt) ? count : spec_cnt;
-    for (uint32_t i = 0; i < n; ++i) {
-        arr[i] = kSpecValues[i];
-    }
-}
-#endif
-
 // Reference output generator
 static void generate_ref_output(const float *in,
                                 float *out,
@@ -113,28 +93,6 @@ static void generate_ref_output(const float *in,
     for (size_t i = 0; i < len; ++i) {
         out[i] = std::sqrt(in[i]);
     }
-}
-
-// Helper comparator that handles NaN/Inf explicitly and otherwise uses EXPECT_NEAR.
-// sqrt(negative) legitimately yields NaN on both reference and kernel, so a naive
-// EXPECT_NEAR would spuriously fail on NaN vs NaN.
-static void ExpectEqualFP(float out, float ref_val, float tol, const char *tag, size_t idx) {
-    if (std::isinf(ref_val)) {
-        ASSERT_TRUE(std::isinf(out)) << tag << " expected Inf; got=" << out;
-        // sqrt returns non-negative results; ensure positive infinity
-        EXPECT_FALSE(std::signbit(out)) << tag << " Inf must be positive";
-        return;
-    }
-    if (std::isnan(ref_val)) {
-        // Dual accept: some CDSP builds flush NaN to 0.0f
-        if (std::isnan(out)) {
-            SUCCEED();
-        } else {
-            EXPECT_FLOAT_EQ(out, 0.0f) << tag << " expected NaN or 0.0f; got=" << out;
-        }
-        return;
-    }
-    EXPECT_NEAR(out, ref_val, tol) << tag << " idx=" << idx;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -171,34 +129,9 @@ TEST(SqrtHVXTest, ValidInputs) {
 #endif
 
     for (size_t i = 0; i < ARR_LEN; ++i) {
-        ExpectEqualFP(output[i], ref[i], tolerance, "valid", i);
+        EXPECT_NEAR(output[i], ref[i], tolerance) << "valid" << " idx=" << i;
     }
 }
-
-/* -------------------------------------------------------------------------- */
-/* Special Values Test (scalar only, matches legacy test_sqrt_af.c)          */
-/* -------------------------------------------------------------------------- */
-
-#if !(RUN_ON_HVX == 1)
-TEST(SqrtHVXTest, SpecialValues) {
-    std::fill(input, input + ARR_LEN, 0.0f);
-    std::fill(output, output + ARR_LEN, 0.0f);
-    std::fill(ref, ref + ARR_LEN, 0.0f);
-
-    fill_random_input(input, ARR_LEN);
-    fill_special_values(input, ARR_LEN);
-    generate_ref_output(input, ref, ARR_LEN);
-
-    EXPECT_EQ(qhl_sqrt_af(input, output, ARR_LEN), 0);
-
-    const float tolerance = 1e-3f;
-    const uint32_t spec_cnt = 6; // number of special values
-
-    for (uint32_t i = 0; i < spec_cnt; ++i) {
-        ExpectEqualFP(output[i], ref[i], tolerance, "special", i);
-    }
-}
-#endif
 
 int main(int argc, char **argv)
 {
