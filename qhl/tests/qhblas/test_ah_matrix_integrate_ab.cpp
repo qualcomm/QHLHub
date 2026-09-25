@@ -9,7 +9,7 @@ All Rights Reserved. Qualcomm Proprietary and Confidential.
 #include <cstdlib>
 #include <vector>
 
-#if RUN_ON_HVX == 1
+#if RUN_ON_HVX == 1 
 #include "qhblas_hvx.h"
 #endif
 
