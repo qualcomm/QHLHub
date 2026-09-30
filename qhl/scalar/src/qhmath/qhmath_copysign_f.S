@@ -1,38 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_copysign_f.S
-
-@brief
-    Composes a floating-point value with the magnitude of x and the sign of y.
-
-    Function prototype
-        
-        float qhmath_copysign_f(float x, float y);
-
-    Reference C code
-
-        float qhmath_copysign_f(float x, float y)
-        {
-            typedef union
-            {
-                float f;
-                struct
-                {
-                    unsigned int : 31;
-                    unsigned int s : 1;
-                };
-                unsigned int u;
-            } fu_t;
-
-            ((fu_t *)&x)->s = ((fu_t *)&y)->s;
-
-            return (x);
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

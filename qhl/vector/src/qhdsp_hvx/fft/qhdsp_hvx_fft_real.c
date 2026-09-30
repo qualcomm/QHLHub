@@ -1,14 +1,7 @@
-/**=============================================================================
-@file
-   qhdsp_hvx_fft_real.c
-
-@brief
-   HVX implementation of real FFT in C.
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include "qhdsp_hvx.h"
 #include "qhdsp_hvx_fft_internal.h"
 #include "hvx_fft_common.h"

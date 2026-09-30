@@ -1,14 +1,7 @@
-/**=============================================================================
-@file
-   qhdsp_fft_internal.c
-
-@brief
-   Common routines used internally in C implementations of FFT.
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include "qhdsp_fft_internal.h"
 
 int32_t bitrev(int32_t x, int32_t bits)

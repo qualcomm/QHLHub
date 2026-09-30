@@ -1,21 +1,7 @@
-
-/**=============================================================================
-@file
-   bench_abs_ah.c
-
-@brief
-   Benchmark for qhmath_abs_ah: absolute value on int16 array.
-
-   Reports per-call and per-element metrics:
-     CPC  - cycles per call
-     CPM  - cycles per element  (CPC / ARR_LEN)
-     USPC - microseconds per call
-     USPM - microseconds per element  (USPC / ARR_LEN)
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>

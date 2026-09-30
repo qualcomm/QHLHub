@@ -1,24 +1,7 @@
-/**=============================================================================
-@file
-    qhdsp_hvx_lms_ahf.c
-
-@brief
-    Performs adaptive filter with least mean square (LMS) algorithm.
-
-    Function prototype
-        int16_t qhdsp_hvx_lms_ahf(__fp16 *input, __fp16 *ydes,
-                                  __fp16 *rate, uint32_t taps,
-                                  __fp16 *states, __fp16 *coeffs,
-                                  __fp16 *error, __fp16 *output,
-                                  uint32_t length);
-
-@note
-    States and coeffs have to be taps size and aligned to VLEN bytes.
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68 && __HVX_ARCH__ < 79
 
 #include <stddef.h>

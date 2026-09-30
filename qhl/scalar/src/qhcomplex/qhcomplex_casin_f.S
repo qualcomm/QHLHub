@@ -1,35 +1,7 @@
-/**=============================================================================
-@file
-    qhcomplex_casin_f.S
-
-@brief
-    Computes the complex arcsin of z.
-
-    Function prototype
-
-        float complex qhcomplex_cabs_f(float complex z)
-
-    Reference C code
-
-        float complex casinf(float complex z)
-        {
-            float complex w;
-            float x, y;
-
-            x = crealf(z);
-            y = cimagf(z);
-            w = CMPLXF(1.0 - (x - y)*(x + y), -2.0*x*y);
-            float complex r = clogf(CMPLXF(-y, x) + csqrtf(w));
-            return CMPLXF(cimagf(r), -crealf(r));
-        }
-
-@note
-    Reference C code obtained from musl library.
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
 .p2align 2

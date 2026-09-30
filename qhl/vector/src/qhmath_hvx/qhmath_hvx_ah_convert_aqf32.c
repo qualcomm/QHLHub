@@ -1,18 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_hvx_ah_convert_aqf32.c
-
-@brief
-    Convert qfloat32 values to 16-bit integers using HVX instructions
-    Function: qf32 -> int16
-
-    Function takes an input array of qflaot32 values  and convert them to
-    an output array of int16 values.
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68
 
 #include "qhmath_hvx.h"

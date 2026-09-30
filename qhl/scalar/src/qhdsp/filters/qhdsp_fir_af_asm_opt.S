@@ -1,15 +1,7 @@
-/* ================================================================================ *
-     ALGORITHM
-       BLock fir - real coeficients and data.
-
-     OPTIMIZATIONS
-       Unroll filter loop by 2 and filter 4 streams at once, so unroll outer loop by 4.
-
-     RESTRICTIONS
-       Taps must be multiple of 2. If odd taps needed pad with 0.
-       Ptrs to data (input and output) and coefficients must be aligned to 8bytes.
-       Note: Coeffs are read from the end in this optimised implementation.
- */
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if 0
 void bkfir_ci(float *in, float *coefs, float * out, int ntaps, int nsamps)
 {

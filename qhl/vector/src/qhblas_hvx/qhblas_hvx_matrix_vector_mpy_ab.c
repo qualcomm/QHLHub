@@ -1,22 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_hvx_matrix_vector_mpy_ab.c
-
-@brief
-    HVX function that calculates product of 8-bit input matrix and 8-bit input 
-    vector and stores the result in the 8-bit output vector.
-
-    Function prototype
-        int32_t qhblas_hvx_matrix_vector_mpy_ab(int8_t *input_matrix,
-                                                   int8_t *input_vector,
-                                                   int8_t *output, 
-                                                   uint32_t m,
-                                                   uint32_t n)
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stddef.h>
 #include <stdio.h>
 #include "hvx_internal.h"

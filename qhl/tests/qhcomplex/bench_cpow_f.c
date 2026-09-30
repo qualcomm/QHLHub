@@ -1,14 +1,7 @@
-/**=============================================================================
-@file
-    bench_cpow_f.c
-
-@brief
-    Benchmark of qhcomplex_cpow_f function.
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stdio.h>
 #include <stdlib.h>
 

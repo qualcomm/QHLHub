@@ -1,32 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_log10_h.S
-
-@brief
-    Computes base 10 logarithm for 16-bit fixed-point type as input argument.
-    Input argument is 16-bit fixed-point Q0 format. Output is 16-bit fixed-point
-    Q5.11 unsigned format.
-
-    Function prototype
-
-        uint16_t qhmath_log10_h(uint16_t x)
-
-    Reference C code
-
-        uint16_t qhmath_log10_h(uint16_t x)
-        {
-            int16_t y;
-            // inline qhmath_log2(x)
-            y = qhmath_log2(x);
-            // Scale with base 10 logarithm of 2
-            y = y * LOG10_2;
-            return  y >> 11;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

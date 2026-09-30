@@ -1,19 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_hvx_vector_add_aqf32.c
-
-@brief
-    HVX function that calculates element-wise sum of two 32-bit qfloat
-    input vectors and stores the result in the 32-bit qfloat output vector.
-
-    Function prototype
-        int32_t qhblas_hvx_vector_add_aqf32(qf32_t *input_1, qf32_t *input_2,
-                                          qf32_t *output, uint32_t size);
-
-Copyright (c) 2021 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68
 
 #include <stddef.h>

@@ -1,40 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_f_vector_norm_af.S
-
-@brief
-    Calculates Euclid norm of float input vector.
-
-    Function prototype
-
-        int32_t qhblas_f_vector_norm_af(float_a8_t *input, float *output, uint32_t size);
-
-    Reference C code
-
-        int32_t qhblas_f_vector_norm_af(float_a8_t *input, float *output, uint32_t size)
-        {
-            if ((input == NULL) || (output == NULL) || (size == 0))
-            {
-                return -1;
-            }
-
-            float norm = 0;
-            
-            for (uint32_t i = 0; i < size; ++i)
-            {
-                norm += input[i] * input[i];
-            }
-
-            norm = sqrtf(norm);
-            *output = norm;
-            
-            return 0;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

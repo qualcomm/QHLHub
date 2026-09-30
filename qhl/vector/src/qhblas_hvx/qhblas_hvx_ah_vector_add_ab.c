@@ -1,19 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_hvx_ah_vector_add_ab.c
-
-@brief
-    HVX function that calculates element-wise sum of two 8-bit input vectors
-    and stores the result in the 16-bit output vector.
-
-    Function prototype
-        int32_t qhblas_hvx_ah_vector_add_ab(int8_t *input_1, int8_t *input_2,
-                                            int16_t *output, uint32_t size);
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stddef.h>
 #include "hvx_internal.h"
 

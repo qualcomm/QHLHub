@@ -1,18 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_hvx_b_vector_self_max_ab.c
-
-@brief
-    HVX function that calculates maximum element of 8-bit input vector.
-
-    Function prototype
-        int32_t qhblas_hvx_b_vector_self_max_ab(int8_t *input, int8_t *maximum,
-                                              uint32_t size);
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stddef.h>
 #include "hvx_internal.h"
 

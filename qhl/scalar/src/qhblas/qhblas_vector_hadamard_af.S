@@ -1,38 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_vector_hadamard_af.S
-
-@brief
-    Calculates Hadamard product, i.e element-wise multiplication, of two float
-    input vectors and stores the result in the output vector.
-
-    Function prototype
-        
-        int32_t qhblas_vector_hadamard_af(float_a8_t *input_1, float_a8_t *input_2,
-                                          float_a8_t *output, uint32_t size);
-
-    Reference C code
-        
-        int32_t qhblas_vector_hadamard_af(float_a8_t *input_1, float_a8_t *input_2,
-                                          float_a8_t *output, uint32_t size)
-        {
-            if ((input_1 == NULL) || (input_2 == NULL) || (output == NULL) || (size == 0))
-            {
-                return -1;
-            }
-
-            for (uint32_t i = 0; i < size; ++i)
-            {
-                output[i] = input_1[i] * input_2[i];
-            }
-
-            return 0;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

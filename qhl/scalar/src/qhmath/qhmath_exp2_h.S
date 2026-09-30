@@ -1,46 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_exp2_h.S
-
-@brief
-    Computes the 2 raised to the given argument in fixed-point.
-    Input argument is in Q4.11 signed fixed-point.
-    Output is in Q16.16 unsigned fixed-point format.
-
-    Function prototype
-
-        uint32_t qhmath_exp2_h(int16_t x)
-
-   Reference C code
-
-        uint32_t qhmath_exp2_h(int16_t x)
-        {
-            uint64_t y;
-            int32_t shift_result;
-            int32_t x_1 = x << 5; // Adapt for Q16 format
-            uint64_t k = (((uint32_t)x_1 & FractionMask_1) << 14);
-
-            // Compute polynomial approximation
-            y = ((uint64_t) ((uint64_t) C5_Q30 * k) >> 30);
-            y  = ((uint64_t) (((uint64_t) k) * ((uint64_t) y + C4_Q30))>>30);
-            y = ((uint64_t)((uint64_t) k * ((uint64_t) y + C3_Q30))>>30);
-            y = ((uint64_t)((uint64_t)  k * (y + C2_Q30))>> 30);
-            y = ((uint64_t)((uint64_t)  k * (y + C1_Q30))>> 30);
-            y = (y + C0_Q30);
-
-            uint32_t int_part = x >> Q11_IN_FMT;
-
-            shift_result = 14 - int_part;
-
-            y = ((shift_result >= 0) ? (y >> shift_result):(y << (-shift_result)));
-
-            return (uint32_t) y;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

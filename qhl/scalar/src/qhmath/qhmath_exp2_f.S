@@ -1,45 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_exp2_f.S
-
-@brief
-    Computes the 2.0 raised to the given argument.
-
-    Function prototype
-        
-        float qhmath_exp2_f(float x)
-
-   Reference C code
-
-        float qhmath_exp2_f(float x)
-        {
-            float f, y, y0, y1, x2 ;
-            int k;
-            if(x > MAXLOG2) return(MAXNUM);
-            if(x < -MINLOG2) return(0.0);
-            k = Q6_R_convert_sf2w_R(x); //f = floorf(x + 0.5);
-            f = Q6_R_convert_w2sf_R(k); //k = (int)f;
-            x = x - f;
-            if(x > 0.5)
-            {
-                k += 1;
-                x -= 1.0;
-            }
-            y = Q4 + Q5 * x;
-            y = Q3 + y  * x;
-            y = Q2 + y  * x;
-            y = Q1 + y  * x;
-            y = Q0 + y  * x;
-            y = 1.0 + y*x;
-
-            y = ldexpf(y, k);
-            return(y);
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

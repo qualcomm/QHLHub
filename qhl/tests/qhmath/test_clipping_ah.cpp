@@ -1,14 +1,7 @@
-/**=============================================================================
-@file
-    test_clipping_ah.cpp
-
-@brief
-    Accuracy test for qhmath_hvx_clipping_ah (vector) and
-                qhmath_clipping_ah (scalar) function
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <gtest/gtest.h>
 #include <cstdlib>
 #include <cstdint>

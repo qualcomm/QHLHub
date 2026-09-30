@@ -1,31 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_hvx_hypot_ah.c
-
-@brief
-    Calculate polynomial approximation of the function below in
-    fixed-point arithmetic using HVX instructions.
-
-    Function: sqrt(x*x + y*y)
-
-    Function is approximated in specified input range from -1.0 to 1.0,
-    where inputs and outputs are in Q15 and Q14 format, respectively.
-
-    Approximation is performed using the following method:
-
-    1) Input range is splitted into 16 equidistant segments
-    2) For each segment it is found the best polynomial approximation of order N
-       with the corresponding coefficients C0, C1, ..., Cn that are preobtained
-       using NumPy polynomials package in Python
-    3) Using VLUT instructions for an input vector the function finds
-       appropriate coefficients
-    4) The Horner's method is used to compute polynomial values:
-       f(x) = ((((Cn*x + Cn-1)*x + Cn-2)*x + ...)*x + C1)*x + C0
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include "qhmath_hvx.h"
 #include "hvx_internal.h"
 #include <hexagon_types.h>

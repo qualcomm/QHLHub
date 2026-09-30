@@ -1,25 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_abs_f.S
-
-@brief
-    Computes the absolute value of single-precision floating-point argument.
-
-    Function prototype
-
-        float qhmath_abs_f(float x);
-
-    Reference C code
-
-        float qhmath_abs_f(float x)
-        {
-            return((x<0) ? -x : x );
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

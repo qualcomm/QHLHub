@@ -1,19 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_hvx_ab_convert_aqf16.c
-
-@brief
-    Convert qfloat16 values to 8-bit integers using HVX instructions
-    Function: qf16 -> int8
-
-    Function takes an input array of qfloat16 values  and convert them to
-    an output array of int8 values.
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68
 
 #include "qhmath_hvx.h"

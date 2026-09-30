@@ -1,36 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_sigmoid_af.S
-
-@brief
-    Computes sigmoid over the elements of input array.
-
-    Function prototype
-
-        #define float_a8_t __attribute__ ((__aligned__(8))) float
-        int32_t qhmath_sigmoid_af(float_a8_t *input, float_a8_t *output, uint32_t size);
-
-    Reference C code
-
-        int32_t qhmath_sigmoid_af(float_a8_t *input,float_a8_t *output, uint32_t size)
-        {
-            if ((input == NULL) || (output == NULL) || (size == 0))
-            {
-                return -1;
-            }
-
-            for (int i = 0; i < size; i++)
-            {
-                output[i] = qhmath_sigmoid_f(input[i]);
-            }
-
-            return 0;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

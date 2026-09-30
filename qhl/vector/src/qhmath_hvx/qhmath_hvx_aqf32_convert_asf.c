@@ -1,19 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_hvx_aqf32_convert_asf.c
-
-@brief
-    Convert IEEE float values to qf32 using HVX instructions
-    Function: float -> qf32
-
-    Function takes an input array of float values  and convert them to
-    an output array of qf32 values.
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68
 
 #include "qhmath_hvx.h"

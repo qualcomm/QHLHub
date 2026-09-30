@@ -1,13 +1,7 @@
-/**=============================================================================
-@file
-    test_fft_real_opt_af.cpp
-
-@brief
-    Accuracy test for qhdsp_acf_r1dfft_af_opt(scalar)  function
-
-Copyright (c) 2021 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <gtest/gtest.h>
 #include <stdio.h>
 #include <stdint.h>

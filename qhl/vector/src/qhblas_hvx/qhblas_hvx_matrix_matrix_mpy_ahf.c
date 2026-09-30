@@ -1,23 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_hvx_matrix_matrix_mpy_ahf.c
-
-@brief
-    HVX function that calculates product of two 16-bit float input matrices (GEMM) and
-    stores the result in the 16-bit float output matrix.
-
-    Function prototype
-        int32_t qhblas_hvx_matrix_matrix_mpy_ahf(__fp16 *input_matrix1,
-                                                 __fp16 *input_matrix2,
-                                                 __fp16 *output,
-                                                 uint32_t m,
-                                                 uint32_t k,
-                                                 uint32_t n);
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68 && __HEXAGON_ARCH__ < 79
 
 #include <stddef.h>

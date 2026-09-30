@@ -1,19 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_hvx_ah_matrix_integrate_ab.c
-
-@brief
-    HVX function that calculates matrix integrate of 8-bit input matrixes
-                              and stores the result in the output matrix of 16bit values.
-
-    Function prototype
-    int32_t qhblas_hvx_ah_matrix_integrate_ab(int8_t* input, int16_t* output, uint32_t m, uint32_t n);
-
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stddef.h>
 #include "hvx_internal.h"
 

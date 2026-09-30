@@ -1,21 +1,7 @@
-/**=============================================================================
-@file
-    bench_hypot_ah.c
-
-@brief
-    Benchmark for measuring performance of qhmath_hvx_hypot_ah function.
-
-    Benchmark measures number of cycles needed for executing
-    qhmath_hvx_hypot_ah function certain number of times
-    on randomly generated values.
-    Performance is shown in cycles per call (CPC) and it is calculated as
-
-    CPC = elapsed_nr_of_cycles / nr_of_calls
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stdio.h>
 #include <stdlib.h>
 #include "qhl_common.h"

@@ -1,15 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_div_ah.c
-
-@brief
-    Divides each element in input_num array by corresponding element in
-    input_den array.
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stdio.h>
 #include <stdint.h>
 #include "qhmath.h"

@@ -1,33 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_rsqrt_f.S
-
-@brief
-    Computes the reciprocal of square root of single-precision floating-point argument.
-
-    Function prototype
-
-        float qhmath_rsqrt_f(float x);
-
-    Reference C code
-        
-        float qhmath_rsqrt_f( float x )
-        {
-            const float threehalfs = 1.5F;
-            float N = x * 0.5F;
-            float y = sfinvsqrta(x);
-
-            // Newton-Raphson Method
-            y  = y * ( threehalfs - ( N * y * y ) );   // 1st iteration
-            y  = y * ( threehalfs - ( N * y * y ) );   // 2nd iteration
-
-            return y;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

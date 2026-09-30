@@ -1,22 +1,7 @@
-/**=============================================================================
-@file
-    qhdsp_hvx_bkfir_aw.c
-
-@brief
-    Performs FIR filter with direct form.
-
-    Function prototype
-        int32_t qhdsp_hvx_bkfir_aw(
-            int32_t *restrict input,
-            int32_t *restrict coeffs,
-            uint32_t taps,
-            uint32_t length,
-            int32_t *restrict output)
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stddef.h>
 #include "hvx_internal.h"
 

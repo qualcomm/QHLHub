@@ -1,13 +1,7 @@
-/**=============================================================================
-@file
-    test_fft_complex_ah.cpp
-
-@brief
-    Accuracy test for qhdsp_c1dfft_ach/qhdsp_c1difft_ach (scalar) function
-
-Copyright (c) 2021 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <gtest/gtest.h>
 #include <stdio.h>
 #include <stdint.h>

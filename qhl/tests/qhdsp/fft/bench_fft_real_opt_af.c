@@ -1,10 +1,7 @@
-//=============================================================================
-// @file
-// bench_fft_real_opt_af.c
-// @brief
-// Benchmark-only harness for optimized real 2^N FFT/IFFT (AF).
-// Reports CPC/CPM/USPC/USPM via measurement_*.
-//=============================================================================
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stdio.h>
 #if __hexagon__
   #include <stdlib.h>

@@ -1,38 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_atan2_af.S
-
-@brief
-    Computes the atan2 over the elements of input array and store results to
-    the output array.
-
-    Function prototype
-        
-        #define float_a8_t __attribute__ ((__aligned__(8))) float
-        int32_t qhmath_atan2_af(float_a8_t *input_x, float_a8_t *input_y,
-                                float_a8_t *output, uint32_t size);
-
-   Reference C code
-        int32_t qhmath_atan2_af(float_a8_t *input_x, float_a8_t *input_y,
-                                float_a8_t *output, uint32_t size)
-        {
-            if ((input_x == NULL) || (input_y == NULL) || (output == NULL) || (size == 0))
-            {
-                return -1;
-            }
-
-            for (int i = 0; i < size; ++i)
-            {
-                output[i] = qhmath_atan2_f(input_x[i], input_y[i]);
-            }
-
-            return 0;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

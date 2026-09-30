@@ -1,42 +1,7 @@
-/**=============================================================================
-@file
-    qhdsp_fir_ah.S
-
-@brief
-    FIR filtering on a bulk of data.
-
-    [=============================================================================]
-    [  Assumptions:                                                               ]
-    [           - length and Taps are multiple of 4                               ]
-    [           - length > 0 * Taps >= 8 (callee-checked)                         ]
-    [           - Input/Output array is aligned by 8                              ]
-    [           - Coefficient array is aligned by 8                               ]
-    [           - Coefficients arranged in reverse order                          ]
-    [=============================================================================]
-    [  Inputs     : r0 : int16_t *in_samples   -- pointer to input buffer         ]
-    [               r1 : int16_t *coefs -- pointer to Coefficients                ]
-    [               r2 : uint32_t taps      -- Number of Taps                     ]
-    [               r3 : uint32_t length    -- Number of Samples                  ]
-    [               r4 : int16_t *out_samples  -- pointer to output buffer        ]
-    [=============================================================================]
-    [  Register Usage: r0-r23, r28                                                ]
-    [  Hardware Loops affected: loop0, loop1                                      ]
-    [                                                                             ]
-    [  Stack Memory Frame Allocated (in Bytes): 56                                ]
-    [=============================================================================]
-    [  Implementation:                                                            ]
-    [           - process 4 samples per iteration in inner loop                   ]
-    [           - generate 4 outputs per iteration in outer loop                  ]
-    [=============================================================================]
-    [  Cycle Count:                                                               ]
-    [           - (N/4)*[3*(T/4)+4] + 9                                           ]
-    [                                                                             ]
-    [=============================================================================]
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
     .file   "qhdsp_fir_ah.S"
 
     .text

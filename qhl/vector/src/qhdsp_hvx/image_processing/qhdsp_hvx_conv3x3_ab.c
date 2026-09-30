@@ -1,21 +1,7 @@
-/**=============================================================================
-@file
-    qhdsp_hvx_conv3x3_ab.c
-
-@brief
-    Applies a 3x3 kernel to filter an image.
-    During the computation, 32bit accumulator is used.
-
-    Function prototype
-        int32_t qhdsp_hvx_conv3x3_ab(uint8_t *input, int32_t stride_i,
-                                     uint32_t width, uint32_t height,
-                                     int8_t *mask, uint32_t shift,
-                                     uint8_t *output, int32_t stride_o)
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stddef.h>
 #include "hvx_internal.h"
 

@@ -1,21 +1,7 @@
-/**=============================================================================
-@file
-  qhblas_hvx_matrix_transpose_aqf32.c
-
-@brief
-    HVX function that calculates transpose of 32-bit qfloat input matrix
-    and stores the result in the 32-bit qfloat output matrix.
-
-Function prototype
-    int32_t qhblas_matrix_transpose_vqf32(qf32_t *input_matrix,
-                                          qf32_t *output_matrix,
-                                          uint32_t m, uint32_t n)
-
-
-Copyright (c) 2021 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68 && __HEXAGON_ARCH__ < 79
 
 #include <stddef.h>

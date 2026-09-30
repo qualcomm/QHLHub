@@ -1,50 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_cos_h.S
-
-@brief
-    Computes the cosine of 16-bit fixed-point argument.
-
-    Input range (-2^15, 2^15) is scaled to (-2*pi, 2*pi).
-    Output range (-2^15, 2^15) is scaled to [-0.9999, 0.9999].
-
-    Function prototype
-
-        int16_t qhmath_cos_h(int16_t x);
-
-    Reference C code
-
-        int16_t cos_h(int16_t x)
-        {
-            int16_t cos_val;
-            int32_t index;
-            int16_t a, b;
-            int16_t fract;
-
-            x = abs(x)
-
-            // Find nearest index
-            index = (uint32_t)x >> 6;
-
-            // Calculation of fractional value
-            fract = (x - (index << 6)) << 9;
-
-            // Read two nearest values of input value from the cosine lookup table
-            a = look_up_table[index];
-            b = look_up_table[index+1];
-
-            // Linear interpolation process
-            cos_val = (int32_t)(0x8000-fract)*a >> 16;
-            cos_val = (int16_t)((((q31_t)cos_val << 16) + ((int32_t)fract*b)) >> 15);
-
-            return cos_val;
-        }
-        NOTE: qhmath_cos_h(x) ~ cos(2*pi*x)
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

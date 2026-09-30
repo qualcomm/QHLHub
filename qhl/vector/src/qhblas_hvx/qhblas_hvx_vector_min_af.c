@@ -1,19 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_hvx_vector_min_af.c
-
-@brief
-    HVX function that calculates element-wise minimum of two 32-bit float
-    input vectors and stores the result in the 32-bit float output vector.
-
-    Function prototype
-        int32_t qhblas_hvx_vector_min_af(float *input_1, float *input_2,
-                                          float *output, uint32_t size);
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68
 
 #include <stddef.h>

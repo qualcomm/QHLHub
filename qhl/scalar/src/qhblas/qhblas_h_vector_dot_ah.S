@@ -1,37 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_h_vector_dot_ah.S
-
-@brief
-    Calculates dot product of two input 16-bit vectors.
-
-    Function prototype
-        
-        int32_t qhblas_h_vector_dot_ah(int16_a8_t *input_1, int16_a8_t *input_2, int64_t *output, uint32_t size);
-
-    Reference C code
-        
-        int32_t qhblas_h_vector_dot_ah(int16_a8_t *input_1, int16_a8_t *input_2, int64_t *output, uint32_t size)
-        {
-            if ((input_1 == NULL) || (input_2 == NULL) || (output == NULL) || (size == 0))
-            {
-                return -1;
-            }
-
-            int64_t dot = 0;
-            for (uint32_t i = 0; i < size; ++i)
-            {
-                dot += input_1[i] * input_2[i];
-            }
-
-            *output = dot;
-            return 0;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

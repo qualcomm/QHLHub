@@ -1,70 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_div_h.S
-
-@brief
-    Division of 16-bit fixed-point numbers. Divides numerator by denominator.
-
-    Function prototype
-
-        int16_t qhmath_div_h(int16_t n, int16_t d)
-
-    Reference C code
-
-        int16_t qhmath_div_h(int16_t n, int16_t d)
-        {
-            bool sign, neg_sign;
-            int16_t abs_num, abs_den;
-            int16_t norm_num, norm_den;
-            int16_t interpol;
-            uint32_t sht_den;
-            int16_t ret_val;
-            int16_t index;
-            int16_t shift_factor;
-
-            if (d == 0)
-            {
-                // Saturation value
-                return 0x7FFF;
-            }
-
-            // Determine sign for output result
-            sign = ((n ^ d) & (0x80000)) >> 15;
-            neg_sign = ~sign;
-            abs_num = abs(n)
-            abs_den = abs(d)
-
-            // Find number of MSB ones or zeros
-            norm_den = norm_l(abs_den)
-            sht_den = L_shl(abs_den, norm_den);
-            norm_den = norm_den - 30;
-            index = sht_den >> 27;
-            sht_den = sht_den >> 11;
-            interpol = sht_den % (1 << 16);
-            ret_val = (inv_tab[index] << 16) + interpol * (inv_table[index + 1] - inv_table[index]);
-            norm_num = norm_l(abs_num)
-            shift_factor = norm_den - norm_num;
-            ret_value = ret_val >> (shift_factor - 8);
-
-            // Apply sign calculation
-            ret_val = (ret_val ^ neg_sign) + sign;
-
-            if (ret_val > 0x8000)
-            {
-                ret_val = 0x8000;
-            }
-
-            return ret_val;
-        }
-
-@note
-    Output value is in Q7.8 signed format. That means that the high 8 bits represents integer
-    part while the low 8 bits represents fractional part.
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /* ========================================================================== */
 
     .p2align 2

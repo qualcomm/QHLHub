@@ -1,43 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_copysign_af.S
-
-@brief
-    Vectorized copysign function for floating-point values.
-    Fuction composes an output floating-point array from input array by
-    modifying sign of each input element to sign of y.
-
-    Function prototype
-
-        #define float_a8_t __attribute__ ((__aligned__(8))) float
-        int32_t qhmath_copysign_af(float_a8_t *input,
-                                   float_a8_t *output,
-                                   uint32_t size,
-                                   float y);
-
-    Reference C code
-
-        int32_t qhmath_copysign_af(float_a8_t *input, float_a8_t *__restrict output, uint32_t size, float y)
-        {
-            if ((input == NULL) || (output == NULL) || (size == 0))
-            {
-                return -1;
-            }
-
-            for (uint32_t i = 0; i < size; ++i)
-            {
-                float abs_data = input[i] < 0 ? -input[i] : input[i];
-
-                ok_data[i] = y < 0 ? -abs_data : abs_data;
-            }
-
-            return 0;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

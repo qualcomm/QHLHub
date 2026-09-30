@@ -1,41 +1,7 @@
-/**=============================================================================
-@file
-   qhdsp_acf_r1dfft_af.S
-
-@brief
-   Performs real 2^N FFT for single precision float point.
-
-   [=============================================================================]
-   [  Assumptions:                                                               ]
-   [           - complex number: interleaved real/image with real part           ]
-   [             at low memory address                                           ]
-   [           - input  is aligned by size of the array                          ]
-   [           - output is aligned by 8bytes                                     ]
-   [           - N >= 8                                                          ]
-   [=============================================================================]
-   [  Inputs     : R0 : float *input                                             ]
-   [               R1 : int       N                                              ]
-   [               R2 : cfloat *Wt1    -- twiddle factors for N/2-point cxFFT    ]
-   [               R3 : cfloat *Wt2    -- twiddel factors for last stage         ]
-   [               R4 : cfloat *output                                           ]
-   [=============================================================================]
-   [  Register Usage: R0-R19, R28                                                ]
-   [  Hardware Loops affected: Loop0                                             ]
-   [                                                                             ]
-   [  Stack Memory Frame Allocated (in Bytes): 16+16                             ]
-   [=============================================================================]
-   [  Implementation:                                                            ]
-   [           - Radix-4 DIF                                                     ]
-   [           - INPUT: LOAD IN BIT-REVERSE ORDER                                ]
-   [=============================================================================]
-   [  Cycle Count:                                                               ]
-   [                                                                             ]
-   [=============================================================================]
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
     .file   "qhdsp_acf_r1dfft_af.S"
 
     .text

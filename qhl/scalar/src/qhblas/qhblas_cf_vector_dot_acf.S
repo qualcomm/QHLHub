@@ -1,37 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_cf_vector_dot_acf.S
-
-@brief
-    Calculates dot product of two input complex float vectors.
-
-    Function prototype
-    
-        int32_t qhblas_cf_vector_dot_acf(cfloat_a8_t *input_1, cfloat_a8_t *input_2, float complex *output, uint32_t size);
-
-    Reference C code
-        
-        int32_t qhblas_cf_vector_dot_acf(cfloat_a8_t *input_1, cfloat_a8_t *input_2, float complex *output, uint32_t size)
-        {
-            if ((input_1 == NULL) || (input_2 == NULL) || (output == NULL) || (size == 0))
-            {
-                return -1;
-            }
-
-            float complex dot = 0;
-            for (uint32_t i = 0; i < size; ++i)
-            {
-                dot += input_1[i] * input_2[i];
-            }
-
-            *output = dot;
-            return 0;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

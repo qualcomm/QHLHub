@@ -1,42 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_matrix_inverse3x3_af.S
-
-@brief
-    Calculates matrix inversion for 3x3 matrix of float values.
-
-    Function prototype
-
-        int32_t __qhblas_matrix_inverse3x3_af(float_a8_t *input_matrix, float_a8_t *output_matrix);
-
-    Reference C code
-
-        int32_t __qhblas_matrix_inverse3x3_af(float_a8_t *input_matrix, float_a8_t *output_matrix)
-        {
-            float det = A[0]*A[4]*A[8] - A[0]*A[5]*A[7] - A[1]*A[3]*A[8] + A[1]*A[5]*A[6] + A[2]*A[3]*A[7] - A[2]*A[4]*A[6];
-
-            if (det == 0)
-                return -1;
-
-            det = 1/det;
-
-            B[0] = det * (A[4]*A[8] - A[5]*A[7]);
-            B[1] = -det * (A[1]*A[8] - A[2]*A[7]);
-            B[2] = det * (A[1]*A[5] - A[2]*A[4]);
-            B[3] = -det * (A[3]*A[8] - A[5]*A[6]);
-            B[4] = det * (A[0]*A[8] - A[2]*A[6]);
-            B[5] = -det * (A[0]*A[5] - A[2]*A[3]);
-            B[6] = det * (A[3]*A[7] - A[4]*A[6]);
-            B[7] = -det * (A[0]*A[7] - A[1]*A[6]);
-            B[8] = det * (A[0]*A[4] - A[1]*A[3]);
-
-            return 0;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

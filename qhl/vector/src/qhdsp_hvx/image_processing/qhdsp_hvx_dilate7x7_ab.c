@@ -1,19 +1,7 @@
-/**=============================================================================
-@file
-    qhdsp_hvx_dilate7x7_ab.c
-
-@brief
-    Performs 7x7 dilation of an input image.
-
-    Function prototype
-        int32_t qhdsp_hvx_dilate7x7_ab(uint8_t *input, int32_t stride_i,
-                                       uint32_t width, uint32_t height,
-                                       uint8_t *output, int32_t stride_o)
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stddef.h>
 #include "hvx_internal.h"
 

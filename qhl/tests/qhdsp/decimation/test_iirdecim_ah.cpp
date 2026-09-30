@@ -1,4 +1,7 @@
-// GTest-integrated accuracy test for qhdsp_iirdecim_ah
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /**=============================================================================
 @file
     test_iirdecim_ah.cpp

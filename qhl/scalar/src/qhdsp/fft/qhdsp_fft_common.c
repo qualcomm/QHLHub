@@ -1,14 +1,7 @@
-/**=============================================================================
-@file
-   qhdsp_fft_common.c
-
-@brief
-   Common routines for complex and real implementations of FFT and IFFT.
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include "qhdsp_fft_internal.h"
 #include <math.h>
 #include <stdlib.h>

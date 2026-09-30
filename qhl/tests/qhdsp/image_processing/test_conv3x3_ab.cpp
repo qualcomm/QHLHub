@@ -1,13 +1,7 @@
-/**=============================================================================
-@file
-    test_conv3x3_ab.cpp
-
-@brief
-    Accuracy test for qhdsp_hvx_conv3x3_ab (vector) function
-
-Copyright (c) 2021 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <gtest/gtest.h>
 #include <stdio.h>
 #include <stdlib.h>

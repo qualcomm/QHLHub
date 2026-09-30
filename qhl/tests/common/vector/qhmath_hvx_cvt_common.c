@@ -1,14 +1,7 @@
-/**=============================================================================
-@file
-   qhmath_hvx_cvt_common.c
-
-@brief
-   Common routines used internally in QHMATH CVT functions testing.
-
-Copyright (c) 2020 - 2021 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HEXAGON_ARCH__ >= 68
 
 #include <stdio.h>

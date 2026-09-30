@@ -1,21 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_hvx_forward_substitution_af.c
-
-@brief
-    HVX function that calculates forward substitution of 32-bit float
-    input matrix and stores the result in the 32-bit float output matrix.
-
-    Function prototype
-        int32_t qhblas_hvx_forward_substitution_af(float *restrict input1,
-                                                   float *restrict input2,
-                                                   float *restrict output,
-                                                   uint32_t m);
-
-Copyright (c) 2021 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68 && __HVX_ARCH__ < 79
 
 #include "hvx_internal.h"

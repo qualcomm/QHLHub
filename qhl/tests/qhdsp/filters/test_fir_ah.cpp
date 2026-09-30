@@ -1,14 +1,7 @@
-/**=============================================================================
-@file
-    test_fir_ah.cpp
-
-@brief
-    Accuracy test for qhdsp_hvx_bkfir_ah (vector) and 
-    qhdsp_fir_ah (scalar) function
-
-Copyright (c) 2021 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <iostream>
 #include <gtest/gtest.h>
 #include <string.h>

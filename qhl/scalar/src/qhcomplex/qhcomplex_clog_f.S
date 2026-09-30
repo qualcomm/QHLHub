@@ -1,32 +1,7 @@
-/**=============================================================================
-@file
-    qhcomplex_clog_f.S
-
-@brief
-    Computes the complex natural (base-e) logarithm of z.
-
-    Function prototype
-
-        float complex qhcomplex_clog_f(float complex x)
-
-    Reference C code
-
-        float complex clogf(float complex z)
-        {
-            float r, phi;
-
-            r = cabsf(z);
-            phi = cargf(z);
-            return (complex float){logf(r), phi};
-        }
-
-@note
-    Reference C code obtained from musl library.
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
 .p2align 2

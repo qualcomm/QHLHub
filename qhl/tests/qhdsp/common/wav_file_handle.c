@@ -1,14 +1,7 @@
-/**=============================================================================
-@file
-   wav_file_handle.h
-
-@brief
-   C implementation of wav file handling routines.
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include "wav_file_handle.h"
 
 void wav_header_create(wav_header* header, uint16_t num_channels, uint32_t sample_rate, uint16_t bits_per_sample, uint32_t num_samples, uint16_t audio_format)

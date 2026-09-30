@@ -1,19 +1,7 @@
-/**=============================================================================
-@file
-  qhmath_hvx_aqf16_convert_aub.c
-
-@brief
-    Convert  unsigned 8-bit integers to  qfloat16 format using HVX instructions
-    Function: uint8 -> qf16
-
-    Function takes an input array of uint8 values and convert them to
-    qfloat16 and store in an output array of qfloat16.
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68
 
 #include "qhmath_hvx.h"

@@ -1,69 +1,7 @@
-/**=============================================================================
- @file
-    qhmath_sinh_f.S
-
- @brief
-    Computes the hyperbolic sine of single-precision floating-point argument.
-
-    Function prototype
-
-        float qhmath_sinh_f(float x);
-
-    Reference C code
-        // k is such that k*ln2 has minimal relative error and x - kln2 > log(FLT_MIN)
-        static const int k = 235;
-        static const float kln2 = 0x1.45c778p+7f;
-
-        // expf(x)/2 for x >= log(FLT_MAX), slightly better than 0.5f*expf(x/2)*expf(x/2)
-        float __expo2f(float x)
-        {
-            float scale;
-
-            // note that k is odd and scale*scale overflows
-            SET_FLOAT_WORD(scale, (uint32_t)(0x7f + k/2) << 23);
-            // exp(x - k ln2) * 2**(k-1)
-            return expf(x - kln2) * scale * scale;
-        }
-
-        float sinhf(float x)
-        {
-            union {float f; uint32_t i;} u = {.f = x};
-            uint32_t w;
-            float t, h, absx;
-
-            h = 0.5;
-            if (u.i >> 31)
-                h = -h;
-            // |x|
-            u.i &= 0x7fffffff;
-            absx = u.f;
-            w = u.i;
-
-            // |x| < log(FLT_MAX)
-            if (w < 0x42b17217)
-            {
-                t = expm1f(absx);
-                if (w < 0x3f800000)
-                {
-                    if (w < 0x3f800000 - (12<<23))
-                        return x;
-                    return h*(2*t - t*t/(t+1));
-                }
-                return h*(t + t/(t+1));
-            }
-
-            // |x| > logf(FLT_MAX) or nan
-            t = 2*h*__expo2f(absx);
-            return t;
-        }
-
- @note
-    Reference C code obtained from musl library.
-
- Copyright (c) 2019 Qualcomm Technologies Incorporated.
- All Rights Reserved. Qualcomm Proprietary and Confidential.
- =============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

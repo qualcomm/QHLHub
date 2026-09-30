@@ -1,18 +1,7 @@
-/**=============================================================================
-@file
-  qhmath_hvx_ahf_convert_asf.c
-
-@brief
-    Convert  IEEE float to IEEE half float format using HVX instructions
-    Function: float -> half float
-
-    Function takes an input array of IEEE float values and convert them to
-    IEEE half float and store in an output array of IEEE half float.
-
-Copyright (c) 2020 - 2021 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68
 
 #include "qhmath_hvx.h"

@@ -1,58 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_log10_f.S
-
-@brief
-    Computes the base-10 logarithm of single-precision floating-point argument.
-
-    Function prototype
-
-        float qhmath_log10_f(float x);
-
-    Reference C code
-
-        float qhmath_log10_f(float x)
-        {
-            int e;
-            float fe, z, y;
-
-            if(x <=0) return(-170.0);
-            x = frexp(x, &e);  //extract exponent leave mantissa bare
-            if( x < SQRTH)
-            {
-                e = e-1;     //adjust if < 0.707
-                x = 2.0*x;
-            }
-            x = x - 1.0;  //adjust for log(1+x) approximation
-            z = x * x;
-            y = L8 + L9 * x;
-            y = L7 + y * x;
-            y = L6 + y * x;
-            y = L5 + y * x;
-            y = L4 + y * x;
-            y = L3 + y * x;
-            y = L2 + y * x;
-            y = L1 + y * x;
-            y = y * x * z;
-            y += L0 * z;     // y - x^2/2
-
-            //combine in the log of the exponent
-            //cody and white extended precision modification, decomdpose into 2 parts
-            //to bring sensitive calculation correctly to answer
-            z = (x + y) * LOG10E1;          //log10(x) = loge x / loge10 = loge x * log10 e
-            z += LOG10E0 * y  ;
-            z += LOG10E0 * x  ;
-            fe = (float) e;
-            z += LOG1021 * fe; //+log10(2) * e
-            z += LOG1020 * fe; //+log10(2) * e
-
-            return(z);
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

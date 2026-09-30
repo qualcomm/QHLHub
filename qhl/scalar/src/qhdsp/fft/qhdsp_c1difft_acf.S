@@ -1,14 +1,7 @@
-/**=============================================================================
-@file
-   qhdsp_c1difft_acf.S
-
-@brief
-   Performs complex 2^N IFFT for single precision float point.
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 .text
     .p2align 2
     .p2align 4,,15

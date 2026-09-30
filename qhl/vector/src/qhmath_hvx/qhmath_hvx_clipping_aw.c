@@ -1,22 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_hvx_clipping_aw.c
-
-@brief
-    HVX function that clips 32-bit fixed-point values from input array and store
-    results to the same-size output array. If particular member is greather
-    than high_level parameter, its value is set to the high_level. If member's
-    value is lower than low_level parameter, value of that member is set
-    to the low_value.
-
-    Function prototype
-        int32_t qhmath_hvx_clipping_aw(int32_t *input, int32_t *output, uint32_t size, int32_t low_level,
-                                   int32_t high_level);
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stddef.h>
 #include "hvx_internal.h"
 

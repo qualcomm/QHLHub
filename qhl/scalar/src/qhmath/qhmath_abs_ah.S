@@ -1,48 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_abs_ah.S
-
-@brief
-    Computes absolute value of each element in 16-bit fixed-point input array
-    and returns array of results.
-
-    Function prototype
-
-        #define int16_a8_t __attribute__ ((__aligned__(8))) int16_t
-
-        int32_t qhmath_abs_ah(int16_a8_t *input, int16_a8_t *output, uint32_t size);
-
-    Reference C code
-
-        int32_t qhmath_abs_ah(int16_a8_t *input, int16_a8_t *__restrict output, uint32_t size)
-        {
-            if (!input || !output)
-            {
-                return -1;
-            }
-
-            if (size == 0)
-            {
-                return -1;
-            }
-
-            for (uint32_t i = 0; i < size; i++)
-            {
-                int16_t tmp = input[i];
-
-                if (tmp < 0)
-                    tmp = -tmp;
-
-                output[i] = tmp;
-            }
-
-            return 0;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

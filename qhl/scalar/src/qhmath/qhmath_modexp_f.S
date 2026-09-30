@@ -1,39 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_modexp_f.S
-
-@brief
-    Modifies exponent of single-precision floating-point value.
-    Returns a floating-point value with the same mantissa and sign as x
-    and the exponent k.
-
-    Function prototype
-
-        float qhmath_modexp_f(float x, int32_t k);
-
-    Reference C code
-
-        typedef union
-        {
-            float value;
-            struct
-            {
-                uint32_t mantissa : 23;
-                uint32_t exponent : 8;
-                uint32_t sign : 1;
-            };
-        } fp_iee754_t;
-
-        float qhmath_modexp_f(float x, int32_t new_exponent)
-        {
-            ((fp_iee754_t *)&x)->exponent = new_exponent + 0x7F;
-            return ((fp_iee754_t *)&x)->value;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

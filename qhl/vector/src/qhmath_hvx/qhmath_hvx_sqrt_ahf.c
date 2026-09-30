@@ -1,20 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_hvx_sqrt_ahf.c
-
-@brief
-    HVX function that computes the square root for elements of 16-bit float
-    input array and stores the result in the 16-bit float output array.
-
-    Function prototype
-        int32_t qhmath_hvx_sqrt_ahf(__fp16 *input,
-                                     __fp16 *output,
-                                     uint32_t size);
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68
 
 #include "qhmath_hvx.h"

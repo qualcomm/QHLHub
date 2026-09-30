@@ -1,42 +1,7 @@
-/**=============================================================================
-@file
-   qhdsp_c1difft_ach.S
-
-@brief
-   Performs complex 2^N IFFT 16x16 (complex number: bits 0:15-real part, bits 16:31-imag part)
-   fixed-point. Scale factor [1/N] absent since scaling was done in FFT function.
-
-   [=============================================================================]
-   [  Assumptions:                                                               ]
-   [           - complex number: interleaved real/image with real part           ]
-   [             at low memory address                                           ]
-   [           - input  is aligned by size of the array                          ]
-   [           - output is aligned by 8bytes                                     ]
-   [           - N >  4                                                          ]
-   [=============================================================================]
-   [  Inputs     : R0 : short complex *input                                     ]
-   [               R1 : int32_t       N                                          ]
-   [               R2 : int32_t *twiddles                                        ]
-   [               R3 : short complex *output                                    ]
-   [=============================================================================]
-   [  Register Usage: R0-R27, R28                                                ]
-   [  Hardware Loops affected: Loop0, Loop1                                      ]
-   [                                                                             ]
-   [  Stack Memory Frame Allocated (in Bytes): 48                                ]
-   [=============================================================================]
-   [  Implementation:                                                            ]
-   [           - Radix-4 DIF                                                     ]
-   [           - INPUT: LOAD IN BIT-REVERSE ORDER                                ]
-   [           - TWIDDLE FACTOR ARRAY: IN BIT-REVERSE ORDER & INTERLEAVED        ]
-   [=============================================================================]
-   [  Cycle Count:                                                               ]
-   [                                                                             ]
-   [=============================================================================]
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 .text
     .p2align 2
     .p2align 4,,15

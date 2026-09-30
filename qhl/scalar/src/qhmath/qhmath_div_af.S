@@ -1,38 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_div_af.S
-
-@brief
-    
-    Divides each element in input_num array by corresponding element in input_den array.
-
-    Function prototype
-        #define float_a8_t __attribute__ ((__aligned__(8))) float
-        int32_t qhmath_div_af(float_a8_t *input_num, float_a8_t *input_den,
-                              float_a8_t *output, uint32_t size);
-
-    Reference C code
-
-       int32_t qhmath_div_af(float_a8_t *input_num, float_a8_t *input_den,
-                             float_a8_t *output, uint32_t size);
-       {
-           if ((input_num == NULL) || (input_den == NULL) || (output == NULL) || (size == 0))
-           {
-               return -1;
-           }
-
-           for (int i = 0; i < size; ++i)
-           {
-               output[i] = qhmath_div_f(input_num[i], input_den[i]);
-           }
-
-           return 0;
-       }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

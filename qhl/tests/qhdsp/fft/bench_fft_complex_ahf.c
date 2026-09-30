@@ -1,10 +1,7 @@
-/**=============================================================================
-@file
- bench_fft_complex_ahf.c
-@brief
- Benchmark for half precision float point complex 2^N FFT and IFFT - macro-free, reports CPC/CPM/USPC/USPM.
-=============================================================================*/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HEXAGON_ARCH__ >= 68
 
 #include <stdio.h>

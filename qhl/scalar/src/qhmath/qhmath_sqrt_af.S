@@ -1,34 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_sqrt_af.S
-
-@brief
-    Computes the square root over the elements of input array and store results
-    to the output array.
-
-    Function prototype
-      
-        int32_t qhmath_sqrt_af(float_a8_t *input, float_a8_t *output, uint32_t size);
-
-    Reference C code
-        
-        int32_t qhmath_sqrt_af(float_a8_t *input, float_a8_t *output, uint32_t size)
-        {
-            if (size == 0)
-                return -1;
-
-            for (int i = 0; i < size; i++)
-            {
-                output[i] = qhmath_sqrt_f(input[i]);
-            }
-
-            return 0;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

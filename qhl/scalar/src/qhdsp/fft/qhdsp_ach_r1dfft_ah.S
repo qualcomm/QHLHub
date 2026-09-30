@@ -1,43 +1,7 @@
-/**=============================================================================
-@file
-   qhdsp_ach_r1dfft_ah.S
-
-@brief
-   Performs real 2^N FFT 16x16 (complex number: bits 0:15-real part, bits 16:31-imag part)
-   fixed-point with a scaling factor of 1/N.
-
-   [=============================================================================]
-   [  Assumptions:                                                               ]
-   [           - complex number: interleaved real/image with real part           ]
-   [             at low memory address                                           ]
-   [           - input  is aligned by size of the array                          ]
-   [           - output is aligned by 8bytes                                     ]
-   [           - N >  8                                                          ]
-   [=============================================================================]
-   [  Inputs     : R0 : short complex *input                                     ]
-   [               R1 : int32_t  N                                               ]
-   [               R2 : int32_t *Wt1 - twiddle factors for N/2-point complex FFT ]
-   [               R3 : int32_t *Wt2 - twiddle factors for last stage            ]
-   [               R4 : short complex *output                                    ]
-   [=============================================================================]
-   [  Register Usage: R0-R17, R28                                                ]
-   [  Hardware Loops affected: Loop0                                             ]
-   [                                                                             ]
-   [  Stack Memory Frame Allocated (in Bytes): 16+8                              ]
-   [=============================================================================]
-   [  Implementation:                                                            ]
-   [           - Radix-4 DIF                                                     ]
-   [           - INPUT: LOAD IN BIT-REVERSE ORDER                                ]
-   [           - TWIDDLE FACTOR ARRAY: IN BIT-REVERSE ORDER & INTERLEAVED        ]
-   [=============================================================================]
-   [  Cycle Count:                                                               ]
-   [                                                                             ]
-   [=============================================================================]
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
     .file   "qhdsp_ach_r1dfft_ah.S"
 
     .text

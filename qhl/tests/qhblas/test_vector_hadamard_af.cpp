@@ -1,14 +1,7 @@
-/**=============================================================================
-@file
-    test_vector_hadamard_af.c
-
-@brief
-    Accuracy test for qhblas_hvx_vector_hadamard_af (vector) and 
-    qhblas_vector_hadamard_af (scalar) function
-
-Copyright (c) 2022 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <gtest/gtest.h>
 #include <cstdlib>
 #include <cstdint>

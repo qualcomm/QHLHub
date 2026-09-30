@@ -1,15 +1,7 @@
-/**=============================================================================
-@file
-    bench_lms_aw.c
-
-@brief
-    Benchmark for measuring performance of qhdsp_hvx_lms_aw function.
-    Macro-free version — reports CPC/CPM/USPC/USPM.
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stdio.h>
 #include <stdlib.h>
 #include <hexagon_cache.h>

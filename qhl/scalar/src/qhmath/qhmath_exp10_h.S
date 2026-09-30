@@ -1,48 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_exp10_h.S
-
-@brief
-    Exponential base 10 function. Input is in Q15 signed format.
-    Ouput  is in Q4.11 signed format.
-
-    Function prototype
-        int16_t qhmath_exp10_h(int16_t x)
-
-    Reference C code
-        int16_t qhmath_exp10_h(int16_t x)
-        {
-            int16_t ret_val;
-            int32_t index;
-            int16_t a, b;
-            int16_t fract;
-
-            // Find nearest index
-            index = (uint32_t)x >> 6;
-
-            if (x <= 0)
-            {
-                index += 1;
-            }
-
-            // Calculation of fractional value
-            fract = (x - (index << 6)) << 8;
-
-            // Read two nearest values of input value from the sin table
-            a = exp10_lookup[index];
-            b = exp10_lookup[index+1];
-
-            // Linear interpolation process
-            ret_val = (int32_t)(0x8000-fract)*a >> 16;
-            ret_val = (int16_t)((((int32_t)ret_val << 16) + ((int32_t)fract*b)) >> 15);
-
-            return ret_val;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

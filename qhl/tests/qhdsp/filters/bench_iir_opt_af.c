@@ -1,4 +1,7 @@
-// Auto-generated from test_bench_iir_opt_af.c: benchmark-only split, macro-free
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stdio.h>
 #include <string.h>
 #if __hexagon__

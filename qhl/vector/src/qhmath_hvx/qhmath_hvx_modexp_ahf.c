@@ -1,19 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_hvx_modexp_ahf.c
-
-@brief
-    HVX function that composes a 16-bit float output array from input array
-    by modifying exponent of each input element to k.
-
-    Function prototype
-        int32_t qhmath_hvx_modexp_ahf(__fp16 *input,
-                                      __fp16 *output, uint32_t size, int32_t k);
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68
 
 #include <stddef.h>

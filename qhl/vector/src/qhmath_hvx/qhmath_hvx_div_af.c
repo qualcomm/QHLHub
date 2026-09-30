@@ -1,32 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_hvx_div_af.c
-
-@brief
-    Calculate polynomial approximation of the function below in
-    floating-point arithmetic using HVX instructions.
-
-    Function: den/num (calculate as den * 1/num)
-
-    Function is approximated in specified input range from 1.0 to 2.0,
-    where inputs and outputs are arrays of 32-bit float values.
-    In order to cover whole 32-bit float range, denuminators are normalized
-    to range 1.0 to 2.0 and outputs of inversion are multiplied with the same
-    normalization factor as denuminators.
-
-    Approximation is performed using the following method:
-
-    1) Input range is split into 16 equidistant segments
-    2) For each segment, Numpy’s polynomial package is used to find the best
-       polynomial approximation of order N with the corresponding C0, C1, ..., Cn.
-    3) VLUT instructions are used to select appropriate coefficients for each input sample
-    4) Horner's method is used to compute polynomial values:
-       f(x) = ((((Cn*x + Cn-1)*x + Cn-2)*x + ...)*x + C1)*x + C0
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68
 
 #include <stddef.h>

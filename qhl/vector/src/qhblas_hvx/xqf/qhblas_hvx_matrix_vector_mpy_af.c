@@ -1,23 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_hvx_matrix_vector_mpy_af.c
-
-@brief
-    HVX function that calculates product of 32-bit float input matrix and 32-bit
-    float input vector and stores the result in the 32-bit float output vector.
-
-    Function prototype
-        int32_t qhblas_vf_matrix_vector_mpy_vf(float *input_matrix,
-                                                     float *input_vector,
-                                                     float *output,
-                                                     uint32_t m,
-                                                     uint32_t n)
-
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 79
 
 #include <stddef.h>

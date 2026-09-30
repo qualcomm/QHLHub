@@ -1,61 +1,7 @@
-/**=============================================================================
- @file
-    qhmath_tanh_f.S
-
- @brief
-    Computes the hyperbolic tangent of single-precision floating-point argument.
-
-    Function prototype
-
-        float qhmath_tanh_f(float x)
-
-    Reference C code
-
-        float tanhf(float x)
-        {
-            union {float f; uint32_t i;} u = {.f = x};
-            uint32_t w;
-            int sign;
-            float t;
-
-            // x = |x|
-            sign = u.i >> 31;
-            u.i &= 0x7fffffff;
-            x = u.f;
-            w = u.i;
-
-            if (w > 0x3f0c9f54) {
-                // |x| > log(3)/2 ~= 0.5493 or nan
-                if (w > 0x41200000) {
-                    // |x| > 10
-                    t = 1 + 0/x;
-                } else {
-                    t = expm1f(2*x);
-                    t = 1 - 2/(t+2);
-                }
-            } else if (w > 0x3e82c578) {
-                // |x| > log(5/3)/2 ~= 0.2554
-                t = expm1f(2*x);
-                t = t/(t+2);
-            } else if (w >= 0x00800000) {
-                // |x| >= 0x1p-126
-                t = expm1f(-2*x);
-                t = -t/(t+2);
-            } else {
-                // |x| is subnormal
-                FORCE_EVAL(x*x);
-                t = x;
-            }
-            return sign ? -t : t;
-        }
-
- @note
-    Reference C code obtained from musl library.
-
- Copyright (c) 2019 Qualcomm Technologies Incorporated.
- All Rights Reserved. Qualcomm Proprietary and Confidential.
- ============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

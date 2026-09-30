@@ -1,44 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_rsqrt_h.S
-
-@brief
-    Computes the reciprocal of square root of 16-bit fixed-point argument.
-    Input argument is 16-bit fixed-point Q0 format.
-    Output is 16-bit fixed-point Q15 format.
-
-    Function prototype
-
-        uint16_t qhmath_rsqrt_h(uint16_t x)
-
-    Reference C code
-
-        uint16_t qhmath_rsqrt_h(uin16_t x)
-        {
-            float x_ft = (float) x;
-            float N = x_ft * 0.5f;
-            float y;
-
-            // Check infinitive condition
-            if (x == 0)
-            {
-                return x;
-            }
-
-            y = sfinvsqrta(x_ft);
-
-            // Newton-Raphson Method
-            y  = y * ( 1.5f - ( N * y * y ) );   // 1st iteration
-
-            y = y * 65535.0f; // Scale for uint16_t
-
-            return (uint16_t) y;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
 #define x                 r0

@@ -1,28 +1,7 @@
-/**=============================================================================
-@file
-    qhcomplex_cabs_f.S
-
-@brief
-    Computes the complex absolute value of z.
-
-    Function prototype
-
-        float qhcomplex_cabs_f(float complex z)
-
-    Reference C code
-
-        float cabsf(float complex z)
-        {
-            return hypotf(crealf(z), cimagf(z));
-        }
-
-@note
-    Reference C code obtained from musl library.
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
 .p2align 2

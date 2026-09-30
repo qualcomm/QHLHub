@@ -1,58 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_clipping_af.S
-
-@brief
-    Clips floating-point values from input array and store results to the same-lenght output array.
-    If particular member is greather then high_level parameter, its value is set to high_level.
-    If member's value is lower then low_level parameter, value of that member is set to low_value.
-
-    Function prototype
-
-        #define float_a8_t __attribute__ ((__aligned__(8))) float
-        int32_t qhmath_clipping_af(float_a8_t *input,
-                                   float_a8_t *output,
-                                   uint32_t size,
-                                   float low_level,
-                                   float high_level);
-
-    Reference C code
-
-        int32_t qhmath_clipping_af(float_a8_t *input,
-                            float_a8_t *output,
-                            uint32_t size,
-                            float low_level,
-                            float high_level)
-        {
-            if (low_level >= high_level)
-            {
-                return -1;
-            }
-
-            if (size <= 0)
-            {
-                return -1;
-            }
-
-            for (uint32_t i = 0; i < size; i++)
-            {
-                float actual_val = input[i];
-
-                if (low_level > actual_val)
-                    actual_val = low_level;
-                else if (actual_val > high_level)
-                    actual_val = high_level;
-
-                output[i] = actual_val;
-            }
-
-            return 0;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

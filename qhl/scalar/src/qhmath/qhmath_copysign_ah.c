@@ -1,15 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_copysign_ah.c
-
-@brief
-    Composes output array of 16-bit values with the absolute value of inputs
-    and the sign of k.
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stdio.h>
 #include <stdint.h>
 #include "qhmath.h"

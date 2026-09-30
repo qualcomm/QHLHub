@@ -1,24 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_hvx_exp_ahf.c
-
-@brief
-    HVX function that computes the exponent function and stores in
-    16-bit float output array.
-
-    Function prototype
-        int32_t qhmath_hvx_exp_ahf(__fp16 *restrict input,
-                                  __fp16 *restrict output,
-                                  uint32_t size)
-
-    Reference C code
-
-       See qhmath_exp_f.S
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68
 
 #include "qhmath_hvx.h"

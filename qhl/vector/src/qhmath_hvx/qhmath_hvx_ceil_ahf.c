@@ -1,47 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_hvx_ceil_ahf.c
-
-@brief
-    HVX function that computes the largest integer value not greater than given
-    argument for the elements of 16-bit float input array and stores the result
-    in the 32-bit float output array.
-
-    Function prototype
-        int32_t qhmath_hvx_ceil_ahf(__fp16 *restrict input_matrix1,
-                                    __fp16 *restrict output,
-                                    uint32_t size);
-
-    Reference C code
-
-        float ceilf(float x)
-        {
-            union {float f; uint32_t i;} u = {x};
-            int e = (int)(u.i >> 10 & 0x1f) - 0xf;
-            uint32_t m;
-
-            if (e >= 10)
-                return x;
-            if (e >= 0) {
-                m = 0x000003ff >> e;
-                if ((u.i & m) == 0)
-                    return x;
-                if (u.i >> 15 == 0)
-                    u.i += m;
-                u.i &= ~m;
-            } else {
-                if (u.i >> 15)
-                    u.f = -0.0;
-                else if (u.i << 1)
-                    u.f = 1.0;
-            }
-            return u.f;
-        }
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68
 
 #include <stddef.h>

@@ -1,18 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_hvx_f_vector_norm_af.c
-
-@brief
-    HVX function that calculates norm of two input 32-bit float vectors.
-
-    Function prototype
-        int32_t qhblas_hvx_f_vector_norm_af(float *input, float *output,
-                                           uint32_t size);
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68 && __HVX_ARCH__ < 79
 
 #include <stddef.h>

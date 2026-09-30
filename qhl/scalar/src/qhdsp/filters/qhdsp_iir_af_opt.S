@@ -1,7 +1,7 @@
-/***************************************************************************
-* Copyright (c) Date:11/23/22 QUALCOMM INCORPORATED
-* All Rights Reserved
-****************************************************************************/
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*
  *-----------------------------------------------*
  * Implement a cascade of biquads, i.e.,         *

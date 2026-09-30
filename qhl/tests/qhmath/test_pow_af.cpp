@@ -1,11 +1,7 @@
-/**=============================================================================
- @file     test_pow_af.cpp
- @brief     Accuracy test for qhmath_hvx_pow_af(vector) function
- Copyright (c) 2026 Qualcomm Technologies Incorporated.
- All Rights Reserved.
- Qualcomm Proprietary and Confidential.
- =============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <gtest/gtest.h>
 #if (RUN_ON_HVX==1)
     #include "qhmath_hvx.h"

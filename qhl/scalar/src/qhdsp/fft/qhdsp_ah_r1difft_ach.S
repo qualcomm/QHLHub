@@ -1,15 +1,7 @@
-/**=============================================================================
-@file
-   qhdsp_ah_r1difft_ach.S
-
-@brief
-   Performs real 2^N FFT 16x16 (complex number: bits 0:15-real part, bits 16:31-imag part)
-   fixed-point. Scale factor [1/N] absent since scaling was done in FFT function.
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 .file   "qhdsp_ah_r1difft_ach.S"
 
     .text

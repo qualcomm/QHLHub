@@ -1,37 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_vector_scaling_ah.S
-
-@brief
-    Scales input vector with scaling factor and stores the result in the output vector.
-
-    Function prototype
-        
-        int32_t qhblas_vector_scaling_ah(int16_a8_t *input,int16_t scale_factor
-                                         int16_a8_t *output, uint32_t size);
-
-    Reference C code
-        
-        int32_t qhblas_vector_scaling_ah(int16_a8_t *input,int16_t scale_factor
-                                         int16_a8_t *output, uint32_t size)
-        {
-            if ((input == NULL) || (output == NULL) || (size == 0))
-            {
-                return -1;
-            }
-
-            for (uint32_t i = 0; i < size; ++i)
-            {
-                output[i] = input[i] * scale_factor;
-            }
-
-            return 0;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

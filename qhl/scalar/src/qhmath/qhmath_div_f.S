@@ -1,26 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_div_f.S
-
-@brief
-    Division of single-precision floating-point values.
-    Divides numerator by denominator.
-
-    Function prototype
-
-        float qhmath_div_f(float n, float d);
-
-    Reference C code
-
-        float qhmath_div_f(float n, float d)
-        {
-            return n/d;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

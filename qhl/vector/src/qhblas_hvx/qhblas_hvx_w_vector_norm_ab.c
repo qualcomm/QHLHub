@@ -1,18 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_hvx_w_vector_norm_ab.c
-
-@brief
-    HVX function that calculates norm of two input 8-bit vectors.
-
-    Function prototype
-        int32_t qhblas_hvx_w_vector_norm_ab(int8_t *input int32_t *output,
-                                             uint32_t size);
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stddef.h>
 #include "hvx_internal.h"
 

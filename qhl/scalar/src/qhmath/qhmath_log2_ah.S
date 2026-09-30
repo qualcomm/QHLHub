@@ -1,75 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_log2_ah.S
-
-@brief
-    Computes base-2 logarithm over the elements of 16-bit input array.
-
-    Function prototype
-
-    int32_t qhmath_log2_ah(uint16_t *input, uint16_t *output, uint32_t size)
-
-    Reference C code
-
-    int32_t qhmath_log2_ah(uint16_t *input, uint16_t *output, uint32_t size)
-    {
-        uint32_t fract;
-        int64_t y;
-        int32_t v0, v1, v2;
-        uint32_t fract_2;
-        uint32_t x_sht_11;
-        int b;
-
-        if ((input == NULL) || (output == NULL) || (size == 0))
-        {
-            return -1;
-        }
-
-        for (int i = 0; i < size; i++)
-        {
-            x_sht_11 = (uint32_t) input[i] << 14;
-
-            // Find base index
-            b = 30 - Q6_R_normamt_R(x_sht_11);
-            x_sht_11 = x_sht_11 ^ (1 << b);
-
-            // Compute fractional portion
-            fract = x_sht_11 >> (b - 14);
-            fract += (1 << 14);
-
-            // Compute fract ^ 2
-            fract_2 = (((int64_t) fract * fract));
-
-            // Polynomial approximation: argument of Polynomial is fractional portion.
-            // y = -1.685874806524239 + fract * 2.028812209786359
-            //     - 0.342937403262120 * fract ^ 2; in float format
-            v0 = LOG2_POLY_P0_Q11;
-            v1 = Q6_R_mpy_RR(fract, LOG2_POLY_P1_Q29);
-            v2 = -Q6_R_mpy_RR(fract_2, LOG2_POLY_P2_Q15);
-
-            y = v0 + v1 + v2;
-
-            b = b - 14;
-
-            if (input[i] > 1)
-            {
-                output[i] = y + (b<<11);
-            }
-            else
-            {
-                output[i] = 0;
-            }
-        }
-
-        // return OK status
-        return 0;
-    }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
 #define LOG2_POLY_P0_Q11      #-3453

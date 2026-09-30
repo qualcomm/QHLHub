@@ -1,28 +1,7 @@
-/**=============================================================================
-@file
-    qhcomplex_conj_f.S
-
-@brief
-    Computes the complex conjugate of z.
-
-    Function prototype
-
-        float complex qhcomplex_conj_f(float complex z)
-
-    Reference C code
-        
-        float complex conjf(float complex z)
-        {
-            return CMPLXF(crealf(z), -cimagf(z));
-        }
-
-@note
-    Reference C code obtained from musl library.
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
 .p2align 2

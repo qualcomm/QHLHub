@@ -1,26 +1,7 @@
-/**=============================================================================
-@file
-    kernel_hvx.c
-
-@brief
-    Template for an HVX (vector) implementation of a new qhmath_hvx function
-    targeting Hexagon v68 and above.
-
-    Function prototype:
-    int32_t qhmath_hvx_example_af(float *input, float *output, uint32_t size);
-
-    Reference C code (scalar equivalent):
-    for (uint32_t i = 0; i < size; i++) output[i] = input[i] * input[i];
-
-Copyright (c) Qualcomm Technologies, Inc.
-All Rights Reserved.Confidential and Proprietary - Qualcomm Technologies, Inc.
-=============================================================================**/
-
-// ---------------------------------------------------------------------------
-// STEP 1: Includes.
-//   hexagon_protos.h     - core Hexagon built-in functions
-//   hvx_hexagon_protos.h - HVX intrinsics (HVX_Vector, vmem, etc.)
-// ---------------------------------------------------------------------------
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <hexagon_protos.h>
 #include <hvx_hexagon_protos.h>
 #include <stdint.h>

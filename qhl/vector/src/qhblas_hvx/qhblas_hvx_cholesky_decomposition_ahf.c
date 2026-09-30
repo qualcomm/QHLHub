@@ -1,20 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_hvx_cholesky_decomposition_ahf.c
-
-@brief
-    HVX function that calculates Cholesky decomposition of 16-bit float
-    input matrix and stores the result in the 16-bit float output matrix.
-
-    Function prototype
-        int32_t qhblas_hvx_cholesky_decomposition_ahf(__fp16 *restrict input_matrix,
-                                                      __fp16 *restrict output,
-                                                      uint32_t size);
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68 && __HEXAGON_ARCH__ < 79
 
 #include "hvx_internal.h"

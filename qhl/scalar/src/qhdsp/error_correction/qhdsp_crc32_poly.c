@@ -1,19 +1,7 @@
-/**=============================================================================
-@file
-   qhdsp_crc32_poly.c
-
-@brief
-    C implementation of the error-detecting function using the CRC-32C algorithm
-    Algorithm : CRC-32C
-    Polynomial : x^32 + x^28 + x^27 + x^26 + x^25 + x^23 + x^22 + x^20 + x^19 + x^18 + x^14 + x^13 + x^11 + x^10 + x^9 + x^8 + x^6 + 1
-    Representation : 0x1EDC6F41
-
-    Input data is in big endian format
-
-Copyright (c) 2022 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stdint.h>
 #include <string.h>
 #include "qhdsp.h"

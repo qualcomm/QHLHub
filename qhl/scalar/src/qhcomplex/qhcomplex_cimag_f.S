@@ -1,18 +1,7 @@
-/**=============================================================================
-@file
-    qhcomplex_cimag_f.S
-
-@brief
-    Returns the imaginary part of z.
-
-    Function prototype
-
-        float qhcomplex_cimag_f(float complex z)
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
 .p2align 2

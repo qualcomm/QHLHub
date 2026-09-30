@@ -1,22 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_hvx_matrix_sym_rank_k_update_af.c
-
-@brief
-    HVX function that calculates symmetric rank-k update of 32 bit float input
-    matrix (GEMM) and stores the result in the 32-bit float output matrix.
-
-    Function prototype
-        int32_t qhblas_hvx_matrix_sym_rank_k_update_af(float *input_matrix1,
-                                                float *input_matrix2,
-                                                float *output,
-                                                uint32_t n,
-                                                uint32_t m);
-
-Copyright (c) 2022 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 79
 
 #include <stddef.h>

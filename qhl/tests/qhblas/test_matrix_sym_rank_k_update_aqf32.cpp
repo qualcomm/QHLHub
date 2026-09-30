@@ -1,13 +1,7 @@
-/**=============================================================================
-@file
-    test_matrix_sym_rank_k_update_aqf32.c
-
-@brief
-    Accuracy test for qhblas_hvx_matrix_sym_rank_k_update_aqf32 (vector) function
-
-Copyright (c) 2022 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <gtest/gtest.h>
 #include <cstdint>
 #include <cstdlib>

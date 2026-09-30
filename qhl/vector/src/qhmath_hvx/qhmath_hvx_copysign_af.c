@@ -1,19 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_hvx_copysign_af.c
-
-@brief
-    HVX function that composes an 32-bit float output array from input array
-    by modifying sign of each input element to sign of y.
-
-    Function prototype
-        int32_t qhmath_hvx_copysign_af(float *input, float y,
-                                        float *output, uint32_t size);
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68
 
 #include <stddef.h>

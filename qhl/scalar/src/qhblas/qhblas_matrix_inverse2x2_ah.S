@@ -1,39 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_matrix_inverse2x2_ah.S
-
-@brief
-    Calculates matrix inversion for 2x2 matrix of 16-bit fixed-point values.
-
-    Function prototype
-
-        int32_t __qhblas_matrix_inverse2x2_ah(int16_a8_t *input_matrix, int32_a8_t *output_matrix);
-
-    Reference C code
-
-        int32_t __qhblas_matrix_inverse2x2_ah(int16_a8_t *input_matrix, int32_a8_t *output_matrix)
-        {
-            int32_t det = (input_matrix[0]*input_matrix[3] - input_matrix[1]*input_matrix[2]);
-
-            if ( det == 0)
-            {
-                return -1;
-            }
-
-            det = 1/det;
-
-            output_matrix[0] =  det * input_matrix[3];
-            output_matrix[1] = -det * input_matrix[1];
-            output_matrix[2] = -det * input_matrix[2];
-            output_matrix[3] =  det * input_matrix[0];
-
-            return 0;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

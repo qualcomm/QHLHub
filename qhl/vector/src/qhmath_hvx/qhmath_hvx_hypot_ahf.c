@@ -1,18 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_hvx_hypot_ahf.c
-
-@brief
-    HVX function that computes the hypotenuse of right-angled triangle.
-
-    Function prototype
-        int32_t qhmath_hvx_hypot_ahf(__fp16 *input_a, __fp16 *input_b,
-                                     __fp16 *output, uint32_t size);
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68
 
 #include "qhmath_hvx.h"

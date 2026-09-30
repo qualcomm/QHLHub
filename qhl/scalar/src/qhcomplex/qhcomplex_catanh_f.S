@@ -1,29 +1,7 @@
-/**=============================================================================
-@file
-    qhcomplex_catanh_f.S
-
-@brief
-    Computes the complex arctan hyperbolic of z.
-
-    Function prototype
-
-        float complex qhcomplex_catanh_f(float complex z)
-
-    Reference C code
-
-        float complex catanhf(float complex z)
-        {
-            z = catanf(CMPLXF(-cimagf(z), crealf(z)));
-            return CMPLXF(cimagf(z), -crealf(z));
-        }
-
-@note
-    Reference C code obtained from musl library.
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
 .p2align 2

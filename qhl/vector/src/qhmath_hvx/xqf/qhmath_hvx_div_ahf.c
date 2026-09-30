@@ -1,21 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_hvx_div_ahf.c
-
-@brief
-    Calculate x/y for each element of two input arrays of 16-bit float data,
-    using 16-bit arithmetic with HVX instructions.
-
-    Function: den/num (calculate as den * 1/num)
-
-    Function is approximated by invoking qhmath_hvx_inv_vhf() and multiplying 
-	the result with the vector corresponding to elements of 2nd i/p array. 
-    The result is stored in an output array as a 16-bit half float result.
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 79
 
 #include "qhmath_hvx.h"

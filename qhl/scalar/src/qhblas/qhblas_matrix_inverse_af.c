@@ -1,17 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_matrix_inverse_af.c
-
-@brief
-    Calculates matrix inversion for NxN matrix of float values, where N is 2,3 or 4.
-
-    Function prototype
-        int32_t qhblas_matrix_inverse_af(float *input_matrix, float *output_matrix, uint32_t dimension);
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stdint.h>
 #include <stdlib.h>
 #include "qhmath.h"

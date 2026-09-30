@@ -1,4 +1,7 @@
-// GTest-integrated accuracy test for qhdsp_iir_af
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /**=============================================================================
 @file
     test_iir_af.cpp

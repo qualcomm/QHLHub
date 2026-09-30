@@ -1,15 +1,7 @@
-/**=============================================================================
-@file
-    bench_lms_af.c
-
-@brief
-    Benchmark for measuring performance of qhdsp_hvx_lms_af function.
-    Macro-free version — reports CPC/CPM/USPC/USPM.
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HEXAGON_ARCH__ >= 68
 
 #include <stdio.h>

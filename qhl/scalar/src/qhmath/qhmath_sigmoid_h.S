@@ -1,56 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_sigmoid_h.S
-
-@brief
-    Sigmoid function for 16-bit floating-point values.
-
-    Function prototype
-
-        int16_t qhmath_sigmoid_h(int16_t x);
-
-    Reference C code
-
-        int16_t qhmath_sigmoid_h(int16_t x)
-        {
-            int16_t val;
-            int32_t index;
-            int16_t a, b;
-            int16_t fract;
-            int16_t xx;
-            int16_t fix = 0x4000; // 0.5
-
-            bool negative = x < 0;
-
-            xx = negative ? -x : x; // :sat !
-
-            // Find nearest index
-            index = (uint32_t)xx >> 6;
-
-            // Calculation of fractional value
-            fract = (xx - (index << 6)) << 9;
-
-            // Read two nearest values of input value from the sigmoid_LUT
-            a = sigmoid_LUT[index];
-            b = sigmoid_LUT[index + 1];
-
-            // Linear interpolation process
-            val = (int32_t)(0x8000 - fract) * a >> 16;
-            val = (int16_t)((((int32_t)val << 16) + ((int32_t)fract * b)) >> 15);
-
-            fix += negative ? -val : val;
-
-            return fix;
-        }
-
-@note
-    Sigmoid function is calculated as following:
-    sigmoid(x) =  1.0/(e^(-x)+1.0)
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

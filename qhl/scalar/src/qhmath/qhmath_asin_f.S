@@ -1,59 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_asin_f.S
-
-@brief
-    Computes the inverse sine of single-precision floating-point argument.
-
-    Function prototype
-
-        float qhmath_asin_f(float x)
-
-    Reference C code
-
-        float qhmath_asin_f(float x)
-        {
-            int sign, range;
-            float x2, y;
-
-            sign = 0;
-            if(x < 0.0)
-            {
-                x = -x;
-                sign = 1;
-            }
-
-            if(x > 1.0) return(0.0);
-
-            range = 0;
-
-            if(x > 0.5)
-            {
-                range = 1;
-                x = 0.5 - 0.5*x;
-                x = sqrtf(x);
-            }
-
-            x2 = x * x;
-            y = AS4 + AS5 * x2;
-            y = AS3 + y * x2;
-            y = AS2 + y * x2;
-            y = AS1 + y * x2;
-            y = AS0 + y * x2;
-            y = y * x;
-
-            if(range)
-            {
-                y = PIO2 - 2.0 * y;
-            }
-            if(sign) y = -y;
-            return(y);
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

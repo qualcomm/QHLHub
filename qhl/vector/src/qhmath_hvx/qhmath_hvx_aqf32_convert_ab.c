@@ -1,18 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_hvx_aqf32_convert_ab.c
-
-@brief
-    Convert 8-bit integers to  qfloat32 format using HVX instructions
-    Function: int8 -> qf32
-
-    Function takes an input array of int8 values and convert them to
-    qfloat32 and store in an output array of qfloat32.
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68
 
 #include "qhmath_hvx.h"

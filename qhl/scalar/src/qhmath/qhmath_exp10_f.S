@@ -1,48 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_exp10_f.S
-
-@brief
-    Computes the 10.0 raised to the given argument.
-
-    Function prototype
-        
-        float qhmath_exp10_f(float x)
-
-    Reference C code
-        
-        float qhmath_exp10_f(float x)
-        {
-            float f, y ;
-            int k;
-
-            if(x > MAXLOG10) return(MAXNUM);
-            if(x < MINLOG10) return(0.0);
-
-            k = Q6_R_convert_sf2w_R(LOG210 * x); //f = floorf( LOG210 * x + 0.5);
-            f = Q6_R_convert_w2sf_R(k);          //k = (int)f;
-            x = x - f*LOG1020;
-            x = x - f*LOG1021;
-
-            y = P4 + P5 * x;
-            y = P3 + y * x;
-            y = P2 + y * x;
-            y = P1 + y * x;
-            y = P0 + y * x;
-            y = 1.0 + y * x;
-
-            //insert exponents
-            y = ldexpf(y, k);
-            return(y);
-        }
-
-@note
-   Function is not defined in C99 standard.
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

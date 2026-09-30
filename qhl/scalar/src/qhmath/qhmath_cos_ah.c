@@ -1,14 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_cos_ah.c
-
-@brief
-    Computes cosine over the elements of 16-bit input array.
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stdio.h>
 #include <stdint.h>
 #include "qhmath.h"

@@ -1,21 +1,7 @@
-/**========================================================================================
-@file
-    qhblas_hvx_vector_hadamard_ahf.c
-
-@brief
-    HVX function that calculates the Hadamard Product, i.e element wise multiplication of
-    two 16-bit float input vectors and stores the result in the 16-bit float output vector.
-
-    Function prototype
-        int32_t qhblas_hvx_vector_hadamard_ahf(__fp16 *input_1,
-                                              __fp16 *input_2,
-                                              __fp16 *output,
-                                              uint32_t size);
-
-Copyright (c) 2022 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-========================================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68 && __HVX_ARCH__ < 79
 
 #include <stddef.h>

@@ -1,31 +1,7 @@
-/**=============================================================================
-@file
-    qhcomplex_cproj_f.S
-
-@brief
-    Computes projection of z on the Riemann sphere.
-
-    Function prototype
-
-        float complex qhcomplex_cproj_f(float complex z)
-
-    Reference C code
-
-        float complex qhcomplex_cproj_f(float complex z)
-        {
-            if (!isinf(crealf(z)) && !isinf(cimagf(z)))
-                return (z);
-            else
-                return (CMPLXF(INFINITY, copysignf(0.0, cimagf(z))));
-        }
-
-@note
-    Reference C code obtained from openlibm library.
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
 .p2align 2

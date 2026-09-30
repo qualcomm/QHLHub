@@ -1,30 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_copysign_h.S
-
-@brief
-    Composes a 16-bit value with the absolute value of x and the sign of k.
-
-    Function prototype
-
-        int16_t qhmath_copysign_h(int16_t x, int16_t k);
-
-    Reference C code
-
-        int16_t qhmath_copysign_h(int16_t x, int16_t k)
-        {
-            int16_t change = (x ^ k) & 0x8000;
-
-            if (change)
-                x = -x; // invert
-
-            return x;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

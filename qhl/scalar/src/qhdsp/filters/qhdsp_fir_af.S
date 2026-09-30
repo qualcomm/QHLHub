@@ -1,14 +1,7 @@
-/**=============================================================================
-@file
-    qhdsp_fir_af.S
-
-@brief
-    FIR filtering on a bulk of data.
-
-Copyright (c) 2023 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
     .file   "qhdsp_fir_af.S"
 
     .text

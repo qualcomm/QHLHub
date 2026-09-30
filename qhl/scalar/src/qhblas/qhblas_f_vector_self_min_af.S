@@ -1,39 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_f_vector_self_min_af.S
-
-@brief
-    Calculates minimum element of float input vector.
-
-    Function prototype
-        
-        int32_t qhblas_f_vector_self_min_af(float_a8_t *input, float *minimum, uint32_t size);
-
-    Reference C code
-        
-        int32_t qhblas_f_vector_self_min_af(float_a8_t *input, float *minimum, uint32_t size)
-        {
-            if ((input == NULL) || (output == NULL) || (size == 0))
-            {
-                return -1;
-            }
-
-            float min = input[0];
-            
-            for (uint32_t i = 0; i < size; ++i)
-            {
-                min = ((min > input[i]) ? input[i] : min);
-            }
-
-            *output = min;
-
-            return 0;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

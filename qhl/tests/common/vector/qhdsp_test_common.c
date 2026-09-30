@@ -1,14 +1,7 @@
-/**=============================================================================
-@file
-   qhdsp_test_common.c
-
-@brief
-   Common routines used internally in QHDSP testing.
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include "qhdsp_test_common.h"
 
 static uint8_t extract_l8(int16_t L_var1)

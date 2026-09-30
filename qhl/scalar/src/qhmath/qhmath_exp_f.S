@@ -1,48 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_exp_f.S
-
-@brief
-    Computes the e (Euler's number) raised to the given argument.
-
-    Function prototype
-        
-        float qhmath_exp_f(float x)
-
-    Reference C code
-    
-        float qhmath_exp_f(float x)
-        {
-            float f, z, y ;
-            int k;
-
-            if(x > MAXLOG) return(MAXNUM);
-            if(x < MINLOG) return(0.0);
-
-            k = Q6_R_convert_sf2w_R(LOG2E * x); //f = floorf( LOG2E * x + 0.5);
-            f = Q6_R_convert_w2sf_R(k);         //k = (int)f;
-            x = x - f*LOG20;
-            x = x - f*LOG21;
-
-            z = x * x;
-
-            y = E4 + E5 * x;
-            y = E3 + y * x;
-            y = E2 + y * x;
-            y = E1 + y * x;
-            y = E0 + y * x;
-            y = x + y * z;
-            y = y + 1.0;
-
-            //insert exponents
-            y = ldexpf(y, k);
-            return(y);
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

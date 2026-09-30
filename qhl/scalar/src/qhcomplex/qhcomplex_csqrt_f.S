@@ -1,18 +1,7 @@
-/**=============================================================================
-@file
-    qhcomplex_csqrt_f.S
-
-@brief
-    Computes the complex square root of z.
-
-    Function prototype
-
-        float complex qhcomplex_csqrt_f(float complex z)
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
 .p2align 2

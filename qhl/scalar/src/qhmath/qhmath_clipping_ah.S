@@ -1,63 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_clipping_ah.S
-
-@brief
-    Clips 16-bit signed values from input array and store results to the
-    same-size output array. If particular member is greather then high_level
-    parameter, its value is set to high_level. If member's value is lower then
-    low_level parameter, value of that member is set to low_value.
-
-    Function prototype
-
-        typedef int16_t __attribute__((__aligned__(8))) int16_a8_t;
-
-        int32_t qhmath_clipping_ah(int16_a8_t *input,
-                                   int16_a8_t *output,
-                                   uint32_t size,
-                                   int16_t lowest_val,
-                                   int16_t highest_val);
-
-    Reference C code
-
-        int32_t qhmath_clipping_ah(int16_a8_t *input, int16_a8_t *output,
-                                uint32_t size, int16_t lowest_val, int16_t highest_value)
-        {
-            if (!input || !output)
-            {
-                return -1;
-            }
-
-            if (size == 0)
-            {
-                return -1;
-            }
-
-            if (lowest_val > highest_value)
-            {
-                return -1;
-            }
-
-            for (uint32_t i = 0; i < size; i++)
-            {
-                int16_t actual_val = input[i];
-
-                if (lowest_val > actual_val)
-                    actual_val = lowest_val;
-                else if (actual_val > highest_value)
-                    actual_val = highest_value;
-
-                output[i] = actual_val;
-            }
-
-            return 0;
-        }
-
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

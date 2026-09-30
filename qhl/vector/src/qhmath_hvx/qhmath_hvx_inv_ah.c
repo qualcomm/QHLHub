@@ -1,29 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_hvx_inv_ah.c
-
-@brief
-    Calculate polynomial approximation of the function below in
-    fixed-point arithmetic using HVX instructions.
-
-    Function: 1/x
-
-    Function is approximated in specified input range from 0.5 to 1.0,
-    where inputs and outputs are in Q15 and Q14 format, respectively.
-
-    Approximation is performed using the following method:
-
-    1) Input range is split into 16 equidistant segments
-    2) For each segment, Numpy’s polynomial package is used to find the best
-       polynomial approximation of order N with the corresponding C0, C1, ..., Cn.
-    3) VLUT instructions are used to select appropriate coefficients for each input sample
-    4) Horner's method is used to compute polynomial values:
-       f(x) = ((((Cn*x + Cn-1)*x + Cn-2)*x + ...)*x + C1)*x + C0
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include "qhmath_hvx.h"
 #include "hvx_internal.h"
 #include <hexagon_types.h>

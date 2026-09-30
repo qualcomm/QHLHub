@@ -1,43 +1,7 @@
-/**=============================================================================
-@file
-   qhdsp_c1dfft_acf.S
-
-@brief
-   Performs complex 2^N FFT for single precision float point.
-
-   [=============================================================================]
-   [  Assumptions:                                                               ]
-   [           - complex number: interleaved real/image with real part           ]
-   [             at low memory address                                           ]
-   [           - input  is aligned by size of the array                          ]
-   [           - output is aligned by 8bytes                                     ]
-   [           - N >= 4                                                          ]
-   [=============================================================================]
-   [  Inputs     : R0 : float complex  *input                                    ]
-   [               R1 : int32_t       N                                          ]
-   [               R2 : float complex  *twiddles                                 ]
-   [               R3 : float complex  *output                                   ]
-   [=============================================================================]
-   [  Register Usage: R0-R27, R28                                                ]
-   [  Hardware Loops affected: Loop0, Loop1                                      ]
-   [                                                                             ]
-   [  Stack Memory Frame Allocated (in Bytes): 56                                ]
-   [=============================================================================]
-   [  Implementation:                                                            ]
-   [           - Radix-4 DIF                                                     ]
-   [           - INPUT: LOAD IN BIT-REVERSE ORDER                                ]
-   [           - TWIDDLE FACTOR ARRAY: IN BIT-REVERSE ORDER & INTERLEAVED        ]
-   [=============================================================================]
-   [  Cycle Count:                                                               ]
-   [           - N =    4^k    (7N/2+5)*K - 5N/4 + 6                             ]
-   [           - N = 2*(4^K)   (7N/2+5)*K + 5N/4 + 12                            ]
-   [                                                                             ]
-   [=============================================================================]
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
     .file   "qhdsp_c1dfft_acf.S"
 
     .text

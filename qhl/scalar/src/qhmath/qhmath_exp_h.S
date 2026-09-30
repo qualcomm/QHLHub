@@ -1,36 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_exp_h.S
-
-@brief
-    Calculating of exponential value to the given 16-bit fixed-point argument
-    Input argument is Q4.11 signed fixed-point.
-    Output is Q16.16 unsigned fixed-point format.
-
-    Function prototype
-
-        uint32_t qhmath_exp_h(int16_t x)
-
-   Reference C code
-
-        uint32_t qhmath_exp_h(int16_t x)
-        {
-            int32_t x_32b = x;
-            // In order to set multiplication of x * R_LN2_Q30 to upper 32-bit
-            x_32 = Q6_R_asl_RI(x_32, 2);
-            x_32 = Q6_P_mpy_RR(x_int32b, R_LN2_Q30);
-
-            // Call exp2 function
-            y = qhmath_exp2_h((int16_t) x_32);
-
-            return (uint32_t) y;
-        }
-   NOTE: Calculating of exp(x) is performed using exp2(x): exp(x) = exp2(x/ln(2))
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

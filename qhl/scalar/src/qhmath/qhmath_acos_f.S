@@ -1,64 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_acos_f.S
-
-@brief
-    Computes the inverse cosine of single-precision floating-point argument.
-
-    Function prototype
-
-        float qhmath_acos_f(float x);
-
-    Reference C code
-
-        float qhmath_acos_f(float x)
-        {
-            int range;
-            float z, x2, y;
-
-            z = x;
-            if(x < 0.0)
-            {
-                x = -x;
-                range = 1;
-            }
-            else
-                range  = 0;
-
-            if(x > 1.0)
-                return(0.0);
-
-            if(x > 0.5)
-            {
-                x = 0.5 - 0.5*x;
-                x = sqrtf(x);
-            }
-            else
-            {
-                x = z;
-                range = 2;
-            }
-
-            x2 = x * x;
-
-            y = AS4 + AS5 * x2;
-            y = AS3 + y * x2;
-            y = AS2 + y * x2;
-            y = AS1 + y * x2;
-            y = AS0 + y * x2;
-            y = y * x;
-
-            if(range ==  1) y = 2.0 * PIO2 - 2.0 * y;
-            if(range ==  2) y = PIO2 - y;
-            if(range ==  0) y = 2.0 * y;
-
-            return(y);
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

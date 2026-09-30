@@ -1,24 +1,7 @@
-/**=============================================================================
-@file
-    qhdsp_hvx_sparse_conv_ah.c
-
-@brief
-    Calculates sparse convulution for input indexes with  mask_sizeXmask_size kernel.
-
-    Function prototype
-    int32_t qhdsp_hvx_sparse_conv_scatter_ah(uint16_t *restrict input_idxs, uint32_t input_idxs_sz,
-                                             int16_t *restrict input_vals, uint32_t width, uint32_t height,
-                                             int16_t *restrict mask, int32_t mask_size, void *scratchpad,
-                                             uint32_t scratchpad_sz)
-
-    int32_t qhdsp_hvx_sparse_conv_gather_ah(uint16_t *restrict  input_idxs, uint32_t input_idxs_sz,
-                                            uint32_t width, int32_t  mask_size, int32_t *restrict output_vals,
-                                            void *scratchpad, uint32_t scratchpad_sz)
-
-Copyright (c) 2022 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stddef.h>
 #include "hvx_internal.h"
 

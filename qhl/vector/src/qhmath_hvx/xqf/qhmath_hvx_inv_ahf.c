@@ -1,22 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_hvx_inv_ahf.c
-
-@brief
-    Calculate 1/x for all elements of the input array in 16-bit arithmetic using HVX instructions.
-
-    Function: 1/x
-
-    Function is approximated using 1/x =2^(-log2(x)), where inputs and outputs
-	are arrays of 16-bit
-	Thus the approximation is performed by invoking log2_vhf() and exp2_vhf() in 
-	succession.
-    For the case when x=0.0, the output is undefined (NaN).
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 79
 
 #include "qhmath_hvx.h"

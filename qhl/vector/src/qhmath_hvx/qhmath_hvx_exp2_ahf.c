@@ -1,24 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_hvx_exp2_ahf.c
-
-@brief
-    HVX function that computes the exponent 2^(x) function and stores in
-    16-bit float output array.
-
-    Function prototype
-        int32_t qhmath_hvx_exp2_vf(__fp16 *restrict input,
-                                  __fp16 *restrict output,
-                                  uint32_t size)
-
-    Reference C code
-
-       See qhmath_exp2_f.S
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68 && __HVX_ARCH__ < 79
 
 #include <stddef.h>

@@ -1,20 +1,7 @@
-/**=============================================================================
-@file
-    qhblas_hvx_ah_vector_integrate_ab.c
-
-@brief
-    HVX function that calculates vector integrate of 8-bit input vector
-    and stores the result in the 16-bit output vector.
-
-    Function prototype
-        int32_t qhblas_hvx_ah_vector_integrate_ab(int8_t *input,
-                                                  int16_t *output,
-                                                  uint32_t size);
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <stddef.h>
 #include "hvx_internal.h"
 

@@ -1,20 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_hvx_sqrt_aqf32.c
-
-@brief
-    HVX function that computes the square root for elements of 32-bit qfloat
-    input array and stores the result in the 32-bit qfloat output array.
-
-    Function prototype
-        int32_t qhmath_hvx_sqrt_aqf32(qf32_t *input,
-                                     qf32_t *output,
-                                     uint32_t size);
-
-Copyright (c) 2021 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68
 
 #include "qhmath_hvx.h"

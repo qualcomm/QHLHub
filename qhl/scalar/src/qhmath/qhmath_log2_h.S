@@ -1,48 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_log2_h.S
-
-@brief
-    Computes base 2 logarithm for 16-bit fixed-point type as input argument.
-    Input argument is 16-bit fixed-point Q0 format. Output is 16-bit fixed-point
-    Q5.11 unsigned format.
-
-    Function prototype
-
-        uint16_t qhmath_log2_h(uint16_t x)
-
-    Reference C code
-
-        uint16_t qhmath_log2_h(uint16_t x)
-        {
-            uint16_t fract;
-            int16_t y;
-            int32_t v0, v1, v2;
-            uint32_t fract_2;
-            uint32_t x_sht_11;
-            int b;
-
-            x_sht_11 = x << 11;
-            b = 30 - Q6_R_normamt_R(x_sht_11);
-            x_sht_11 = x_sht_11 ^ (1 << b);
-            fract = x_sht_11 >> (b - 11);
-            fract += (1 << 11);
-            fract_2 = ((fract * fract) >> 11);
-
-            v0 = log2_poly_p0;
-            v1 = ((log2_poly_p1 * fract) >> 11);
-            v2 = -((log2_poly_p2 * fract_2) >> 11);
-
-            y = v0 + v1 + v2;
-            b = b - 11;
-
-            return y + ((b<0) ? -(abs(b)<<11) : (b<<11));
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

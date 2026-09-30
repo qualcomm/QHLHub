@@ -1,13 +1,7 @@
-/**=============================================================================
-@file
-    test_erode3x3_ab.cpp
-
-@brief
-    Accuracy test for qhdsp_hvx_erode3x3_ab (vector) function
-
-Copyright (c) 2021 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <iostream>
 #include <gtest/gtest.h>
 #include <cstdio>

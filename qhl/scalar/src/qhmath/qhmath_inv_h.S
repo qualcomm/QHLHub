@@ -1,65 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_inv_h.S
-
-@brief
-    Computes fixed-point inversion.
-
-    Function prototype
-
-        result_scale_t qhmath_inv_h(int32_t); where
-
-        result_scale_t
-        {
-            Word32 result;
-            Word32 scale;
-        }
-
-    Reference C code
-
-        result_scale_t qhmath_inv_h(Word32)
-        {
-            UWord32 L_num, L_denom;
-            Word16 nshft, result;
-            int iteration;
-            result_scale_t rval;
-
-            if (input <= 0) {
-                rval.result = -1;
-                rval.scale  = -1;
-                return rval;
-            }
-
-            L_denom = (UWord32)input << 16;
-            nshft = norm_l(L_denom);
-            L_denom = L_shl(L_denom, nshft);
-
-            L_num = 0x80000000;
-            result = 0;
-
-            for (iteration = 0; iteration < 15; iteration++) {
-
-                result <<= 1;
-
-                if (L_num >= L_denom)
-                {
-                    L_num -= L_denom;
-                    result++;
-                }
-                L_num <<= 1;
-            }
-
-            nshft = 29 - nshft;
-
-            rval.result = result;
-            rval.scale  = nshft;
-            return rval;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

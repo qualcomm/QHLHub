@@ -1,41 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_sqrt_h.S
-
-@brief
-    Computes square root for 16-bit fixed-point type as input argument.
-    Input argument is 16-bit fixed-point Q0 format. Output is 16-bit fixed-point
-    Q8.8 unsigned format.
-
-
-    Function prototype
-
-        uint16_t qhmath_sqrt_h(uint16_t x)
-
-    Reference C code
-
-        uint16_t qhmath_sqrt_h(uin16_t x)
-        {
-            x_ft = (float) x;
-            float N = x_ft * 0.5f;
-            float y;
-
-            y = sfinvsqrta(x_ft);
-
-            // Newton-Raphson Method
-            y  = y * ( 1.5f - ( N * y * y ) );   // 1st iteration
-
-            y = y * 256.0f; // Scale for uint16_t
-
-            y = x * y; // x * 1/sqrt(x) = sqrt(x)
-
-            return (uint16_t) y;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
 #define x                 r0

@@ -1,21 +1,7 @@
-/**=============================================================================
-@file
-    kernel_test.cpp
-
-@brief
-    Template for a Google Test accuracy test for a new qhmath_hvx function.
-    The template is for a HVX kernel - similar analogy applies towards scalar implementation
-    Copy to scalar/tests/<library>/test_<name>_<type>.cpp and adapt.
-
-Copyright (c) Qualcomm Technologies, Inc.
-All Rights Reserved.Confidential and Proprietary - Qualcomm Technologies, Inc.
-=============================================================================**/
-
-// ---------------------------------------------------------------------------
-// STEP 1: Includes.
-//   gtest/gtest.h  - Google Test framework (linked by the build system).
-//   Your library header exposes the function under test.
-// ---------------------------------------------------------------------------
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include <gtest/gtest.h>
 #include <cmath>       // std::isnan, std::isinf, std::fabs
 #include <cstdint>     // uint32_t

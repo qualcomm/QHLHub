@@ -1,56 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_atan_f.S
-
-@brief
-    Computes the inverse tangent of single-precision floating-point argument.
-
-    Function prototype
-
-        float qhmath_atan_f(float x)
-
-    Reference C code
-
-        float qhmath_atan_f(float x)
-        {
-            int sign;
-            float z2, y, z, c, n, d;
-
-            sign = 0;
-            if(x < 0.0) { sign = 1; x = -x; }
-            // determine which interval the input is in
-            n = x;
-            d = 1.0;
-            c = 0.0;
-            if(x > tan3pio8) // tan(3pi/8)
-            {
-                c = PIO2;
-                n = 1.0;
-                d = x;
-            }
-            else if (x > tanpio8) // tan(pi/8)
-            {
-                c = PIO4;
-                n = x - 1.0;
-                d = x + 1.0;
-            }
-            z = n/d;
-
-            z2 = z * z;
-            y = AT3 + AT4 * z2;
-            y = AT2 + y * z2;
-            y = AT1 + y * z2;
-            y = AT0 + y * z2;
-            y = y * z + c;
-
-            if(sign) y = - y;
-            return(y);
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

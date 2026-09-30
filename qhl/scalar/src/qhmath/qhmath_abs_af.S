@@ -1,41 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_abs_af.S
-
-@brief
-    Computes absolute value of each element in floating-point input array and
-    returns array of results.
-
-    Function prototype
-
-        #define float_a8_t __attribute__ ((__aligned__(8))) float
-        int32_t qhmath_abs_af(float_a8_t *input, float_a8_t *output, uint32_t size);
-
-    Reference C code
-
-        int32_t qhmath_abs_af(float_a8_t *input, float_a8_t *__restrict output, uint32_t size)
-        {
-            int i;
-
-            if (size <= 0 || input ==  NULL || output == NULL)
-            {
-                return -1;
-            }
-
-            for (i = 0; i < size; i++)
-            {
-                float tmp = input[i];
-                tmp = tmp < 0 ? -tmp : tmp; // fabsf(tmp);
-                output[i] = tmp;
-            }
-
-            return 0;
-        }
-
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 /*============================================================================*/
 
     .p2align 2

@@ -1,28 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_hvx_div_aw.c
-
-@brief
-    Calculate division of numerator by denominator using method of
-    multiply numerator with inverted denominator
-    in fixed-point arithmetic using HVX instructions.
-
-    Function for inversion is approximated in specified input range from 0.5 to 1.0,
-    where inputs and outputs are in Q31 and Q16 format, respectively.
-
-    Approximation is performed using the following method:
-
-    1) Input range is split into 16 equidistant segments
-    2) For each segment, Numpy's polynomial package is used to find the best
-       polynomial approximation of order N with the corresponding C0, C1, ..., Cn.
-    3) VLUT instructions are used to select appropriate coefficients for each input sample
-    4) Horner's method is used to compute polynomial values:
-       f(x) = ((((Cn*x + Cn-1)*x + Cn-2)*x + ...)*x + C1)*x + C0
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #include "hvx_internal.h"
 
 #define BLOCK_SIZE       (8*1024/256)  /* vector chunks */

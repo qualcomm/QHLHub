@@ -1,22 +1,7 @@
-/**=============================================================================
-@file
-    qhmath_hvx_clipping_ahf.c
-
-@brief
-    HVX function that clips 16-bit float values from input array and store
-    results to the same-size output array. If particular member is greather
-    than high_level parameter, its value is set to the high_level. If member's
-    value is lower than low_level parameter, value of that member is set
-    to the low_value.
-
-    Function prototype
-        int32_t qhmath_hvx_clipping_ahf(__fp16 *input, __fp16 *output, uint32_t size, __fp16 *low_level,
-                                    __fp16 *high_level);
-
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
-=============================================================================**/
-
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if __HVX_ARCH__ >= 68
 
 #include <stddef.h>
