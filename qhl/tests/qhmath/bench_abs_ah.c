@@ -1,5 +1,8 @@
 
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
    bench_abs_ah.c
 
@@ -12,8 +15,6 @@
      USPC - microseconds per call
      USPM - microseconds per element  (USPC / ARR_LEN)
 
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 #include <stdio.h>

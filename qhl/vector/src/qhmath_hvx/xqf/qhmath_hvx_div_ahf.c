@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     qhmath_hvx_div_ahf.c
 
@@ -12,8 +15,6 @@
 	the result with the vector corresponding to elements of 2nd i/p array. 
     The result is stored in an output array as a 16-bit half float result.
 
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 #if __HVX_ARCH__ >= 79

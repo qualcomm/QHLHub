@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     test_copysign_af.cpp
 
@@ -6,8 +9,6 @@
     Accuracy test for qhmath_hvx_copysign_af (vector) and
                 qhmath_copysign_af (scalar) function
 
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 #include <gtest/gtest.h>
 #include <cstdlib>

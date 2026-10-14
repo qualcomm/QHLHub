@@ -1,12 +1,13 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     test_cholesky_decomposition_aw.c
 
 @brief
     Accuracy test for qhblas_hvx_cholesky_decomposition_aw (vector) function
 
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 #include <gtest/gtest.h>
 #include <cstdint>

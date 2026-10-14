@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     qhblas_hvx_b_vector_self_min_ab.c
 
@@ -9,8 +12,6 @@
         int32_t qhblas_hvx_b_vector_self_min_ab(int8_t *input, int8_t *minimum,
                                               uint32_t size);
 
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 #include <stddef.h>

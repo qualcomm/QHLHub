@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     qhdsp_hvx_fir_complex_af.c
 
@@ -20,8 +23,6 @@
     complex multiplication (ac-bd) + (ad+bc)i.
     input_re/input_im must contain at least (n+num_taps-1) valid elements.
 
-Copyright (c) 2026 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 #if __HVX_ARCH__ >= 68
 

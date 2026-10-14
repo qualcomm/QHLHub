@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     qhmath_exp_h.S
 
@@ -27,8 +30,6 @@
         }
    NOTE: Calculating of exp(x) is performed using exp2(x): exp(x) = exp2(x/ln(2))
 
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 /*============================================================================*/

@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     qhdsp_hvx_polyphase_fir_decim_af.c
 
@@ -28,8 +31,6 @@
     not expressible as a vector load), but all of the actual multiply and
     add arithmetic runs on HVX vectors.
 
-Copyright (c) 2026 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 #if __HVX_ARCH__ >= 68
 

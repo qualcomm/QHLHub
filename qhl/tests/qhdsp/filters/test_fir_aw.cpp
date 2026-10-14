@@ -1,3 +1,7 @@
+/* 
+ Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ SPDX-License-Identifier: BSD-3-Clause-Clear
+*/
 #if RUN_ON_HVX == 1
 // GTest wrapper for qhdsp_hvx_bkfir_aw accuracy (int32).
 // Minimal changes from original C test: same headers, macros, ranges, helper bkfir(), etc.

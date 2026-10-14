@@ -1,3 +1,5 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
 dict_kernels = {
     'qhl_ab_convert_aqf16': {'lib': 'qhmath',
                               'accuracy': 'test_ab_convert_aqf16_qhl',

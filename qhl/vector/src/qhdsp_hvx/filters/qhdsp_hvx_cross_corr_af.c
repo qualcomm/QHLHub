@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     qhdsp_hvx_cross_corr_af.c
 
@@ -16,8 +19,6 @@
     result[lag] = sum(a[i] * b[i+lag]) for i=0..n-lag-1, lag=0..max_lag.
     b must contain at least (n+max_lag) valid elements.
 
-Copyright (c) 2026 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 #if __HVX_ARCH__ >= 68
 

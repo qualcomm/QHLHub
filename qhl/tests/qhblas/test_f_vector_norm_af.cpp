@@ -1,12 +1,13 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     test_f_vector_norm_af.c
 
 @brief
     Accuracy test for qhblas_hvx_f_vector_norm_af (vector) function
 
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 #include <gtest/gtest.h>
 #include <cstdlib>

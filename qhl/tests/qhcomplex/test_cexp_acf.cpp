@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     test_cexp_acf.cpp
 
@@ -6,8 +9,6 @@
     Accuracy test for qhcomplex_hvx_cexp_acf (vector) and
                 qhcomplex_cexp_acf (scalar) function
 
-Copyright (c) 2026 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 #include <gtest/gtest.h>

@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     qhmath_hvx_exp2_ahf.c
 
@@ -15,8 +18,6 @@
 
        See qhmath_exp2_f.S
 
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 #if __HVX_ARCH__ >= 68 && __HVX_ARCH__ < 79

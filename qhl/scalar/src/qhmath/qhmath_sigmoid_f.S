@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     qhmath_sigmoid_f.S
 
@@ -20,8 +23,6 @@
     Sigmoid function is calculated as following:
     sigmoid(x) =  1.0/(e^(-x)+1.0)
 
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 /*============================================================================*/

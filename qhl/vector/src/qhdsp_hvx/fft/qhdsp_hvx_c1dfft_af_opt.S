@@ -1,12 +1,13 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
    qhdsp_hvx_c1dfft_af_asm_opt.S
 
 @brief
    Assembly code for HVX implementation of radix-4 complex FFT
 
-Copyright (c) 2023 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 

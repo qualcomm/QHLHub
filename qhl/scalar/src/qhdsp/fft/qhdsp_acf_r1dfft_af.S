@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
    qhdsp_acf_r1dfft_af.S
 
@@ -32,8 +35,6 @@
    [                                                                             ]
    [=============================================================================]
 
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
     .file   "qhdsp_acf_r1dfft_af.S"

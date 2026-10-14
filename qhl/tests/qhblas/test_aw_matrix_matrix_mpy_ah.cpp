@@ -1,12 +1,13 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     test_aw_matrix_matrix_mpy_ah.c
 
 @brief
     Accuracy test for qhblas_hvx_aw_matrix_matrix_mpy_ah (vector) function
 
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 #include <gtest/gtest.h>
 #include <cstdint>

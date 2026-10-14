@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
   qhmath_hvx_vqhf_convert_vqf16.c
 
@@ -9,8 +12,6 @@
     Function takes an input array of qf16 format and convert them to
     IEEE half float format and store in an output array of __fp16.
 
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 #if __HVX_ARCH__ >= 68

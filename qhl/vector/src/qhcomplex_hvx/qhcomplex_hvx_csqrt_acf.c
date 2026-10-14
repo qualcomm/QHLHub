@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     qhcomplex_hvx_csqrt_acf.c
 
@@ -19,8 +22,6 @@
        x >= 0: csqrt(z) = t + i*y/(2t)
        x <  0: csqrt(z) = |y|/(2t) + i*copysign(t, y)
 
-Copyright (c) 2026 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 #if __HVX_ARCH__ >= 68

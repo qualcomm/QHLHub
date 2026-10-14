@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     kernel_hvx.c
 
@@ -12,8 +15,6 @@
     Reference C code (scalar equivalent):
     for (uint32_t i = 0; i < size; i++) output[i] = input[i] * input[i];
 
-Copyright (c) Qualcomm Technologies, Inc.
-All Rights Reserved.Confidential and Proprietary - Qualcomm Technologies, Inc.
 =============================================================================**/
 
 // ---------------------------------------------------------------------------

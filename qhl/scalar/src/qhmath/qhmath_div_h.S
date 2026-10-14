@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     qhmath_div_h.S
 
@@ -61,8 +64,6 @@
     Output value is in Q7.8 signed format. That means that the high 8 bits represents integer
     part while the low 8 bits represents fractional part.
 
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 /* ========================================================================== */

@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     qhdsp_hvx_dilate5x5_ab.c
 
@@ -10,8 +13,6 @@
                                        uint32_t width, uint32_t height,
                                        uint8_t *output, int32_t stride_o)
 
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 #include <stddef.h>

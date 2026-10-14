@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     qhdsp_hvx_sparse_conv_ah.c
 
@@ -15,8 +18,6 @@
                                             uint32_t width, int32_t  mask_size, int32_t *restrict output_vals,
                                             void *scratchpad, uint32_t scratchpad_sz)
 
-Copyright (c) 2022 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 #include <stddef.h>

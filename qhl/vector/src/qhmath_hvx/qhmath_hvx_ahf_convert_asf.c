@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
   qhmath_hvx_ahf_convert_asf.c
 
@@ -9,8 +12,6 @@
     Function takes an input array of IEEE float values and convert them to
     IEEE half float and store in an output array of IEEE half float.
 
-Copyright (c) 2020 - 2021 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 #if __HVX_ARCH__ >= 68

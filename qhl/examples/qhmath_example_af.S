@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     kernel_asm.S
 
@@ -13,8 +16,6 @@
     Reference C code:
     return x * x;  // example: square of a float (sfmpy r0, r0)
 
-Copyright (c) Qualcomm Technologies, Inc.
-All Rights Reserved. Confidential and Proprietary - Qualcomm Technologies, Inc.
 =============================================================================**/
 
     // -----------------------------------------------------------------------

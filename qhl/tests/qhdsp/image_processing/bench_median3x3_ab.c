@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     bench_median3x3_ab.c
 
@@ -6,8 +9,6 @@
     Benchmark for measuring performance of qhdsp_hvx_median3x3_ab function.
     Macro-free version — reports CPC/CPM/USPC/USPM.
 
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 #include <stdio.h>

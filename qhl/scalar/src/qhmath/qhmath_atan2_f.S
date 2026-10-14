@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     qhmath_atan2_f.S
 
@@ -95,14 +98,12 @@
 @note
     Reference C code obtained from musl library.
 
-    Copyright from musl:
 
     ---------------------------------------------------------------------------
     origin: FreeBSD /usr/src/lib/msun/src/e_atan2f.c
 
     Conversion to float by Ian Lance Taylor, Cygnus Support, ian@cygnus.com.
 
-    Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
     
     Developed at SunPro, a Sun Microsystems, Inc. business.
     Permission to use, copy, modify, and distribute this
@@ -110,8 +111,6 @@
     is preserved.
     ---------------------------------------------------------------------------
 
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 /*============================================================================*/

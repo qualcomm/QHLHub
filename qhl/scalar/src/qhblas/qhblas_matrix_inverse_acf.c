@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     qhblas_matrix_inverse_acf.c
 
@@ -8,8 +11,6 @@
     Function prototype
         int32_t qhblas_matrix_inverse_acf(complex float *input_matrix, complex float *output_matrix, uint32_t dimension);
 
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 #include <stdint.h>

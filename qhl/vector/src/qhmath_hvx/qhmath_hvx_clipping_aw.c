@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     qhmath_hvx_clipping_aw.c
 
@@ -13,8 +16,6 @@
         int32_t qhmath_hvx_clipping_aw(int32_t *input, int32_t *output, uint32_t size, int32_t low_level,
                                    int32_t high_level);
 
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 #include <stddef.h>

@@ -1,9 +1,9 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
  @file     test_aw_convert_aqf16.cpp
  @brief     Accuracy test for qhmath_hvx_aw_convert_aqf16(vector) function
- Copyright (c) 2026 Qualcomm Technologies Incorporated.
- All Rights Reserved.
- Qualcomm Proprietary and Confidential.
  =============================================================================**/
 
 #include <gtest/gtest.h>

@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
   qhmath_hvx_aqf16_convert_auh.c
 
@@ -9,8 +12,6 @@
     Function takes an input array of unsigned int16 values and convert them to
     qfloat16 and store in an output array of qfloat16.
 
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 

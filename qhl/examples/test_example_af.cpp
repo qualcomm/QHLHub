@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     kernel_test.cpp
 
@@ -7,8 +10,6 @@
     The template is for a HVX kernel - similar analogy applies towards scalar implementation
     Copy to scalar/tests/<library>/test_<name>_<type>.cpp and adapt.
 
-Copyright (c) Qualcomm Technologies, Inc.
-All Rights Reserved.Confidential and Proprietary - Qualcomm Technologies, Inc.
 =============================================================================**/
 
 // ---------------------------------------------------------------------------

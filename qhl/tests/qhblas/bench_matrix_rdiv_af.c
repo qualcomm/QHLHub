@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     bench_matrix_rdiv_af.c
 
@@ -12,8 +15,6 @@
     CPC = elapsed_nr_of_cycles / nr_of_calls
     CPM = CPC / (m * n)
 
-Copyright (c) 2026 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 #if __HEXAGON_ARCH__ >= 68

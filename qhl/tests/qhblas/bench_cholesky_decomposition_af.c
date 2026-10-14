@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     bench_cholesky_decomposition_af.c
 
@@ -12,8 +15,6 @@
     CPC = elapsed_nr_of_cycles / nr_of_calls
     CPM = CPC / (height_of_output_mtx * width_of_output_mtx)
 
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 #if __HEXAGON_ARCH__ >= 68

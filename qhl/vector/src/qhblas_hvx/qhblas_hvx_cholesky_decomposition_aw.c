@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     qhblas_hvx_cholesky_decomposition_aw.c
 
@@ -11,8 +14,6 @@
                                                      int32_t *restrict output,
                                                      uint32_t size);
 
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 #include "hvx_internal.h"

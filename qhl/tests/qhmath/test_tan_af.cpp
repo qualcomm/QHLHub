@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     test_tan_af.cpp
 
@@ -6,8 +9,6 @@
     Accuracy test for qhmath_hvx_tan_af (vector) and
                 qhmath_tan_af (scalar) function
 
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 #include <gtest/gtest.h>
 #include <cstdlib>
@@ -122,7 +123,7 @@ TEST(TanHVXTest, ValidInputs) {
                         (std::signbit(ref[i]) == std::signbit(output[i])))
                 << "Index " << i << " expected " << ref[i];
         } else {
-            // tan() grows very rapidly near ±p/2, so scale tolerance with the reference value.
+            // tan() grows very rapidly near Â±p/2, so scale tolerance with the reference value.
             float scaled_tol = tolerance * std::max(1.0f, std::fabs(ref[i]));
             EXPECT_NEAR(output[i], ref[i], scaled_tol)
                 << "Index " << i << " Input " << input[i];

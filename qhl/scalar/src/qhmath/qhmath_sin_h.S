@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     qhmath_sin_h.S
 
@@ -40,8 +43,6 @@
     Output range (-2^15 2^15) is scaled to [-0.9999, 0.9999].
     qhmath_sin_h(x) ~ sin(2*x*pi)
 
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 /*============================================================================*/

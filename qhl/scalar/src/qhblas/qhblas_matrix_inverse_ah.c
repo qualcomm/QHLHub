@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     qhblas_matrix_inverse_ah.c
 
@@ -10,8 +13,6 @@
     Function prototype
         int32_t qhblas_matrix_inverse_ah(int16_t *input_matrix, int32_t *output_matrix, uint32_t dimension);
 
-Copyright (c) 2019 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 #include <stdint.h>

@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     qhblas_hvx_vector_sub_aqf32.c
 
@@ -10,8 +13,6 @@
         int32_t qhblas_hvx_vector_sub_aqf32(qf32_t *input_1, qf32_t *input_2,
                                           qf32_t *output, uint32_t size);
 
-Copyright (c) 2021 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 #if __HVX_ARCH__ >= 68

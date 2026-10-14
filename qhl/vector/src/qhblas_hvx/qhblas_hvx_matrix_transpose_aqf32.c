@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
   qhblas_hvx_matrix_transpose_aqf32.c
 
@@ -12,8 +15,6 @@ Function prototype
                                           uint32_t m, uint32_t n)
 
 
-Copyright (c) 2021 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 #if __HVX_ARCH__ >= 68 && __HEXAGON_ARCH__ < 79

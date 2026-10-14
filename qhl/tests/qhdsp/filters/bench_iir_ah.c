@@ -1,3 +1,6 @@
+// Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+// SPDX-License-Identifier: BSD-3-Clause-Clear
+//
 // Split from test_bench_iir_ah.c — benchmark-only, macro-free
 #include <stdio.h>
 #include <string.h>

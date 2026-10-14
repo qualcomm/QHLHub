@@ -1,4 +1,7 @@
 /**=============================================================================
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ *
 @file
     qhmath_hvx_clipping_ahf.c
 
@@ -13,8 +16,6 @@
         int32_t qhmath_hvx_clipping_ahf(__fp16 *input, __fp16 *output, uint32_t size, __fp16 *low_level,
                                     __fp16 *high_level);
 
-Copyright (c) 2020 Qualcomm Technologies Incorporated.
-All Rights Reserved. Qualcomm Proprietary and Confidential.
 =============================================================================**/
 
 #if __HVX_ARCH__ >= 68
