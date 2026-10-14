@@ -1,8 +1,10 @@
 name: QHL Hub CI
 
 on:
-  pull_request:
-    branches: [ main ]
+  workflow_run:
+    workflows: ["QC Preflight Checks"]
+    types: [completed]
+    branches: [main]
 
 jobs:
   build-test:
