@@ -68,10 +68,14 @@ int main(int argc, char* argv[])
     }
 
 #ifndef SIM_RUN
-    if((fp = fopen("/vendor/qhl_hvx/qhdsp_hvx/image_processing/test_data/football1920x1080.bin", "rb")) < 0)
+    fp = fopen("/vendor/qhl_hvx/qhdsp_hvx/image_processing/test_data/football1920x1080.bin", "rb");
+    if (!fp) {
+        fp = fopen("/usr/qhl_hvx/qhdsp_hvx/image_processing/test_data/football1920x1080.bin", "rb");
+    }
 #else
-    if((fp = fopen("../../tests/qhdsp/image_processing/test_data/football1920x1080.bin", "rb")) < 0)
+    fp = fopen("../../tests/qhdsp/image_processing/test_data/football1920x1080.bin", "rb");
 #endif
+    if (!fp)
     {
         printf("Error: Cannot open .bin file for input\n");
         goto err;

@@ -91,8 +91,16 @@ void init(uint32_t n_points, uint32_t log2N)
     twiddle1           = memalign(128, n_points*sizeof(qhl_cfloat16_t));
     twiddle2           = memalign(128, (n_points*sizeof(qhl_cfloat16_t))/2);
 
-    fp_in = fopen("../../tests/qhdsp/fft/test_data/2D_FFT_inputs/fft2D_float_real_test_data_HVX_in256x256.dat", "rb");
-    if (!fp_in) {
+#ifndef SIM_RUN
+    fp = fopen("/vendor/qhl_hvx/qhdsp_hvx/fft/test_data/2D_FFT_inputs/fft2D_float_real_test_data_HVX_in256x256.dat", "rb");
+    if (!fp) {
+        fp = fopen("/usr/qhl_hvx/qhdsp_hvx/fft/test_data/2D_FFT_inputs/fft2D_float_real_test_data_HVX_in256x256.dat", "rb");
+    }
+#else
+    fp = fopen("./../tests/qhdsp/fft/test_data/2D_FFT_inputs/fft2D_float_real_test_data_HVX_in256x256.dat", "rb");
+#endif
+    if (!fp)
+    {
         printf("Input file doesn't exist!\n");
         exit(-1);
     }
