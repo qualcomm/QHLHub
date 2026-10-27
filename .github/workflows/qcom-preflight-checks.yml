@@ -32,25 +32,17 @@ jobs:
           echo ""
           echo ".semgrepignore contents:"
           find . -name ".semgrepignore" -exec cat {} \;      
-      - name: Inspect SARIF severities
+      - name: Show changes in qhdsp_hvx_iir_biquad_af.c
         run: |
-          grep -n '"level"' semgrep.sarif | head -50
-      - name: Show finding severity
+          git diff \
+            ${{ github.event.pull_request.base.sha }} \
+            ${{ github.event.pull_request.head.sha }} \
+            -- qhl/vector/src/qhdsp_hvx/filters/qhdsp_hvx_iir_biquad_af.c
+      - name: Show commits in PR
         run: |
-          python3 - <<'PY'
-          import json
-
-          with open("semgrep.sarif") as f:
-              sarif = json.load(f)
-
-          for run in sarif.get("runs", []):
-              for r in run.get("results", []):
-                  print(
-                      r.get("level"),
-                      r.get("ruleId"),
-                      r.get("message", {}).get("text", "")
-                  )
-          PY
+          git log --oneline \
+            ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
+            
   preflight:
     name: Run QC Preflight Checks
     uses: qualcomm/qcom-reusable-workflows/.github/workflows/reusable-qcom-preflight-checks-orchestrator.yml@v2
