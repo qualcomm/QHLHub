@@ -8,6 +8,7 @@
 #include "qhl_common.h"
 #include "qhmath.h"
 
+
 #if (RUN_ON_HVX == 1)
     #include "qhblas_hvx.h"
 #endif

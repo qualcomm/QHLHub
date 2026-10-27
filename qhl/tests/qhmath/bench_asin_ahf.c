@@ -8,7 +8,7 @@
 #include "qhl_common.h"
 #include "qhl_woker_pool_frame.h"
 #include "qhblas_test.h"
-
+ 
 #if (RUN_ON_HVX == 1)
     #include "qhmath_hvx.h"
 #endif

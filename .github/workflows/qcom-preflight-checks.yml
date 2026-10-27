@@ -8,6 +8,27 @@ on:
   workflow_dispatch:
 
 jobs:
+  debug-semgrep:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Debug PR commits
+        run: |
+          echo "Base SHA: ${{ github.event.pull_request.base.sha }}"
+          echo "Head SHA: ${{ github.event.pull_request.head.sha }}"
+
+          echo ""
+          echo "Changed files:"
+          git diff --name-only \
+            ${{ github.event.pull_request.base.sha }} \
+            ${{ github.event.pull_request.head.sha }}
+
   preflight:
     name: Run QC Preflight Checks
     uses: qualcomm/qcom-reusable-workflows/.github/workflows/reusable-qcom-preflight-checks-orchestrator.yml@v2
@@ -19,7 +40,6 @@ jobs:
       enable-commit-email-check: true
       enable-commit-msg-check: false
       enable-armor-checkers: false
-
     permissions:
       contents: read
       security-events: write

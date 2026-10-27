@@ -16,6 +16,7 @@
 typedef uint32_t qf32_t;
 #endif
 
+
 static int32_t qhl_matrix_vector_mpy_aqf32(qf32_t *input_matrix, qf32_t *input_vector,
                                              qf32_t *output, uint32_t m, uint32_t n) {
 #if (RUN_ON_HVX == 1)
