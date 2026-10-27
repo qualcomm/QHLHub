@@ -32,7 +32,25 @@ jobs:
           echo ""
           echo ".semgrepignore contents:"
           find . -name ".semgrepignore" -exec cat {} \;      
+      - name: Inspect SARIF severities
+        run: |
+          grep -n '"level"' semgrep.sarif | head -50
+      - name: Show finding severity
+        run: |
+          python3 - <<'PY'
+          import json
 
+          with open("semgrep.sarif") as f:
+              sarif = json.load(f)
+
+          for run in sarif.get("runs", []):
+              for r in run.get("results", []):
+                  print(
+                      r.get("level"),
+                      r.get("ruleId"),
+                      r.get("message", {}).get("text", "")
+                  )
+          PY
   preflight:
     name: Run QC Preflight Checks
     uses: qualcomm/qcom-reusable-workflows/.github/workflows/reusable-qcom-preflight-checks-orchestrator.yml@v2
