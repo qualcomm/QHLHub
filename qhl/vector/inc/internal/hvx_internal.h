@@ -53,7 +53,7 @@ typedef union {
     HVX_Vector  vector;
 }qhl_hvx_vector_array;
 
-static HVX_INLINE_ALWAYS void l2fetch(const void *p, uint32_t stride,
+static void HVX_INLINE_ALWAYS void l2fetch(const void *p, uint32_t stride,
                                       uint32_t width, uint32_t height,
                                       uint32_t dir)
 {
@@ -82,7 +82,7 @@ static HVX_INLINE_ALWAYS int32_t is_in_one_chunk(void *addr, uint32_t n,
 // n must be in range 1..128 and addr may have any alignment. Does one or
 // two masked stores.
 
-static HVX_INLINE_ALWAYS void vstu_variable(void *addr, uint32_t n,
+static void HVX_INLINE_ALWAYS void vstu_variable(void *addr, uint32_t n,
                                             HVX_Vector vin)
 {
     // Rotate as needed.
@@ -108,7 +108,7 @@ static HVX_INLINE_ALWAYS void vstu_variable(void *addr, uint32_t n,
 // This function stores the first n bytes from
 // vector pair vin to address 'addr'.
 
-static HVX_INLINE_ALWAYS void vstdu_variable(void *addr, uint32_t n,
+static void HVX_INLINE_ALWAYS void vstdu_variable(void *addr, uint32_t n,
                                              HVX_VectorPair vin)
 {
     vstu_variable(addr, n > 128 ? 128 : n, Q6_V_lo_W(vin));
