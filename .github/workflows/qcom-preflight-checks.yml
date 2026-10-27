@@ -29,6 +29,10 @@ jobs:
             ${{ github.event.pull_request.base.sha }} \
             ${{ github.event.pull_request.head.sha }}
 
+          echo ""
+          echo ".semgrepignore contents:"
+          find . -name ".semgrepignore" -exec cat {} \;      
+
   preflight:
     name: Run QC Preflight Checks
     uses: qualcomm/qcom-reusable-workflows/.github/workflows/reusable-qcom-preflight-checks-orchestrator.yml@v2
