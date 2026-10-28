@@ -97,7 +97,7 @@ static HVX_INLINE_ALWAYS HVX_Vector hvx_sf_atan2(HVX_Vector y, HVX_Vector x)
 
 /* sinh(x) and cosh(x) from exp(|x|). For |x| < 0.5 sinh uses a Taylor series,
  * since (e - 1/e)/2 loses precision to cancellation there. */
-static HVX_INLINE_ALWAYS void hvx_sf_sinhcosh(HVX_Vector x, HVX_Vector *sh_out, HVX_Vector *ch_out)
+static  HVX_INLINE_ALWAYS void hvx_sf_sinhcosh(HVX_Vector x, HVX_Vector *sh_out, HVX_Vector *ch_out)
 {
     HVX_Vector half = hvx_sf_splat(0.5f);
     HVX_Vector ax = hvx_sf_abs(x);
