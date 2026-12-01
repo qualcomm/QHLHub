@@ -406,29 +406,28 @@ The following directory layout shows how scalar and vector kernels, tests, and s
 HEXAGON_SDK_ROOT/
 └── libs/
     └── qhl/
-        ├── scalar/
-        │   ├── inc/
-        │   ├── src/
-        │   ├── tests/
-        │   │   └── run_tests_dsp.py
-        │   └── CMakeLists.txt
-        ├── vector/
-        │   ├── inc/
-        │   ├── src/
-        │   ├── tests/
-        │   │   └── run_tests_dsp_hvx.py
-        │   └── CMakeLists.txt
-        ├── scripts/
-        │   ├── run_tests.py
-        │   └── kernel_dictionary.py
-    ├── README.md
+        ├── scalar/             # Scalar library implementations
+        │   ├── inc/            # Public headers (qhblas, qhcomplex, qhdsp, qhmath)
+        │   ├── src/            # Source implementations
+        │   ├── performance/    # Performance benchmarks
+        │   ├── CMakeLists.txt
+        ├── vector/             # HVX vector library implementations
+        │   ├── inc/            # Public headers (qhblas_hvx, qhcomplex_hvx, qhdsp_hvx, qhmath_hvx)
+        │   ├── src/            # Source implementations
+        |   ├── performance/    # Performance benchmarks
+        │   ├── CMakeLists.txt
+        ├── tests/              # Unified test suite
+        ├── scripts/            # Build and test automation scripts
+        ├── docs/               # Documentation and kernel lists
+        ├── examples/           # Usage examples
+    |── README.md
 
 ```
 
 ## Prerequisites
 
 Before using QHL HUB, ensure the following: 
-- Install the **Hexagon SDK** version **6.5.0.0** or later (QHL HUB is supported from 6.5.0.0 onwards).
+- Install the **Hexagon SDK** version **6.7.0.0** or later (QHL HUB is supported from 6.5.0.0 onwards).
 - Run the **setup script** provided with the SDK. 
 - Verify that your **Python version is 3.11 or greater**: ```bash python --version```
 - Remove the legacy qhl folder from HEXAGON_SDK_ROOT/libs, and clone this project under the same location.
@@ -507,7 +506,7 @@ adb shell chmod 777 /vendor/qhl/qhmath/run_main_on_hexagon
 ```
 #### 2. Push test binary
 ```bash
-adb push C:\Qualcomm\Hexagon_SDK\6.5.0.0\libs\qhl\scalar\tests/output/dsp/qhmath/test_abs_af_qhl.so /vendor/qhl/qhmath
+adb push C:\Qualcomm\Hexagon_SDK\6.7.0.0\libs\qhl\scalar\tests/output/dsp/qhmath/test_abs_af_qhl.so /vendor/qhl/qhmath
 ```
 #### 3. Configure DSP environment
 ```bash
@@ -519,7 +518,7 @@ export DSP_LIBRARY_PATH=/vendor/lib/rfsa/dsp/sdk && cd //vendor/qhl/qhmath && ./
 ```
 ### On Hexagon Simulator
 ```powershell
-C:\Qualcomm\Hexagon_SDK\6.5.0.0\tools\HEXAGON_Tools\19.0.04\Tools\bin\hexagon-sim -mv73na_1 --quiet --simulated_returnval --usefs C:\Qualcomm\Hexagon_SDK\6.5.0.0\libs\qhl\scalar\hexagon_ReleaseG_toolv19_v73 --cosim_file C:\Qualcomm\Hexagon_SDK\6.5.0.0\libs\qhl\scalar\hexagon_ReleaseG_toolv19_v73\q6ss.cfg --l2tcm_base 0xd800 --subsystem_base 0xFC90 --rtos C:\Qualcomm\Hexagon_SDK\6.5.0.0\libs\qhl\scalar\hexagon_ReleaseG_toolv19_v73/osam.cfg C:\Qualcomm\Hexagon_SDK\6.5.0.0\rtos\qurt\computev73\sdksim_bin\runelf.pbn -- C:\Qualcomm\Hexagon_SDK\6.5.0.0\libs\run_main_on_hexagon\ship\hexagon_toolv19_v73\run_main_on_hexagon_sim -- C:\Qualcomm\Hexagon_SDK\6.5.0.0\libs\qhl\scalar\tests\output\sim\qhmath\test_abs_af_qhl.so 
+C:\Qualcomm\Hexagon_SDK\6.7.0.0\tools\HEXAGON_Tools\19.0.04\Tools\bin\hexagon-sim -mv73na_1 --quiet --simulated_returnval --usefs C:\Qualcomm\Hexagon_SDK\6.7.0.0\libs\qhl\scalar\hexagon_ReleaseG_toolv19_v73 --cosim_file C:\Qualcomm\Hexagon_SDK\6.7.0.0\libs\qhl\scalar\hexagon_ReleaseG_toolv19_v73\q6ss.cfg --l2tcm_base 0xd800 --subsystem_base 0xFC90 --rtos C:\Qualcomm\Hexagon_SDK\6.7.0.0\libs\qhl\scalar\hexagon_ReleaseG_toolv19_v73/osam.cfg C:\Qualcomm\Hexagon_SDK\6.7.0.0\rtos\qurt\computev73\sdksim_bin\runelf.pbn -- C:\Qualcomm\Hexagon_SDK\6.7.0.0\libs\run_main_on_hexagon\ship\hexagon_toolv19_v73\run_main_on_hexagon_sim -- C:\Qualcomm\Hexagon_SDK\6.7.0.0\libs\qhl\scalar\tests\output\sim\qhmath\test_abs_af_qhl.so 
 ```
 
 
@@ -535,24 +534,25 @@ It automates the following steps:
 - Runs tests from a specific sub-library (math/blas/dsp etc), or a single test as per user's choice. 
 - Validates results via gtest framework.
 
-Usage of the Script is as follows, which is displayed by using the -h option
+usage: run_tests.py [-h] --arch {v68,v69,v73,v75,v79,v81,v85} [--sim] [--clean] [--benchmark] [--test TEST]
+                    [--domain DOMAIN] [--unsigned-pd {0,1}] [--hvx] [--LE] [--thread NUM_OF_THREADS]
 
-    run_tests.py [-h] --arch {v68,v69,v73,v75,v79,v81,v85} [--sim] [--clean] [--benchmark] [--test TEST]
-                        [--domain DOMAIN] [--unsigned-pd {0,1}] [--hvx]
+note: --arch is mandatory for running the script
 
-    note: --arch is mandatory for running the script
-
-    options:
-    -h, --help            show this help message and exit
-    --arch {v68,v69,v73,v75,v79,v81,v85}
-                            Specify arch Versions of DSP (default: None)
-    --sim                 Run the tests on the simulator (default: False)
-    --clean               Clean the build (default: False)
-    --benchmark           Run only the benchmark tests (default: False)
-    --test TEST           Run either a library or a single test (default: None)
-    --domain DOMAIN       Specify the domain on which test needs to be run (default: 3)
-    --unsigned-pd {0,1}   specify to run test on unsigned PD (default: None)
-    --hvx                 Build and run only the HVX testcases (default: False)
+options:
+  -h, --help            show this help message and exit
+  --arch {v68,v69,v73,v75,v79,v81,v85}
+                        Specify arch Versions of DSP (default: None)
+  --sim                 Run the tests on the simulator (default: False)
+  --clean               Clean the build (default: False)
+  --benchmark           Run only the benchmark tests (default: False)
+  --test TEST           Run either a library or a single test (default: None)
+  --domain DOMAIN       Specify the domain on which test needs to be run (default: 3)
+  --unsigned-pd {0,1}   specify to run test on unsigned PD (default: None)
+  --hvx                 Build and run only the HVX testcases (default: False)
+  --LE                  Use if device HLOS is Linux Embedded. Do not use with Linux Android. (default: False)
+  --thread NUM_OF_THREADS
+                        Specify the number of threads to run kernels (default: None)
 
 ### Examples
 - **Run accuracy tests for all libraries on target**
@@ -583,10 +583,9 @@ Usage of the Script is as follows, which is displayed by using the -h option
 **Note:** The 'QHL Hub' would be updated on a regular basis as changes are made.
  
 Upcoming milestones include:
-
-- **Multi-threading support**:   Enable execution of any QHL kernel across multiple threads, with the number of threads configurable by the user.
-  
-- **Extended Kernel Coverage**: Additional scalar and vector implementations for math, BLAS, DSP, and complex operations.
+- **Enable Mojo/Ripple Support**: Extend to support Ripple/ Mojo platform. 
+ 
+- **Extended Kernel Coverage**: Additional scalar and vector implementationsfor math, BLAS, DSP, and complex operations.
  
 - **Migration to CMake Build System** : Fully transition to a CMake-based build system across all project levels, including support for compiling individual tests independently.
  
