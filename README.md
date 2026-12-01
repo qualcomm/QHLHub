@@ -577,6 +577,20 @@ options:
 	```
     ***Note:*** Please refer to [Kernel List](#list-of-kernels-in-qualcomm-hexagon-library) for the test-name list.
     
+## Contributing to QHL HUB
+
+We welcome contributions from the community! QHL HUB is designed to be extensible, allowing developers to contribute new kernels, performance improvements, bug fixes, and documentation enhancements.
+
+You can contribute:
+- **New Kernels** - Math, BLAS, complex, or DSP functions (scalar and/or HVX)
+- **Performance Improvements** - Optimizations, assembly rewrites, or better algorithms
+- **Bug Fixes** - Corrections for incorrect outputs or edge-case handling
+- **Test Improvements** - Enhanced test coverage and edge cases
+- **Documentation** - Usage examples, clarifications, and fixes
+
+For detailed information on how to contribute, please refer to:
+- **[CONTRIBUTING.md](CONTRIBUTING.md)** - Complete development workflow, setup instructions, and submission process
+- **[GUIDELINES.md](GUIDELINES.md)** - Coding standards, naming conventions, file organization, and requirements
 
 ### Roadmap
 
