@@ -597,15 +597,18 @@ For detailed information on how to contribute, please refer to:
 **Note:** The 'QHL Hub' would be updated on a regular basis as changes are made.
  
 Upcoming milestones include:
-- **Enable Mojo/Ripple Support**: Extend to support Ripple/ Mojo platform. 
+- **HLX/HMX Scalability**: Extend the framework, without redesign, to support other Hexagon accelerators
+  
+- **Mojo & Ripple Support**: Seamless integration with emerging programming models such as Mojo, Ripple, and future DSP ecosystems 
  
-- **Extended Kernel Coverage**: Additional scalar and vector implementationsfor math, BLAS, DSP, and complex operations.
+- **Expanded Kernel Coverage**: Include optimised ML/LLM workloads for On-Device AI, cater to diverse workloads.
  
-- **Migration to CMake Build System** : Fully transition to a CMake-based build system across all project levels, including support for compiling individual tests independently.
+- **CMake Migration** : Fully transition to a CMake-based build system across all project levels for improved portability, maintainability and integration.
  
-- **GenAI Integration** : Integrate GenAI capabilities into QHL Hub to provide an AI-assisted development and testing framework.
-- **Scalability for Next-Generation DSP Architectures** :   Add support for future ISA enhancements and leverage HLX to deliver improved performance across evolving vector engines.
-
+- **GenAI Integration** : Integrate GenAI-powered workflows/skills for kernel generation, optimization, validation, and developer assistance.
+  
+- **Infrastructure Enhancements** :   Improve automation, CI/CD, and benchmarking infrastructure to support scalable community-driven development.
+- 
 ## License
 
 This project is licensed; see LICENSE.txt for the license terms and NOTICE.txt for attribution notices. By contributing or using this repository, you agree to the terms outlined therein.
