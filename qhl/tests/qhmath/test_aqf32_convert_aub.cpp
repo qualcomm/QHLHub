@@ -59,6 +59,7 @@ float qhl_cmp_qf32(qf32_t *manta, qf32_t *mantb, int n)
 /* -------------------------------------------------------------------------- */
 
 // global test arrays
+
 static uint8_t input[ARR_LEN + PAD] __attribute__((aligned(128)));
 static qf32_t output[ARR_LEN + PAD] __attribute__((aligned(128)));
 static qf32_t ref[ARR_LEN + PAD] __attribute__((aligned(128)));
