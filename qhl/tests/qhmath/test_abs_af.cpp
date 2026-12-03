@@ -35,6 +35,7 @@ static int32_t qhl_abs_af(float_a8_t *input, float_a8_t *output, uint32_t size)
 /* Helper structures and data                                                 */
 /* -------------------------------------------------------------------------- */
 
+
 struct range_t {
     float lo;
     float hi;
