@@ -18,12 +18,11 @@ This script will:
 3. Output JSON configuration showing which libraries have modified tests
 """
 
-import os
-import sys
 import argparse
-import re
 import json
-from pathlib import Path
+import os
+import re
+import sys
 
 # Valid directory patterns for the unified tests/ folder structure.
 # libs/qhl/tests/<lib>/  — no scalar/vector separation.
@@ -61,6 +60,62 @@ LIB_MAPPING = {
 }
 
 
+# Every test library, as passed to run_tests.py --test.
+ALL_TEST_LIBS = ['qhmath', 'qhblas', 'qhcomplex', 'qhdsp/error_correction', 'qhdsp/filters', 'qhdsp/fft',
+                 'qhdsp/decimation', 'qhdsp/interpolation', 'qhdsp/lms', 'qhdsp/image_processing',
+                 'qhdsp/sparse_convolution']
+
+QHDSP_SUBLIBS = [lib.split("/", 1)[1] for lib in ALL_TEST_LIBS if lib.startswith("qhdsp/")]
+
+# Files whose change can affect every test (build system, shared test helpers, runner).
+GLOBAL_PREFIXES = (
+    "scalar/CMakeLists.txt", "scalar/CMakePresets.json", "scalar/src/internal/",
+    "vector/CMakeLists.txt", "vector/CMakePresets.json", "vector/inc/internal/",
+    "tests/Makefile", "tests/pch.h", "tests/common/", "tests/inc/",
+    "tests/qhdsp/common/", "tests/qhdsp/internal/", "tests/qhl_test_runner.py", "tests/run_tests_dsp",
+    "scripts/run_tests.py",
+)
+
+
+def _family_libs(family, rest):
+    """Map a library family ('qhmath', 'qhdsp_hvx', ...) plus the remaining path to test libs."""
+    family = family.replace("_hvx", "")
+    if family in ("qhmath", "qhblas", "qhcomplex"):
+        return {family}
+    if family == "qhdsp":
+        sub = rest[0] if rest else ""
+        if sub in QHDSP_SUBLIBS:
+            return {f"qhdsp/{sub}"}
+        return {f"qhdsp/{s}" for s in QHDSP_SUBLIBS}
+    return set()
+
+
+def libs_for_non_test_file(path):
+    """
+    Return the set of test libs affected by a change to a non-test file
+    (kernel source, public header, test data, build/test infrastructure).
+
+    Args:
+        path (str): Repo-relative path, e.g. 'qhl/scalar/src/qhmath/qhmath_sin_f.S'
+    """
+    path = path.replace("\\", "/")
+    if not path.startswith("qhl/"):
+        return set()
+    path = path[len("qhl/"):]
+
+    if path.startswith(GLOBAL_PREFIXES):
+        return set(ALL_TEST_LIBS)
+
+    parts = path.split("/")
+    # scalar/src/<family>/..., vector/src/<family>_hvx/..., scalar/inc/<family>/..., vector/inc/<family>_hvx/...
+    if len(parts) >= 4 and parts[0] in ("scalar", "vector") and parts[1] in ("src", "inc"):
+        return _family_libs(parts[2], parts[3:-1])
+    # tests/<lib>/test_data/...
+    if len(parts) >= 3 and parts[0] == "tests" and "test_data" in parts:
+        return _family_libs(parts[1], parts[2:parts.index("test_data")])
+    return set()
+
+
 def parse_modified_file(modified_file_path):
     """
     Parse the modified_files.txt file and extract test files and dictionary file.
@@ -69,14 +124,15 @@ def parse_modified_file(modified_file_path):
         modified_file_path (str): Path to the modified_files.txt file
 
     Returns:
-        tuple: (test_files list, dict_modified boolean)
+        tuple: (test_files list, dict_modified boolean, set of libs affected by non-test files)
     """
     test_files = []
     dict_modified = False
+    source_libs = set()
 
     if not os.path.exists(modified_file_path):
         print(f"Error: {modified_file_path} not found!")
-        return test_files, dict_modified
+        sys.exit(1)
 
     with open(modified_file_path, 'r') as f:
         for line in f:
@@ -90,7 +146,7 @@ def parse_modified_file(modified_file_path):
             # Check if dictionary_kernels.py is modified
             if 'dictionary_kernels.py' in normalized_path:
                 dict_modified = True
-                print(f"  Found dictionary_kernels.py in modified files")
+                print("  Found dictionary_kernels.py in modified files")
                 continue
 
             # Check if it's a test file (starts with test_ or bench_)
@@ -106,8 +162,14 @@ def parse_modified_file(modified_file_path):
                     test_files.append(relative_path)
                 else:
                     test_files.append(normalized_path)
+                continue
 
-    return test_files, dict_modified
+            affected = libs_for_non_test_file(normalized_path)
+            if affected:
+                print(f"  {normalized_path} -> {', '.join(sorted(affected))}")
+                source_libs |= affected
+
+    return test_files, dict_modified, source_libs
 
 
 def validate_file_path(file_path):
@@ -290,13 +352,14 @@ def main():
 
     # Parse modified_files.txt
     print(f"\nParsing modified file: {args.modified_file}")
-    test_files, dict_modified = parse_modified_file(args.modified_file)
-
-    if not test_files:
-        print("No test files found in modified_files.txt!")
-        sys.exit(1)
+    test_files, dict_modified, source_libs = parse_modified_file(args.modified_file)
 
     print(f"Found {len(test_files)} test files in modified_files.txt")
+    print(f"Found {len(source_libs)} libs affected by kernel/header/infra changes")
+
+    if not test_files:
+        write_output_json(source_libs)
+        return
 
     if dict_modified:
         print("dictionary_kernels.py is in the modified files list")
@@ -328,7 +391,7 @@ def main():
             print("  Must start with 'bench_' or 'test_'")
             continue
 
-        print(f"  ✓ Valid file")
+        print("  ✓ Valid file")
         print(f"    Directory: {directory_type}")
         print(f"    Library: {lib_name}")
         print(f"    Test type: {test_type}")
@@ -342,9 +405,10 @@ def main():
             'function_name': function_name
         })
 
-    if not valid_files:
-        print("\n✗ No valid files found!")
-        sys.exit(1)
+    if not valid_files and not validation_errors:
+        print("\nNo test files in a recognised test directory.")
+        write_output_json(source_libs)
+        return
 
     print(f"\n✓ Found {len(valid_files)} valid test files")
 
@@ -358,7 +422,7 @@ def main():
     print("VALIDATING TEST CASES IN DICTIONARY")
     print("=" * 50)
 
-    affected_libs = set()
+    affected_libs = set(source_libs)
 
     for file_info in valid_files:
         qhl_key, expected_test_name = generate_expected_test_case(
@@ -387,7 +451,7 @@ def main():
             print(f"  ✗ {error_msg}")
             validation_errors.append(f"{qhl_key}: {error_msg}")
         else:
-            print(f"  ✓ Test case correctly added to dictionary")
+            print("  ✓ Test case correctly added to dictionary")
             affected_libs.add(file_info['lib_name'])
 
     # Report validation results
@@ -404,12 +468,16 @@ def main():
     else:
         print(f"\n✓ All {len(valid_files)} test cases are correctly added to dictionary!")
 
-    # Generate and output JSON configuration
+    write_output_json(affected_libs)
+
+
+def write_output_json(libs):
+    """Print and write test_config.json for the CI workflow."""
     print("\n" + "=" * 50)
     print("CONFIGURATION OUTPUT")
     print("=" * 50)
 
-    output_config = generate_output_json(affected_libs)
+    output_config = generate_output_json(libs)
 
     print("\nGenerated Configuration:")
     print(json.dumps(output_config, indent=2))
