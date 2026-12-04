@@ -1,0 +1,23 @@
+# Python things we dont need
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+
+# Build outputs
+qhl/scalar/hexagon_*/
+qhl/vector/hexagon_*/
+qhl/tests/output/
+build/
+
+# Test runner artifacts
+qhl/scripts/test_results/
+qhl/scripts/test_config.json
+qhl/scripts/modified_files.txt
+test_results/
+
+# Editors / OS items 
+.vscode/
+.idea/
+*.swp
+.DS_Store
