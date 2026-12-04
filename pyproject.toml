@@ -1,0 +1,10 @@
+# Tooling config only (QHL is not a Python package, so nothing the extra stuffs from default).
+
+[tool.ruff]
+line-length = 120
+target-version = "py38"
+include = ["qhl/scripts/*.py", "qhl/tests/*.py"]
+extend-exclude = ["qhl/scripts/dictionary_kernels.py"]
+
+[tool.ruff.lint]
+select = ["F", "E9", "B", "I"]

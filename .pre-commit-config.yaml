@@ -1,0 +1,18 @@
+# Install once with:  pip install pre-commit && pre-commit install
+# Hooks run only on staged files, so existing files are not reformatted wholesale.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+        # Reference data for the FFT/filter tests is committed and is up to 32 MB.
+        exclude: /test_data/
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.4
+    hooks:
+      - id: ruff
+        args: ["--fix"]
