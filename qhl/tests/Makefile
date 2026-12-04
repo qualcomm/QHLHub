@@ -4,21 +4,18 @@ else
 SHELL=/bin/bash
 endif
 
-ifeq ($(V),v85)
-        Q6VERSION = v85
-else ifeq ($(V),v81)
-	Q6VERSION = v81
-else ifeq ($(V),v79)
-	Q6VERSION = v79
-else ifeq ($(V),v75)
-	Q6VERSION = v75
-else ifeq ($(V),v73)
-	Q6VERSION = v73
-else ifeq ($(V),v69)
-	Q6VERSION = v69
-else
-	Q6VERSION = v68
+SUPPORTED_ARCHS = v68 v69 v73 v75 v79 v81 v85
+# V defaults to v68 only when not given at all; a typo or unsupported arch is an error.
+V ?= v68
+ifeq ($(filter $(V),$(SUPPORTED_ARCHS)),)
+$(error Unsupported V=$(V). Expected one of: $(SUPPORTED_ARCHS))
 endif
+Q6VERSION = $(V)
+
+# Root of the QHL tree (the directory containing scalar/, vector/, tests/).
+# Defaults to this Makefile's parent, so a plain git clone works without being
+# copied into $(HEXAGON_SDK_ROOT)/libs/qhl. Override with QHL_ROOT=... if needed.
+QHL_ROOT ?= $(abspath $(dir $(lastword $(MAKEFILE_LIST)))..)
 
 # Default
 RUN_ON_HVX ?= 0
@@ -35,11 +32,12 @@ INCLUDE_ROOT_DIR = ../scalar/inc
 endif
 
 HEXAGON_SDK_ROOT := $(subst \,/,$(HEXAGON_SDK_ROOT))
-LIBS_BIN_DIR = $(HEXAGON_SDK_ROOT)/libs/qhl/scalar/hexagon_ReleaseG_$(DEFAULT_TOOLS_VARIANT)_$(Q6VERSION)
+QHL_ROOT := $(subst \,/,$(QHL_ROOT))
+LIBS_BIN_DIR = $(QHL_ROOT)/scalar/hexagon_ReleaseG_$(DEFAULT_TOOLS_VARIANT)_$(Q6VERSION)
 WORKER_BIN_DIR = $(HEXAGON_SDK_ROOT)/libs/worker_pool/prebuilt/hexagon_$(DEFAULT_TOOLS_VARIANT)_v68
 
 ifeq ($(RUN_ON_HVX),1)
-LIBS_HVX_BIN_DIR = $(HEXAGON_SDK_ROOT)/libs/qhl/vector/hexagon_ReleaseG_$(DEFAULT_TOOLS_VARIANT)_$(Q6VERSION)
+LIBS_HVX_BIN_DIR = $(QHL_ROOT)/vector/hexagon_ReleaseG_$(DEFAULT_TOOLS_VARIANT)_$(Q6VERSION)
 endif
 GTEST_BIN_DIR = $(HEXAGON_SDK_ROOT)/utils/googletest/hexagon_ReleaseG_$(DEFAULT_TOOLS_VARIANT)_$(Q6VERSION)/ship
 
@@ -105,8 +103,8 @@ CC = ${DEFAULT_HEXAGON_TOOLS_ROOT}/Tools/bin/hexagon-clang
 CXX = ${DEFAULT_HEXAGON_TOOLS_ROOT}/Tools/bin/hexagon-clang++
 AR = ${DEFAULT_HEXAGON_TOOLS_ROOT}/Tools/bin/hexagon-ar
 
-QHL_HVX_DIR=$(HEXAGON_SDK_ROOT)/libs/qhl/vector
-QHL_DIR=$(HEXAGON_SDK_ROOT)/libs/qhl/scalar
+QHL_HVX_DIR=$(QHL_ROOT)/vector
+QHL_DIR=$(QHL_ROOT)/scalar
 
 GTEST_DIR=$(HEXAGON_SDK_ROOT)/utils/googletest
 LIBPOSIX_DIR=$(HEXAGON_SDK_ROOT)/rtos/qurt/computev$(Q6VERSION)/lib/pic
@@ -151,13 +149,13 @@ endif
 ifeq ($(RUN_ON_HVX),1)
 INCLUDES += -Iqhdsp_hvx/fft/test_data -Iqhdsp/fft/test_data
 else
-INCLUDES += -I$(HEXAGON_SDK_ROOT)/libs/qhl/scalar/src/internal
+INCLUDES += -I$(QHL_ROOT)/scalar/src/internal
 endif
 INCLUDES += -I$(HEXAGON_SDK_ROOT)/incs -I$(HEXAGON_SDK_ROOT)/incs/HAP -I$(HEXAGON_SDK_ROOT)/utils/examples -I$(HEXAGON_SDK_ROOT)/rtos/qurt -I$(HEXAGON_SDK_ROOT)/rtos/qurt/compute$(Q6VERSION)/include/posix -I$(HEXAGON_SDK_ROOT)/rtos/qurt/compute$(Q6VERSION)/include/qurt -I$(HEXAGON_SDK_ROOT)/rtos/qurt/compute$(Q6VERSION)/include/
 INCLUDES += -I$(HEXAGON_SDK_ROOT)/incs/stddef
 ifeq ($(RUN_ON_HVX),1)
-INCLUDES += -I$(HEXAGON_SDK_ROOT)/libs/qhl/scalar/inc/qhblas -I$(HEXAGON_SDK_ROOT)/libs/qhl/scalar/inc/qhmath -I$(HEXAGON_SDK_ROOT)/libs/qhl/scalar/inc/qhcomplex
-INCLUDES += -I$(HEXAGON_SDK_ROOT)/libs/qhl/vector/inc/qhmath_hvx -I$(HEXAGON_SDK_ROOT)/libs/qhl/vector/inc/qhblas_hvx -I$(HEXAGON_SDK_ROOT)/libs/qhl/vector/inc/qhcomplex_hvx
+INCLUDES += -I$(QHL_ROOT)/scalar/inc/qhblas -I$(QHL_ROOT)/scalar/inc/qhmath -I$(QHL_ROOT)/scalar/inc/qhcomplex
+INCLUDES += -I$(QHL_ROOT)/vector/inc/qhmath_hvx -I$(QHL_ROOT)/vector/inc/qhblas_hvx -I$(QHL_ROOT)/vector/inc/qhcomplex_hvx
 endif
 INCLUDES += -I$(TARGET_DIR) -I$(DEFAULT_HEXAGON_TOOLS_ROOT)/Tools/target/hexagon/lib/
 # Add GoogleTest include directory
@@ -166,27 +164,21 @@ INCLUDES += -I$(HEXAGON_SDK_ROOT)/utils/googletest/gtest/include/gtest
 INCLUDES += -I$(HEXAGON_SDK_ROOT)/libs/worker_pool/inc
 
 ifeq ($(RUN_ON_HVX),1)
-CFLAGS_SIM = -mhvx -mhvx-length=128B -m$(Q6VERSION) -fPIC -fno-builtin -O2 -G0 -c -Wall -Werror -DBENCH_QHL $(INCLUDES)
-CXXFLAGS_SIM = -mhvx -mhvx-length=128B -m$(Q6VERSION) -fPIC -std=c++14 -fno-builtin -O2 -G0 -c -Wall -Werror -fno-exceptions -fno-rtti -DBENCH_QHL $(INCLUDES)
-CXXFLAGS_SIM += -DGTEST_HAS_PTHREAD=0
-CFLAGS_DSP = -mhvx -mhvx-length=128B -m$(Q6VERSION) -fPIC -fno-builtin -O2 -G0 -c -Wall -Werror -DBENCH_QHL -DRUN_ON_ADSP $(INCLUDES)
-CXXFLAGS_DSP = -mhvx -mhvx-length=128B -m$(Q6VERSION) -fPIC -std=c++14 -fno-builtin -O2 -G0 -c -Wall -Werror -fno-exceptions -fno-rtti -DBENCH_QHL -DRUN_ON_ADSP $(INCLUDES)
-CXXFLAGS_DSP += -DGTEST_HAS_PTHREAD=0
-
-LDFLAGS_SIM = -shared -mhvx -mhvx-length=128B -m$(Q6VERSION) -fPIC -G0
-LDFLAGS_DSP = -shared -mhvx -mhvx-length=128B -m$(Q6VERSION) -fPIC -G0 -Wl,-Bsymbolic-functions
-
+ARCH_FLAGS = -mhvx -mhvx-length=128B -m$(Q6VERSION)
 else
-CFLAGS_SIM = -m$(Q6VERSION) -fPIC -fno-builtin -O2 -G0 -c -Wall -Werror -DBENCH_QHL $(INCLUDES)
-CXXFLAGS_SIM = -m$(Q6VERSION) -fPIC -std=c++14 -fno-builtin -O2 -G0 -c -Wall -Werror -fno-exceptions -fno-rtti -DBENCH_QHL $(INCLUDES)
-CXXFLAGS_SIM += -DGTEST_HAS_PTHREAD=0
-CFLAGS_DSP = -m$(Q6VERSION) -fPIC -fno-builtin -O2 -G0 -c -Wall -Werror -DBENCH_QHL -DRUN_ON_ADSP $(INCLUDES)
-CXXFLAGS_DSP = -m$(Q6VERSION) -fPIC -std=c++14 -fno-builtin -O2 -G0 -c -Wall -Werror -fno-exceptions -fno-rtti -DBENCH_QHL -DRUN_ON_ADSP $(INCLUDES)
-CXXFLAGS_DSP += -DGTEST_HAS_PTHREAD=0
-
-LDFLAGS_SIM = -shared -m$(Q6VERSION) -fPIC -G0
-LDFLAGS_DSP = -shared -m$(Q6VERSION) -fPIC -G0 -Wl,-Bsymbolic-functions
+ARCH_FLAGS = -m$(Q6VERSION)
 endif
+
+COMMON_CFLAGS   = $(ARCH_FLAGS) -fPIC -fno-builtin -O2 -G0 -c -Wall -Werror -DBENCH_QHL
+COMMON_CXXFLAGS = $(ARCH_FLAGS) -fPIC -std=c++14 -fno-builtin -O2 -G0 -c -Wall -Werror -fno-exceptions -fno-rtti -DBENCH_QHL -DGTEST_HAS_PTHREAD=0
+
+CFLAGS_SIM   = $(COMMON_CFLAGS) $(INCLUDES)
+CXXFLAGS_SIM = $(COMMON_CXXFLAGS) $(INCLUDES)
+CFLAGS_DSP   = $(COMMON_CFLAGS) -DRUN_ON_ADSP $(INCLUDES)
+CXXFLAGS_DSP = $(COMMON_CXXFLAGS) -DRUN_ON_ADSP $(INCLUDES)
+
+LDFLAGS_SIM = -shared $(ARCH_FLAGS) -fPIC -G0
+LDFLAGS_DSP = -shared $(ARCH_FLAGS) -fPIC -G0 -Wl,-Bsymbolic-functions
 
 
 SRC_FILES = $(wildcard $(SRC_FF)/*.c)

@@ -53,10 +53,10 @@ set(QHL_LIBS
 	qhdsp
    )
 
-file(GLOB qhmath_SRCS src/qhmath/*.S src/qhmath/*.c)
-file(GLOB qhcomplex_SRCS src/qhcomplex/*.S src/qhcomplex/*.c)
-file(GLOB qhblas_SRCS src/qhblas/*.S src/qhblas/*.c)
-file(GLOB qhdsp_SRCS src/qhdsp/decimation/*.c src/qhdsp/fft/*.S src/qhdsp/fft/*.c src/qhdsp/filters/*.S src/qhdsp/interpolation/*.c src/qhdsp/error_correction/*.c)
+file(GLOB qhmath_SRCS CONFIGURE_DEPENDS src/qhmath/*.S src/qhmath/*.c)
+file(GLOB qhcomplex_SRCS CONFIGURE_DEPENDS src/qhcomplex/*.S src/qhcomplex/*.c)
+file(GLOB qhblas_SRCS CONFIGURE_DEPENDS src/qhblas/*.S src/qhblas/*.c)
+file(GLOB qhdsp_SRCS CONFIGURE_DEPENDS src/qhdsp/decimation/*.c src/qhdsp/fft/*.S src/qhdsp/fft/*.c src/qhdsp/filters/*.S src/qhdsp/interpolation/*.c src/qhdsp/error_correction/*.c)
 
 # Build libraries
 # For each lib in the list...
