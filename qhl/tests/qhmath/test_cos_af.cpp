@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <iostream>
 
+
 #if RUN_ON_HVX == 1
 #include "qhmath_hvx.h"
 #endif
