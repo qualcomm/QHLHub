@@ -20,37 +20,47 @@ jobs:
         with: 
           fetch-depth: 0
             
+      # The SDK + NDK download is several GB and identical across runs: cache it.
+      # Only the pristine SDK (with libs/qhl removed) is saved, before the repo is copied in.
+      - name: Restore Hexagon SDK cache
+        id: sdk-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: Hexagon_SDK/6.6.0.0
+          key: hexagon-sdk-6.6.0.0-cmake-fullndk-${{ runner.os }}
+
       - name: Download Hexagon SDK
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
         run: |
-          wget https://softwarecenter.qualcomm.com/api/download/software/sdks/Hexagon_SDK/Linux/Debian/6.6.0.0/Hexagon_SDK_Linux.zip -O HexagonSDK.zip
-          unzip HexagonSDK.zip
+          wget -q https://softwarecenter.qualcomm.com/api/download/software/sdks/Hexagon_SDK/Linux/Debian/6.6.0.0/Hexagon_SDK_Linux.zip -O HexagonSDK.zip
+          unzip -q HexagonSDK.zip
           rm -rf HexagonSDK.zip
 
       - name: Run dependency downloader
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
         run: |
-          ls $GITHUB_WORKSPACE/Hexagon_SDK/6.6.0.0
           cd $GITHUB_WORKSPACE/Hexagon_SDK/6.6.0.0/utils/scripts/
           ./SDKDependencyDownloader --sdk_root $GITHUB_WORKSPACE/Hexagon_SDK/6.6.0.0 -d cmake
-          ./SDKDependencyDownloader --sdk_root $GITHUB_WORKSPACE/Hexagon_SDK/6.6.0.0 -d fullndk 
+          ./SDKDependencyDownloader --sdk_root $GITHUB_WORKSPACE/Hexagon_SDK/6.6.0.0 -d fullndk
 
       - name: Remove QHL directory from SDK libs
-        run: |
-          rm -rf $GITHUB_WORKSPACE/Hexagon_SDK/6.6.0.0/libs/qhl
-          cd $GITHUB_WORKSPACE/Hexagon_SDK/6.6.0.0/libs/
-          ls -l
-      
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
+        run: rm -rf $GITHUB_WORKSPACE/Hexagon_SDK/6.6.0.0/libs/qhl
+
+      - name: Save Hexagon SDK cache
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: Hexagon_SDK/6.6.0.0
+          key: ${{ steps.sdk-cache.outputs.cache-primary-key }}
+
       - name: Install libcurses
         run: |
           sudo ln -s /lib/x86_64-linux-gnu/libncurses.so.6 /lib/x86_64-linux-gnu/libncurses.so.5
           sudo ln -s /lib/x86_64-linux-gnu/libtinfo.so.6 /lib/x86_64-linux-gnu/libtinfo.so.5
 
       - name: Docker Cleanup
-        run: |
-          sudo du -xh / --max-depth=2 2>/dev/null | sort -hr | head -30
-          sudo du -sh /var/lib/docker
-          docker system df
-          docker system prune -f || true
-        
+        run: docker system prune -f || true
 
       - name: Run test script
         env:
