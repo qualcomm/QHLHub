@@ -4,3 +4,5 @@ if(NOT QHL_FASTRPC_AVAILABLE)
 endif()
 
 add_subdirectory(qhl_smoke)
+add_subdirectory(qhl_test_sin_af)
+add_subdirectory(qhl_test_qhmath)
