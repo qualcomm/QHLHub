@@ -229,7 +229,10 @@ qhmath_cos_f:
 }
 {
     p0 = cmp.gt(octd, #1)
-    p0 = cmp.gt(six, octd)
+    p2 = cmp.gt(six, octd)
+}
+{
+    p0 = and(p0,p2)
     if(p0.new) signd = xor(signd, one)
 }
 {

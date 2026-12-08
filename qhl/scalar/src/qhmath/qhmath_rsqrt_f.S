@@ -34,7 +34,10 @@
 qhmath_rsqrt_f:
 {
     p0 = sfclass(X, #6)                // FP_SUBNORMAL | FP_NORMAL
-    p0 = cmp.gt(X, #0)
+    p1 = cmp.gt(X, #0)
+}
+{
+    p0 = and(p0,p1)
     if (!p0.new) jump:nt .L_input_error
 
     N = ##HALF_VAL

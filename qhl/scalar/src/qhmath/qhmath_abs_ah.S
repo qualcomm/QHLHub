@@ -35,8 +35,14 @@
 qhmath_abs_ah:
 {
     p0 = !cmp.eq(input, #0)
-    p0 = !cmp.eq(output, #0)
-    p0 = cmp.gtu(size_arr, #0)
+    p1 = !cmp.eq(output, #0)
+    p2 = cmp.gtu(size_arr, #0)
+}
+{
+    p0 = and(p0,p1)
+}
+{
+    p0 = and(p0,p2)
     if (!p0.new) jump:nt .L_input_error
 
     loop_cnts = bitsplit(size_arr, #2)         // vector_loop_cnt = size_arr / 4

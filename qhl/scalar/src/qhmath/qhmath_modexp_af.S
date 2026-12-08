@@ -37,9 +37,18 @@ qhmath_modexp_af:
 }
 {
     p0 = cmp.gtu(input,#0)
-    p0 = cmp.gtu(output,#0)
-    p0 = cmp.ge(new_exponent,#0)
-    p0 = !cmp.gt(new_exponent,#254)
+    p1 = cmp.gtu(output,#0)
+    p2 = cmp.ge(new_exponent,#0)
+    p3 = !cmp.gt(new_exponent,#254)
+}
+{
+    p0 = and(p0,p1)
+}
+{
+    p0 = and(p0,p2)
+}
+{
+    p0 = and(p0,p3)
     if (!p0.new) jump:nt .L_input_error
 }
 {

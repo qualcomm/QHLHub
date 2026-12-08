@@ -62,7 +62,10 @@
 qhmath_atan2_f:
 {
     p0 = sfclass(x_arg,#15)
-    p0 = sfclass(y_arg,#15)
+    p1 = sfclass(y_arg,#15)
+}
+{
+    p0 = and(p0,p1)
     if (!p0.new) jump:nt .L_nan                // handling NAN with signaling
 }
 {
@@ -73,12 +76,18 @@ qhmath_atan2_f:
 }
 {
     p0 = cmp.eq(absY,#0)                       // Check if absY is 0.0
-    p0 = cmp.eq(absX,#0)                       // Check if absX is 0.0
+    p1 = cmp.eq(absX,#0)                       // Check if absX is 0.0
+}
+{
+    p0 = and(p0,p1)
     if(p0.new) jump:nt .L_zero                 // Because p.new is logicly ADD-ing previous two expresions
 }
 {                                              // jump to .L_zero only if absX = absY = 0.0
     p0 = cmp.eq(absY,INFINITY)                 // Check if absY is INF
-    p0 = cmp.eq(absX,INFINITY)                 // Check if absX is INF
+    p1 = cmp.eq(absX,INFINITY)                 // Check if absX is INF
+}
+{                                              // jump to .L_zero only if absX = absY = 0.0
+    p0 = and(p0,p1)
     if(p0.new) jump:nt .L_inf                  // jump to .L_inf only if absX = absY = INF
 }
 {

@@ -43,9 +43,18 @@
 qhmath_clipping_ah:
 {
     p0 = !cmp.eq(input, #0)
-    p0 = !cmp.eq(output, #0)
-    p0 = cmp.gtu(size_arr, #0)
-    p0 = cmp.gt(highest, lowest)
+    p1 = !cmp.eq(output, #0)
+    p2 = cmp.gtu(size_arr, #0)
+    p3 = cmp.gt(highest, lowest)
+}
+{
+    p0 = and(p0,p1)
+}
+{
+    p0 = and(p0,p2)
+}
+{
+    p0 = and(p0,p3)
     if (!p0.new) jump:nt .L_input_error
 }
 {

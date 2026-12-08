@@ -15,12 +15,18 @@ qhmath_pow_f:
 }
 {
     p0 = sfclass(r1,#30)
-    p0 = !cmp.eq(r2,r0)
+    p1 = !cmp.eq(r2,r0)
+}
+{
+    p0 = and(p0,p1)
     if (!p0.new) jumpr:nt r31                         // iy==0 || hx==0x3f800000
 }
 {
     p0 = sfclass(r2,#15)
-    p0 = sfclass(r1,#15)
+    p1 = sfclass(r1,#15)
+}
+{
+    p0 = and(p0,p1)
     if (p0.new) jump:t .L_ch_iy_is_inf                // x and y are not NaN
 }
 {
@@ -139,10 +145,13 @@ qhmath_pow_f:
 }
 {
     p0 = cmp.gt(r2,#-1)
-    p0 = cmp.eq(r16,r7)
+    p3 = cmp.eq(r16,r7)
+}
+{
+    p0 = and(p0,p3)
+    if (p0.new) r19:18 = memd(r29+#16)
     if (!p0.new) jump:t .L_ch_ix_is_spec_val          // !(hy==0x3f000000 && hx>=0)
     if (p0.new) r17:16 = memd(r29+#24)
-    if (p0.new) r19:18 = memd(r29+#16)
 }
 {
     r21:20 = memd(r29+#8)
@@ -157,9 +166,12 @@ qhmath_pow_f:
 .L_ch_ix_is_spec_val:
 {
     p0 = sfclass(r17,#22)                             // ix!=0x7f800000 && ix!=0
-    p0 = !cmp.eq(r17,r18)                             // ix!=0x3f800000
-    if (p0.new) jump:t .L_ix_not_spec_val
+    p3 = !cmp.eq(r17,r18)                             // ix!=0x3f800000
+}
+{
+    p0 = and(p0,p3)
     if (p0.new) r5 = r2                               // r5 = hx
+    if (p0.new) jump:t .L_ix_not_spec_val
 }
 {
     p0 = cmp.gt(r16,#-1)

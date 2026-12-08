@@ -57,7 +57,10 @@ qhmath_tanh_f:
 }
 {
     p0 = sfcmp.gt(LOG5_3_2,absX)               // MIN< |x| < ln(5/3)/2
-    p0 = sfcmp.ge(absX,MIN_LVL)                // MIN< |x| < ln(5/3)/2
+    p1 = sfcmp.ge(absX,MIN_LVL)                // MIN< |x| < ln(5/3)/2
+}
+{
+    p0 = and(p0,p1)
     if(p0.new) T = or(T,MASK)
 }
 {
@@ -103,7 +106,10 @@ qhmath_tanh_f:
 }
 {
     p0 = sfcmp.gt(absX,LOG5_3_2)
-    p0 = sfcmp.gt(LOG3_2,absX)
+    p2 = sfcmp.gt(LOG3_2,absX)
+}
+{
+    p0 = and(p0,p2)
     if(p0.new) jump:nt .L_end
 }
 {
