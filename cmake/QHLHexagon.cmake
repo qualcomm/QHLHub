@@ -36,21 +36,37 @@ endif()
 # Common compile options for every Hexagon translation unit.
 set(QHL_HEXAGON_SHIM_DIR "${CMAKE_SOURCE_DIR}/hexagon-shim")
 
-set(QHL_HEXAGON_COMMON_COPTS
-  --target=hexagon
-  -m${QHL_HEXAGON_ARCH}
-  -G0
-  -O2
-  -Wall
-  -Wno-unused-function
-  # Host stdlib.h doesn't pull in memalign() on some targets; the real
-  # symbol is resolved at load time.  Keep the warning but don't fail
-  # the build on it.
-  -Wno-implicit-function-declaration
-  # Shim must precede the host multiarch headers.
-  -I${QHL_HEXAGON_SHIM_DIR}
-  -I/usr/include
-  -I${QHL_HOST_MULTIARCH_INCLUDE})
+if(QHL_PICOLIBC_INCLUDE)
+  # Picolibc provides a complete Hexagon-targeted C library.  Use its
+  # headers exclusively and drop the host-glibc hack.  hexagon-shim is
+  # still needed for hexagon_cache.h (not in picolibc).
+  set(QHL_HEXAGON_COMMON_COPTS
+    --target=hexagon
+    -m${QHL_HEXAGON_ARCH}
+    -G0
+    -O2
+    -Wall
+    -Wno-unused-function
+    -Wno-implicit-function-declaration
+    -I${QHL_HEXAGON_SHIM_DIR}
+    -isystem${QHL_PICOLIBC_INCLUDE})
+else()
+  set(QHL_HEXAGON_COMMON_COPTS
+    --target=hexagon
+    -m${QHL_HEXAGON_ARCH}
+    -G0
+    -O2
+    -Wall
+    -Wno-unused-function
+    # Host stdlib.h doesn't pull in memalign() on some targets; the real
+    # symbol is resolved at load time.  Keep the warning but don't fail
+    # the build on it.
+    -Wno-implicit-function-declaration
+    # Shim must precede the host multiarch headers.
+    -I${QHL_HEXAGON_SHIM_DIR}
+    -I/usr/include
+    -I${QHL_HOST_MULTIARCH_INCLUDE})
+endif()
 
 # qhl_add_hexagon_library(NAME SOURCES... [HVX] [INCLUDES dirs...])
 #

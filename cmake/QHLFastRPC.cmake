@@ -55,9 +55,16 @@ function(qhl_add_fastrpc_sample NAME)
   # ------------------------------------------------------------
   # skel - Hexagon DSP shared library
   # ------------------------------------------------------------
+  set(_skel_extra_srcs)
+  if(QHL_PICOLIBC_LIB)
+    list(APPEND _skel_extra_srcs
+      "${CMAKE_SOURCE_DIR}/samples/inc/qhl_picolibc_stubs.c")
+  endif()
+
   add_library(${NAME}_skel SHARED
               ${_gen_skel}
-              "${_src}/${NAME}_imp.c")
+              "${_src}/${NAME}_imp.c"
+              ${_skel_extra_srcs})
 
   set_target_properties(${NAME}_skel PROPERTIES
     OUTPUT_NAME               "${NAME}_skel"
@@ -92,6 +99,53 @@ function(qhl_add_fastrpc_sample NAME)
     "LINKER:-soname,lib${NAME}_skel.so")
 
   target_link_libraries(${NAME}_skel PRIVATE ${ARG_QHL_LIBS})
+
+  # SDK baseline mode: link against Hexagon SDK's prebuilt libc / libm /
+  # libc++ instead of picolibc.  For A/B comparison only; not for release.
+  if(QHL_SDK_RUNTIME_DIR)
+    target_link_libraries(${NAME}_skel PRIVATE
+      "LINKER:--start-group"
+      "${QHL_SDK_RUNTIME_DIR}/libc.a"
+      "${QHL_SDK_RUNTIME_DIR}/libm.a"
+      "${QHL_SDK_RUNTIME_DIR}/libc_eh.a"
+      "${QHL_SDK_RUNTIME_DIR}/libc++.a"
+      "${QHL_SDK_RUNTIME_DIR}/libc++abi.a"
+      "${QHL_SDK_RUNTIME_DIR}/libhexagon.a"
+      "${QHL_SDK_RUNTIME_DIR}/libgcc.a"
+      "LINKER:--end-group")
+    if(QHL_SDK_INCLUDE_DIR)
+      target_include_directories(${NAME}_skel BEFORE PRIVATE
+        "${QHL_SDK_INCLUDE_DIR}")
+    endif()
+  endif()
+
+  # Pull in picolibc's libc.a (which also contains libm) for math/string
+  # routines the DSP PD doesn't provide reliably.  Static link only — no
+  # shared picolibc.
+  if(QHL_PICOLIBC_LIB)
+    # Order matters: picolibc may reference compiler-rt builtins, and
+    # compiler-rt may reference picolibc internals (memcpy etc).
+    # Group them so the linker resolves cross-references in one pass.
+    if(QHL_COMPILER_RT_LIB)
+      target_link_libraries(${NAME}_skel PRIVATE
+        "LINKER:--start-group"
+        "${QHL_PICOLIBC_LIB}"
+        "${QHL_COMPILER_RT_LIB}"
+        "LINKER:--end-group")
+    else()
+      target_link_libraries(${NAME}_skel PRIVATE "${QHL_PICOLIBC_LIB}")
+    endif()
+    if(QHL_PICOLIBC_INCLUDE)
+      target_include_directories(${NAME}_skel BEFORE PRIVATE
+        "${QHL_PICOLIBC_INCLUDE}")
+    endif()
+    # picolibc's inttypes.h defines `_wchar_t` as the C `wchar_t`, which
+    # upstream clang maps to `int` on Hexagon.  fastrpc's AEEStdDef.h
+    # defines the same name as `uint16_t` for IDL wide-string marshaling.
+    # -fshort-wchar makes clang treat wchar_t as 16 bits so both typedefs
+    # agree.  qhmath never computes on wchar_t, so no ABI fallout here.
+    target_compile_options(${NAME}_skel PRIVATE -fshort-wchar)
+  endif()
 
   # ------------------------------------------------------------
   # stub - host shared library
