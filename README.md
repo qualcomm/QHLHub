@@ -540,6 +540,75 @@ After a successful build, binaries are generated under:
     $HEXAGON_SDK_ROOT/libs/qhl/scalar/
     $HEXAGON_SDK_ROOT/libs/qhl/vector/
 
+### Building with upstream LLVM (no Hexagon SDK)
+
+QHL also ships a top-level CMake build that cross-compiles the
+libraries with plain clang + lld.  No `HEXAGON_SDK_ROOT`, no
+`hexagon_fun.cmake` - just an LLVM toolchain that knows the Hexagon
+target (upstream clang/lld from 18 onwards).
+
+    sudo apt install clang lld cmake                # or apt.llvm.org
+    cmake -DCMAKE_C_COMPILER=clang -B build
+    cmake --build build
+
+Produces the eight static archives (`libqhmath.a`, `libqhmath_hvx.a`,
+...) under `build/`.
+
+Useful options:
+
+| Option                 | Default | Effect                                         |
+|------------------------|---------|------------------------------------------------|
+| `QHL_HEXAGON_ARCH`     | `v68`   | Hexagon sub-architecture (`v68`, `v73`, `v79`) |
+| `QHL_SHARED`           | `OFF`   | Build `.so` instead of `.a`                    |
+| `QHL_BUILD_SAMPLES`    | `OFF`   | Build the `qhl_smoke` fastrpc demo             |
+
+The build pulls stdint.h / math.h / etc. from the host multiarch
+sysroot - there is no standalone Hexagon sysroot in upstream LLVM.
+`hexagon-shim/` carries a handful of header replacements that paper
+over the gap (`bits/wordsize.h` for ILP32, `bits/math-vector.h` to
+drop aarch64 SVE types, and a trimmed `math.h` / `hexagon_cache.h`).
+
+### Installing and consuming through pkg-config
+
+    cmake --install build --prefix /usr
+
+installs the libraries to `${libdir}`, the public headers under
+`${includedir}/qhl/`, and two pkg-config modules:
+
+| Module    | Libraries                                                 |
+|-----------|-----------------------------------------------------------|
+| `qhl`     | `libqh{math,complex,blas,dsp}.a`                          |
+| `qhl-hvx` | `libqh{math,complex,blas,dsp}_hvx.a` (Requires: qhl)      |
+
+Downstream users build their skel against the installed QHL by
+asking pkg-config for the include and link flags:
+
+    clang --target=hexagon -mv68 -mhvx \
+        $(pkg-config --cflags qhl-hvx) \
+        my_skel.c \
+        $(pkg-config --libs qhl-hvx) \
+        -fuse-ld=lld -shared -nostartfiles -nodefaultlibs \
+        -o libmy_skel.so
+
+Consumers supply `--target=hexagon` and `-m<arch>` themselves; the
+pkg-config files carry only `-I` and `-L/-l` flags.
+
+### End-to-end sample: qhl_smoke
+
+`samples/qhl_smoke/` is a complete fastrpc demo that invokes
+`qhmath_hvx_sin_af` on the CDSP and cross-checks the result against
+glibc `sinf()` on the host.  Build it with:
+
+    sudo apt install gcc-aarch64-linux-gnu           # cross headers
+    # also need: qaic (github.com/qualcomm/QAIC), libcdsprpc, FastRPC headers
+    cmake -DCMAKE_C_COMPILER=clang -DQHL_BUILD_SAMPLES=ON -B build
+    cmake --build build
+
+The resulting `libqhl_smoke_skel.so`, `libqhl_smoke_stub.so` and
+`qhl_smoke_test` demonstrate the recommended consumer pattern for
+distro-packaged QHL: the skel links the QHL CMake target by name;
+out-of-tree consumers would reach for `pkg-config` instead.
+
 ## Running an Example 
 
 After building the libraries, you can run the generated binaries using the **Run Main on Hexagon Utility**. Below are examples for running on the **target device** and on the **Hexagon Simulator** for `qhl_abs_af` kernel.
