@@ -136,3 +136,11 @@ foreach(pc qhl qhl-hvx)
   install(FILES "${QHL_PC_OUT}/${pc}.pc"
           DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
 endforeach()
+
+# ------------------------------------------------------------------
+# Samples (opt-in; need qaic + libcdsprpc + FastRPC headers)
+# ------------------------------------------------------------------
+option(QHL_BUILD_SAMPLES "Build the fastrpc sample binaries" OFF)
+if(QHL_BUILD_SAMPLES)
+  add_subdirectory(samples)
+endif()
