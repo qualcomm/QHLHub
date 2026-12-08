@@ -118,3 +118,21 @@ install(DIRECTORY ${QHL_ROOT}/vector/inc/
         FILES_MATCHING PATTERN "*.h"
         PATTERN "internal" EXCLUDE
         PATTERN "xqf" EXCLUDE)
+
+# ------------------------------------------------------------------
+# pkg-config
+# ------------------------------------------------------------------
+# Distros consume QHL through two pkg-config modules:
+#   qhl       - scalar scalar/complex/BLAS/DSP libraries
+#   qhl-hvx   - HVX (v68+) vector counterparts; depends on qhl
+#
+# The .pc files carry -I/-L flags only; consumers set --target=hexagon
+# and -m<arch> themselves from their own build system.
+set(QHL_PC_IN  "${CMAKE_SOURCE_DIR}/pkgconfig")
+set(QHL_PC_OUT "${CMAKE_BINARY_DIR}/pkgconfig")
+
+foreach(pc qhl qhl-hvx)
+  configure_file("${QHL_PC_IN}/${pc}.pc.in" "${QHL_PC_OUT}/${pc}.pc" @ONLY)
+  install(FILES "${QHL_PC_OUT}/${pc}.pc"
+          DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
+endforeach()
