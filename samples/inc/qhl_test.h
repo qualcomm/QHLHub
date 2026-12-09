@@ -91,6 +91,55 @@ static inline int  qhl_test_failures(void) { return qhl_test_failures_count; }
                       #a, #b, _a, _b);                                  \
     } while (0)
 
+#define QHL_EXPECT_LT(a, b)                                             \
+    do {                                                                \
+        double _a = (double)(a);                                        \
+        double _b = (double)(b);                                        \
+        if (!(_a < _b))                                                 \
+            QHL_FAIL_("EXPECT_LT(%s, %s): %g vs %g",                    \
+                      #a, #b, _a, _b);                                  \
+    } while (0)
+
+#define QHL_EXPECT_GT(a, b)                                             \
+    do {                                                                \
+        double _a = (double)(a);                                        \
+        double _b = (double)(b);                                        \
+        if (!(_a > _b))                                                 \
+            QHL_FAIL_("EXPECT_GT(%s, %s): %g vs %g",                    \
+                      #a, #b, _a, _b);                                  \
+    } while (0)
+
+/* ASSERT_* variants: fail the check and return early from the enclosing
+ * test function.  qhl_test.h tests are void-returning, so we `return`.
+ */
+#define QHL_ASSERT_EQ(a, b)                                             \
+    do {                                                                \
+        long long _a = (long long)(a);                                  \
+        long long _b = (long long)(b);                                  \
+        if (_a != _b) {                                                 \
+            QHL_FAIL_("ASSERT_EQ(%s, %s): %lld vs %lld",                \
+                      #a, #b, _a, _b);                                  \
+            return;                                                     \
+        }                                                               \
+    } while (0)
+
+#define QHL_ASSERT_NE(a, b)                                             \
+    do {                                                                \
+        long long _a = (long long)(a);                                  \
+        long long _b = (long long)(b);                                  \
+        if (_a == _b) {                                                 \
+            QHL_FAIL_("ASSERT_NE(%s, %s): %lld vs %lld",                \
+                      #a, #b, _a, _b);                                  \
+            return;                                                     \
+        }                                                               \
+    } while (0)
+
+#define QHL_ASSERT_TRUE(x)                                              \
+    do { if (!(x)) { QHL_FAIL_("ASSERT_TRUE(%s)", #x); return; } } while (0)
+
+#define QHL_ASSERT_FALSE(x)                                             \
+    do { if ((x))  { QHL_FAIL_("ASSERT_FALSE(%s)", #x); return; } } while (0)
+
 #define QHL_EXPECT_TRUE(x)                                              \
     do { if (!(x)) QHL_FAIL_("EXPECT_TRUE(%s)", #x); } while (0)
 
