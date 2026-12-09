@@ -1,0 +1,9 @@
+# Vendored byte-identical from upstream public Qualcomm repos; headers
+# preserved for BSD-3-Clause attribution.  Any Semgrep findings against
+# these files are tracked upstream (qualcomm/QAIC, qualcomm/fastrpc),
+# not in this tree.
+samples/util/util.c
+samples/util/util.h
+samples/inc/util.h
+samples/inc/AEEStdDef.idl
+samples/inc/remote.idl

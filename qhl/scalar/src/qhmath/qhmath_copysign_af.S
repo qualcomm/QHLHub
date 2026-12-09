@@ -34,8 +34,14 @@
 qhmath_copysign_af:
 {
     p0 = cmp.gtu(size_arr,#0)
-    p0 = cmp.gtu(input,#0)
-    p0 = cmp.gtu(output,#0)
+    p1 = cmp.gtu(input,#0)
+    p2 = cmp.gtu(output,#0)
+}
+{
+    p0 = and(p0,p1)
+}
+{
+    p0 = and(p0,p2)
     if (!p0.new) jump:nt .L_input_error
 }
 {

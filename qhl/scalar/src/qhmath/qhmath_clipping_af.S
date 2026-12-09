@@ -32,9 +32,18 @@
 qhmath_clipping_af:
 {
     p0 = cmp.gtu(size_arr,#0)
-    p0 = cmp.gtu(input, #0)
-    p0 = cmp.gtu(output, #0)
-    p0 = sfcmp.gt(highest_val, lowest_val)
+    p1 = cmp.gtu(input, #0)
+    p2 = cmp.gtu(output, #0)
+    p3 = sfcmp.gt(highest_val, lowest_val)
+}
+{
+    p0 = and(p0,p1)
+}
+{
+    p0 = and(p0,p2)
+}
+{
+    p0 = and(p0,p3)
     if (!p0.new) jump:nt .L_input_error
 }
 {

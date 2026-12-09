@@ -135,7 +135,10 @@ qhmath_atan2_h:
 }
 {
     p1 = cmp.eq(r19, #0)     // [if ((!is_ay_gt_ax) && (!is_x_ge_0))]
-    p1 = cmp.eq(r16, #1)
+    p2 = cmp.eq(r16, #1)
+}
+{
+    p1 = and(p1,p2)
     if (p1.new) r6 = ##0x80000000 // offset = ##0x80000000; -1.0 in Q31
 }
 {

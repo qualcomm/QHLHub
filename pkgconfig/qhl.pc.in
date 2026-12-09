@@ -1,0 +1,12 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+exec_prefix=${prefix}
+libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+
+Name: QHL
+Description: Qualcomm Hexagon Libraries - scalar math, complex, BLAS and DSP
+URL: https://github.com/quic/qhl
+Version: @PROJECT_VERSION@
+
+Cflags: -I${includedir}/qhl/qhmath -I${includedir}/qhl/qhcomplex -I${includedir}/qhl/qhblas -I${includedir}/qhl/qhdsp
+Libs: -L${libdir} -lqhmath -lqhcomplex -lqhblas -lqhdsp

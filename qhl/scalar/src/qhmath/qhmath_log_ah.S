@@ -24,8 +24,14 @@
 qhmath_log_ah:
 {
     p0 = cmp.gtu(r0, #0) // Check whether the input array address different of NULL
-    p0 = cmp.gtu(r1, #0) // Check whether the output array address different of NULL
-    p0 = cmp.gtu(r2, #0) // Check array length
+    p1 = cmp.gtu(r1, #0) // Check whether the output array address different of NULL
+    p2 = cmp.gtu(r2, #0) // Check array length
+}
+{
+    p0 = and(p0,p1)
+}
+{
+    p0 = and(p0,p2)
     if (!p0.new) jump:nt .L_ret_error
 }
 {
