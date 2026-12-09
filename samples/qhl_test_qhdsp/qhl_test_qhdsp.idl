@@ -1,0 +1,18 @@
+#include "AEEStdDef.idl"
+#include "remote.idl"
+
+const string IDL_VERSION = "1.0.0";
+
+/* Per-test dispatch to avoid holding the DSP in a single long RPC
+   (long calls trip the fastrpc watchdog as AEE_EBADSTATE).  Host
+   loops over indices 0..count-1 and drives one test per RPC. */
+interface qhl_test_qhdsp : remote_handle64 {
+	long count(rout long n);
+
+	/* Runs test `idx` and reports how many QHL_EXPECT_* checks
+	   failed.  Writes the test name into `name_buf` (NUL-terminated,
+	   truncated if the buffer is too small). */
+	long run_one(in long idx,
+		     rout long failures,
+		     rout sequence<char> name_buf);
+};
