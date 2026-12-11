@@ -74,6 +74,8 @@
 #define COEFF_EXP_0      0x3F000000   // 0.5         = 1/(2!)
 #define LOGN2            0x3F317218   // ln(2)   = 0.6931471805
 #define LOG2E            0x3FB8AA3B   // log2(e) = 1/ln(2) = 1.4426950408
+#define SF_EXP_MAX       254          // largest biased exponent of a finite float
+#define SF_INF           0x7F800000   // +inf
 
 #define COEFF_EXP_5_HF   0x0A83       // 0.000198757 = 1/(7!)
 #define COEFF_EXP_4_HF   0x15BA       // 0.0013982   = 1/(6!)
@@ -2621,12 +2623,16 @@ static HVX_INLINE_ALWAYS HVX_Vector qhmath_hvx_exp_vf(HVX_Vector sline) {
 
     y_v_exponent = Q6_Vw_vadd_VwVw(k_v, y_v_exponent);
 
-    //    exponent cannot be negative; if overflow is detected, result is set to zero
+    //    exponent cannot be negative; if underflow is detected, result is set to zero
     HVX_VectorPred qy_v_negative_exponent = Q6_Q_vcmp_gt_VwVw(zero_v, y_v_exponent);
 
     y_v = Q6_Vw_vaslacc_VwVwR(y_v, k_v, 23);
 
     y_v = Q6_V_vmux_QVV(qy_v_negative_exponent, zero_v, y_v);
+
+    //    exponent above the largest finite one: result is +inf
+    HVX_VectorPred qy_v_overflow_exponent = Q6_Q_vcmp_gt_VwVw(y_v_exponent, Q6_V_vsplat_R(SF_EXP_MAX));
+    y_v = Q6_V_vmux_QVV(qy_v_overflow_exponent, Q6_V_vsplat_R(SF_INF), y_v);
 
     return y_v;
 }

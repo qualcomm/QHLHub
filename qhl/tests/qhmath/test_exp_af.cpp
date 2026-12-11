@@ -134,6 +134,37 @@ TEST(ExpHVXTest, ValidInputs) {
 #endif
 }
 
+/* -------------------------------------------------------------------------- */
+/* Overflow / Underflow Test                                                  */
+/* -------------------------------------------------------------------------- */
+
+#if (RUN_ON_HVX == 1)
+TEST(ExpHVXTest, OverflowUnderflow) {
+    // exp(88.72f) is the largest finite float; above it the result is +inf.
+    const float big[] = { 88.8f, 89.0f, 100.0f, 200.0f, 1000.0f };
+    const float tiny[] = { -104.0f, -200.0f, -1000.0f };
+    const size_t n_big = sizeof(big) / sizeof(big[0]);
+    const size_t n_tiny = sizeof(tiny) / sizeof(tiny[0]);
+
+    std::fill(input, input + ARR_LEN, 0.0f);
+    for (size_t i = 0; i < ARR_LEN; ++i) {
+        input[i] = (i & 1) ? big[i % n_big] : tiny[i % n_tiny];
+    }
+
+    EXPECT_EQ(qhl_exp_af(input, output, ARR_LEN), 0);
+
+    for (size_t i = 0; i < ARR_LEN; ++i) {
+        if (i & 1) {
+            EXPECT_TRUE(std::isinf(output[i]) && output[i] > 0.0f)
+                << "Index " << i << " Input " << input[i] << " Output " << output[i];
+        } else {
+            EXPECT_EQ(output[i], 0.0f)
+                << "Index " << i << " Input " << input[i] << " Output " << output[i];
+        }
+    }
+}
+#endif
+
 int main(int argc, char **argv)
 {
     ::testing::InitGoogleTest(&argc, argv);
